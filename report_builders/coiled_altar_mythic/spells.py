@@ -62,11 +62,12 @@ ORB_PLACED_MS = 1700
 # starts this soon before/at it (a Demonic Gateway picks orbs up on the way)
 # still counts as carried. Both seen on POV, 26 Nov pulls 26 and 32.
 CARRY_EDGE_MS = 150
-# Measured over 19-26 Nov: quiet stage-one 0.7s windows with a purple carried
-# that still show a contact (10.1% with cone frontals, interpolated positions,
-# the 0.1s lead and jump paths; every POV-checked contact matches). The
-# page quotes it; re-measure if the contact rules change.
-CONTACT_FALSE_RATE = 0.101
+# Measured over 19-29 Nov with false_rate.py: quiet stage-one 0.7s windows
+# with a purple carried that still show a contact. 5.5% once double-logged
+# purples are dropped (8.9% with them, same script; the earlier hand
+# measurement said 10.1%). Every POV-checked contact matches. The page quotes
+# it; re-measure if the contact rules change.
+CONTACT_FALSE_RATE = 0.055
 # A pickup takes the nearest live orb of its colour within this.
 ORB_PICKUP_YD = 6.0
 # A frontal's orbs are the ones in a cone from Zul'jan through its tank (his
@@ -83,6 +84,12 @@ POS_LEAD_MS = 100
 # count: on POV, 22 Nov pull 10 (Alter Time back across a green) and pull 14
 # (gateway past a green) both set an orb off on the way.
 JUMP_YD_PER_S = 14.0
+# Two orb spawns of one colour this close in time and place are one orb logged twice.
+ORB_DUP_MS = 400
+ORB_DUP_YD = 1.0
+# A Deluge purple nobody picked up counts toward a later Deluge's explosion
+# once it is this old (the explosion's own Deluge drops new ones).
+ORB_UNPICKED_MIN_MS = 5000
 # A carrier's position is the nearest hit they took, within this.
 POS_MAX_AGE_MS = 600
 
@@ -188,3 +195,7 @@ WIPE_OPEN_MS = 8000
 # A wipe that opens with this share of falls nobody was marched or caught into
 # is the raid jumping to reset.
 RESET_FALL_SHARE = 0.5
+# A wipe with this many of the raid already dead before it started is "bled
+# out": the pull was lost to the deaths before, whatever finished it (the raid's
+# call: with eight dead the damage check can't be met).
+BLED_OUT_DEAD = 8

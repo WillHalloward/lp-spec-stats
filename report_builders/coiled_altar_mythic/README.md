@@ -77,13 +77,21 @@ already dead plus the note, on this page and the progress page.
   green goes off in 19-51ms, a purple after ~1s). The carry's own just-placed
   orb never counts. Ground orbs do not set each other off and two carried
   purples overlap safely (POV), so neither is looked at.
-  Over 19-26 Nov it names someone in 33 of 36 touched explosions before a
-  wipe; 10.1% of quiet 0.7s windows with a purple out show a contact anyway
-  (`CONTACT_FALSE_RATE`, quoted on the page). A Deluge explosion ("left")
-  lists every purple the replay still has down, with its placer, age and
-  whether it was dropped by its carrier dying; it names someone only when one
-  purple is left, since stale frontal guesses leave old ones (ages of 74-193s
-  show up).
+  A purple is sometimes logged twice on the same spot a few hundred ms apart
+  (163 pairs over 19-29 Nov, only one picked up twice), so the second copy
+  is dropped (`ORB_DUP_MS`); left in, it lay there all pull and drew false
+  contacts.
+  Over 19-29 Nov it names someone in 37 of 41 touched explosions before a
+  wipe; 5.5% of quiet 0.7s windows with a purple out show a contact anyway
+  (`CONTACT_FALSE_RATE`, quoted on the page; `false_rate.py` measures it,
+  8.9% with the double-logged purples). A Deluge explosion ("left") lists
+  every purple put down since the previous Deluge that the replay still has
+  down, with its placer, age and whether it was dropped by its carrier dying,
+  plus any purple that Deluge dropped and nobody ever picked up (even if the
+  frontal guess removed it: 29 Nov pull 22, the raid saw it missed). Nothing
+  older: any purple on the ground at a Deluge goes off, so one from before the
+  previous Deluge would have gone then. It names someone only when one purple
+  is left, and never for an unpicked one.
   **POV-checked (Aeonara), 26 Nov:** pulls 6 and 12 (Aeonara purple into a
   green), 11 (Indris's purple put down in Huibalast's), 20 and 25 (Huibalast
   purple into a green; 25's he had placed himself), 26 (Twilightnil through a
@@ -129,6 +137,9 @@ already dead plus the note, on this page and the progress page.
   hits ÷ players hit, per 100ms bucket of ≥8 players (two can land at once). An
   intermission with the wipe starting inside it is marked and left out of totals.
   Zul'jan's P3 start is read 1.5s after the handover (the last regen tick lands on it).
+- **Bled out**: a wipe with 8 or more already dead before it started
+  (`BLED_OUT_DEAD`; the raid's call, the damage check can't be met) is "bled
+  out", with what finished it in the detail, unless it was a called reset.
 - **What ended the pull**: the cause is what kills the wipe's first 8s. A purple
   explosion (a row in `orbs()`) or a missed Guillotine from 2.5s before the
   wipe's first death to the end of the opening names it when it did most of

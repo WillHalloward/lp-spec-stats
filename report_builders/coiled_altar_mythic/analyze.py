@@ -446,6 +446,16 @@ class Analysis(_Base):
                 orbs.append({"t": e["timestamp"], "x": e["x"] / 100, "y": e["y"] / 100, "kind": kind,
                              "gone": None, "by": None, "why": None})
         orbs.sort(key=lambda o: o["t"])
+        # A purple is sometimes logged twice, a few hundred ms apart on the
+        # same spot: of 163 such pairs over 19-29 Nov only one was picked up
+        # twice. The copy would lie there all pull, so keep the first.
+        kept: list[dict] = []
+        for o in orbs:
+            if not any(q["kind"] == o["kind"] and o["t"] - q["t"] <= S.ORB_DUP_MS
+                       and abs(q["x"] - o["x"]) < S.ORB_DUP_YD and abs(q["y"] - o["y"]) < S.ORB_DUP_YD
+                       for q in kept[-12:]):
+                kept.append(o)
+        orbs = kept
         # a carry that ends puts its orb down where the carrier stands
         for tid, a, z, kind in spans_by_id:
             if z == a:
@@ -543,18 +553,24 @@ class Analysis(_Base):
             out.append((c, tank, n))
         return out
 
-    def _left(self, fid: int, T: float, orbs: list[dict]) -> list[dict]:
+    def _left(self, fid: int, T: float, orbs: list[dict], since: float) -> list[dict]:
         """For a Mutation left on the ground until the Deluge: every purple
         still lying there that a carry put down, and whose it was. One dropped
         by its carrier dying is flagged (19 Nov, first log, pull 3 on POV:
         Atheniás kept a purple into the frontal, died, and it went off 27s
-        later on the Deluge)."""
+        later on the Deluge).
+
+        Only purples put down since the previous Deluge (`since`) count: any
+        purple on the ground at a Deluge goes off, so one older than that
+        would have exploded then. Older ones are the replay's stale frontal
+        guesses (ages of 74-375s showed up before this)."""
         died = {}
         for d in self.deaths[fid]:
             died.setdefault(d["player"], []).append(d["ts"])
         out = []
         for i, o in enumerate(orbs):
-            if o["kind"] != "purple" or o["by"] is None or o["t"] > T or (o["gone"] is not None and o["gone"] < T - 5):
+            if (o["kind"] != "purple" or o["by"] is None or o["t"] > T or o["t"] <= since
+                    or (o["gone"] is not None and o["gone"] < T - 5)):
                 continue
             who = self.name(o["by"])
             death = next((x for x in died.get(who, []) if abs(o["t"] - x) <= 100), None)
@@ -562,6 +578,17 @@ class Analysis(_Base):
                         "age": round((T - o["t"]) / 1000, 1),
                         "died_to": next((d["ability"] for d in self.deaths[fid] if d["player"] == who and d["ts"] == death), None) if death else None,
                         "_ground": [i]})
+        # A purple a Deluge put down that nobody ever picked up lay there until
+        # this one, whatever the frontal guess says (29 Nov pull 22: the 45s
+        # Deluge's purple at (5, 1185), missed, went off on the 87s Deluge;
+        # the replay had a frontal take it at 60s). Nobody's name is on it.
+        for i, o in enumerate(orbs):
+            if (o["kind"] == "purple" and o["by"] is None and since < o["t"] < T - S.ORB_UNPICKED_MIN_MS
+                    and not isinstance(o["why"], tuple) and o["why"] != "push"
+                    and (o["gone"] is None or o["why"] == "frontal" or o["gone"] >= T - 5)):
+                out.append({"yd": None, "who": None, "carried": "purple", "into": None, "left": True,
+                            "unpicked": True, "age": round((T - o["t"]) / 1000, 1),
+                            "x": round(o["x"]), "y": round(o["y"]), "_ground": [i]})
         return sorted(out, key=lambda c: -c["age"])
 
     def _contact(self, fid: int, T: float, orbs: list[dict], spans_by_id) -> list[dict]:
@@ -763,7 +790,9 @@ class Analysis(_Base):
                         world = self._orb_world(fid, spans_by_id)
                     # a Mutation left for the Deluge names nobody: a carry
                     # ending on the Deluge's millisecond may be the Deluge's doing
-                    contacts = self._left(fid, t, world) if left else self._contact(fid, t, world, spans_by_id)
+                    since = max((d for d in deluges if d < t - S.DELUGE_GRACE_MS), default=self.F[fid]["startTime"])
+                    contacts = (self._left(fid, t, world, since) if left
+                                else self._contact(fid, t, world, spans_by_id))
                     # the ground orbs in that explosion are spent, so they
                     # cannot match the next one
                     for c in contacts:
@@ -1552,8 +1581,17 @@ class Analysis(_Base):
             miss = [g for g in gw if g["pull"] == self.num[fid] and g["missed"] and near(g["t"])]
             cands = []
             if boom:
-                cands.append(("Purple orb explosion", "Orbs and venom",
-                              "left at a Deluge" if boom[0]["how"] == "left" else "touched another orb"))
+                b0 = boom[0]
+                if b0["how"] == "left":
+                    # say which purple when the replay has just one
+                    one = b0["contacts"][0] if len(b0["contacts"]) == 1 else None
+                    detail = "left at a Deluge" + (
+                        "" if one is None else
+                        f": a purple from the Deluge {one['age']:.0f}s before that nobody picked up" if one.get("unpicked")
+                        else f": {one['who']}'s purple, put down {one['age']:.0f}s before")
+                else:
+                    detail = "touched another orb"
+                cands.append(("Purple orb explosion", "Orbs and venom", detail))
             if miss:
                 cands.append(("Guillotine missed", "Guillotine",
                               f"{'Grim ' if miss[0]['kind'] != 'Guillotine' else ''}Guillotine {miss[0]['n']}, "
@@ -1586,6 +1624,15 @@ class Analysis(_Base):
                 cause, detail = top, ", ".join(f"{n}× {g}" for g, n in groups.most_common(3))
                 if top == "Guillotine":
                     cause = "Guillotine soakers died"
+            # with this many already dead the pull was lost whatever finished
+            # it (29 Nov pull 7: nine dead when a purple went off seconds
+            # before the shield would have); a reset the raid called stays one
+            if cause != "Called reset" and len(pre) >= S.BLED_OUT_DEAD:
+                gone = Counter(d["group"] for d in pre)
+                detail = (f"{len(pre)} dead before the wipe: "
+                          + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
+                          + f"; then {cause[0].lower() + cause[1:]}")
+                cause = "Bled out"
             rows.append(
                 {
                     "pull": self.num[fid],
