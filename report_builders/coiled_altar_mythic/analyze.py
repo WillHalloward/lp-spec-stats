@@ -1011,26 +1011,16 @@ class Analysis(_Base):
                 "map": self._g_map()}
 
     def _g_map(self) -> dict:
-        """What the landing map needs: where the raid stood over the night (a
-        3-yd grid of the positions on their hits, cells hit at least three
-        times, which traces the platform), Zul'jan's median spot at the
-        stage-one and stage-three axes, and the usual spots."""
-        cells: Counter = Counter()
-        for fid in self.counted():
-            for L in self._positions(fid).values():
-                for _, x, y in L:
-                    cells[(math.floor(x / 3), math.floor(y / 3))] += 1
-        if not cells:
-            return {}
-        floor = 3
+        """What the landing map needs: the platform (S.PLATFORM), Zul'jan's
+        median spot at the stage-one and stage-three axes, and the usual spots."""
         boss: dict[str, list] = defaultdict(list)
         for L in self._g_landings:
             b = self._boss_at(L["fid"], L["t0"])
             if b:
                 boss["P1" if L["kind"] == "Guillotine" else "P3"].append(b)
         return {
-            "cell": 3,
-            "stood": sorted([cx * 3, cy * 3] for (cx, cy), n in cells.items() if n >= floor),
+            "x": [S.PLATFORM[0], S.PLATFORM[2]],
+            "y": [S.PLATFORM[1], S.PLATFORM[3]],
             "boss": {k: [round(statistics.median(p[1] for p in v), 1), round(statistics.median(p[2] for p in v), 1)]
                      for k, v in boss.items()},
             "usual": {k: [round(v[0], 1), round(v[1], 1)] for k, v in self.g_usual.items()},

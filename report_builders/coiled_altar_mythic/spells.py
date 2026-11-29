@@ -92,6 +92,12 @@ POS_MAX_AGE_MS = 600
 # do so by 7-12 yd); the out-of-position Grim on 29 Nov pull 15 landed 35 yd
 # off. Further than G_OFF_SPOT_YD is out of position: not checked against the teams.
 G_SPOT_MIN_SOAKERS = 4
+# The platform, (x0, y0, x1, y1) in the log's yards: a square about 90 yd
+# across with Zul'jan at (0, 1158) in stage one and a narrow walkway off the
+# low-y and high-y sides. Measured on a 3-yd grid of the positions on the
+# raid's hits as the rows and columns at least half the median width (the
+# walkways are narrower); all five nights 19-29 Nov agree within 3 yd.
+PLATFORM = (-45, 1113, 45, 1206)
 G_OFF_SPOT_YD = 15.0
 
 # --- frontals ---------------------------------------------------------------

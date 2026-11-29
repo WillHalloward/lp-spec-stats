@@ -83,7 +83,7 @@ __SHARED_CSS__
   <div class="tblwrap"><table id="t-g"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th>Landed</th><th class="l">Team absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
   <h3>Where they landed</h3>
   <p>The hits carry no position, so each soaker is placed from their other hits around the landing; an axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it. <b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed. An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams. {{g_off_n}} did before a wipe{{g_off_list}}.</p>
-  <figure><div class="legend" id="lg-gmap"></div><svg id="c-gmap" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>The platform from above in the log&rsquo;s own coordinates (it may be mirrored against the game): the shaded cells are where the raid stood over the night, and the marks are every axe that landed. A cross is a miss, a ring an axe out of position; faded marks landed after the wipe started. The grey square is Zul&rsquo;jan at the stage-one axes, the outlined one at the stage-three axes.</figcaption></figure>
+  <figure><div class="legend" id="lg-gmap"></div><svg id="c-gmap" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>The platform from above in the log&rsquo;s own coordinates (it may be mirrored against the game): the box is the platform, from where the raid stood over the night, and the marks are every axe that landed. A cross is a miss, a ring an axe out of position; faded marks landed after the wipe started. The grey square is Zul&rsquo;jan at the stage-one axes, the outlined one at the stage-three axes.</figcaption></figure>
   <div id="plan-box">
   <h3>Against the soak teams</h3>
   <p>Team 1 takes the first Guillotine of stage one, team 2 the second; the Grim Guillotines in stage three alternate the same way (team 1, team 2, team 1). The tanks join when they are free and are never counted as missing, and the marked player soaks whoever they are. <b>Absent</b> is a team member alive when the axe landed who was not under it; <b>dead</b> had already died; <b>had the debuff</b> is a team member still carrying the 100-second Guillotine debuff from soaking the earlier axe (marked for it, or joined it), so they could not soak this one and are not counted absent; <b>off-team</b> is a soak by someone on neither the team nor a tank. An axe the raid called out of position is not checked against the teams. Soaks after the wipe started are left out. {{plan_absent}} absences over {{plan_windows}} soaks.</p>
@@ -300,18 +300,18 @@ function heat(id,rows,cols,cell,total){
       <td class="l names">${w.missed?`${w.deaths.length} to the Execution`:(w.deaths.map(nm).join(' ')||'–')}</td></tr>`;}).join(''),'No Guillotines.',10);
   // landing map
   const Mp=G.map||{};
-  if(Mp.stood){
+  if(Mp.x){
     const s=document.getElementById('c-gmap'),W=520,P=24;
     // fit the platform, every mark and every usual spot's circle
-    const st=Mp.stood||[],C=Mp.cell||3;
-    const ox=st.flatMap(p=>[p[0],p[0]+C]),oy=st.flatMap(p=>[p[1],p[1]+C]),R0=Mp.off_yd;
+    const ox=[...Mp.x],oy=[...Mp.y],R0=Mp.off_yd;
     G.windows.filter(w=>w.x!=null).forEach(w=>{ox.push(w.x);oy.push(w.y);});
     Object.values(Mp.usual||{}).forEach(([x,y])=>{ox.push(x-R0,x+R0);oy.push(y-R0-4,y+R0);});
     const x0=Math.min(...ox),x1=Math.max(...ox),y0=Math.min(...oy),y1=Math.max(...oy);
     const span=Math.max(x1-x0,y1-y0)+4;
     const cx=(x0+x1)/2,cy=(y0+y1)/2,k=(W-2*P)/span;
     const X=v=>P+(v-cx)*k+(W-2*P)/2,Y=v=>P+(v-cy)*k+(W-2*P)/2;
-    st.forEach(([x,y])=>mk(s,'rect',{x:X(x),y:Y(y),width:C*k+.5,height:C*k+.5,fill:'var(--surface-2)'}));
+    mk(s,'rect',{x:X(Mp.x[0]),y:Y(Mp.y[0]),width:(Mp.x[1]-Mp.x[0])*k,height:(Mp.y[1]-Mp.y[0])*k,rx:6,
+      fill:'var(--surface-2)',stroke:'var(--rule)','stroke-width':1.5});
     const AX=['1','2','Grim 1','Grim 2','Grim 3'],COL={'1':'var(--s1)','2':'var(--s2)','Grim 1':'var(--s3)','Grim 2':'var(--s4)','Grim 3':'var(--s5)'};
     const lab=w=>(w.kind==='Guillotine'?'':'Grim ')+w.n;
     // axes sharing a spot (stage one's two do) get one label
