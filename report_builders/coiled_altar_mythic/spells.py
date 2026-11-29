@@ -195,7 +195,13 @@ WIPE_OPEN_MS = 8000
 # A wipe that opens with this share of falls nobody was marched or caught into
 # is the raid jumping to reset.
 RESET_FALL_SHARE = 0.5
-# A wipe with this many of the raid already dead before it started is "bled
+# A wipe with this many of the raid dead when it started is "bled
 # out": the pull was lost to the deaths before, whatever finished it (the raid's
 # call: with eight dead the damage check can't be met).
 BLED_OUT_DEAD = 8
+# ... or this many dead with no battle res ready (the raid's call too).
+BLED_OUT_DEAD_NO_BREZ = 4
+# Battle res: Rebirth, Intercession, Raise Ally, Soulstone share the raid's
+# charges; Reincarnation is the shaman's own.
+BREZ = {20484, 391054, 61999, 20707}
+SELF_RES = {21169}

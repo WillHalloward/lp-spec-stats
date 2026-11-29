@@ -123,6 +123,8 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "contact_named": sum(1 for e in touched if e["named"]),
         "false_pct": f"{100 * S.CONTACT_FALSE_RATE:.0f}",
         "w_bled": S.BLED_OUT_DEAD,
+        "w_bled_nobrez": S.BLED_OUT_DEAD_NO_BREZ,
+        "brez_min": f"{90 / max(1, len(a.roster())):g}",
     }
     w_tok = {
         "w_count": len(W),

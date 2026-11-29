@@ -137,9 +137,14 @@ already dead plus the note, on this page and the progress page.
   hits ÷ players hit, per 100ms bucket of ≥8 players (two can land at once). An
   intermission with the wipe starting inside it is marked and left out of totals.
   Zul'jan's P3 start is read 1.5s after the handover (the last regen tick lands on it).
-- **Bled out**: a wipe with 8 or more already dead before it started
-  (`BLED_OUT_DEAD`; the raid's call, the damage check can't be met) is "bled
-  out", with what finished it in the detail, unless it was a called reset.
+- **Bled out**: a wipe that started with 8 or more dead (`BLED_OUT_DEAD`), or
+  4 or more with no battle res ready (`BLED_OUT_DEAD_NO_BREZ`), is "bled out"
+  (the raid's call: the damage check can't be met), with what finished it in
+  the detail, unless it was a called reset. Dead is deaths less res casts
+  (battle res and Reincarnation), so a rezzed player who dies again is one.
+  Charges: one at the pull, one more every 90/N minutes (4.5 for twenty), less
+  each Rebirth, Intercession, Raise Ally or Soulstone cast. Over 19-29 Nov
+  that is 18 wipes, 10 of them on 19 Nov.
 - **What ended the pull**: the cause is what kills the wipe's first 8s. A purple
   explosion (a row in `orbs()`) or a missed Guillotine from 2.5s before the
   wipe's first death to the end of the opening names it when it did most of

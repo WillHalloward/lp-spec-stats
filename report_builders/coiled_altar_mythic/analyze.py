@@ -1542,6 +1542,25 @@ class Analysis(_Base):
             out.append({**d, "cause": cause, "group": group})
         return out
 
+    def _raid_down(self, fid: int, ts: float, pre: list[dict]) -> tuple[int, int]:
+        """(dead, battle-res charges ready) at ts. Dead is the deaths before ts
+        less the players brought back (a battle res or Reincarnation), so a
+        rezzed player who dies again is one dead, not two. Charges: one at the
+        pull and one more every 90/N minutes (4.5 for twenty), less each res
+        cast; Reincarnation is the shaman's own and costs none."""
+        st = self.F[fid]["startTime"]
+        every = 90 * 60_000 / max(1, len(self.players[fid]))
+        used = back = 0
+        for e in self.stream("player_casts", fid):
+            if e["type"] != "cast" or e["timestamp"] >= ts:
+                continue
+            if e.get("abilityGameID") in S.BREZ:
+                used += 1
+                back += 1
+            elif e.get("abilityGameID") in S.SELF_RES:
+                back += 1
+        return max(0, len(pre) - back), max(0, 1 + int((ts - st) / every) - used)
+
     def wipes(self) -> dict:
         """One cause per wipe, and every death before it by mechanic.
 
@@ -1626,11 +1645,16 @@ class Analysis(_Base):
                     cause = "Guillotine soakers died"
             # with this many already dead the pull was lost whatever finished
             # it (29 Nov pull 7: nine dead when a purple went off seconds
-            # before the shield would have); a reset the raid called stays one
-            if cause != "Called reset" and len(pre) >= S.BLED_OUT_DEAD:
+            # before the shield would have), and so with fewer when no battle
+            # res was ready to bring one back; a reset the raid called stays one
+            down, charges = self._raid_down(fid, w, pre)
+            if cause != "Called reset" and (
+                down >= S.BLED_OUT_DEAD or (down >= S.BLED_OUT_DEAD_NO_BREZ and charges == 0)
+            ):
                 gone = Counter(d["group"] for d in pre)
-                detail = (f"{len(pre)} dead before the wipe: "
-                          + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
+                detail = (f"{down} dead at the wipe"
+                          + (", no battle res" if charges == 0 else f", {charges} battle res ready")
+                          + "; deaths before it: " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
                           + f"; then {cause[0].lower() + cause[1:]}")
                 cause = "Bled out"
             rows.append(
@@ -1641,6 +1665,8 @@ class Analysis(_Base):
                     "cause": cause,
                     "detail": detail,
                     "dead_before": len(pre),
+                    "down": down,
+                    "brez": charges,
                     "opening": dict(groups),
                     "first": next((d["player"] for d in deaths if d["ts"] == w), None),
                 }
