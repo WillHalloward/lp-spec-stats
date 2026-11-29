@@ -21,7 +21,10 @@ stage marked until a night gets there more than once.
 Pass `--soak-plan plans/<file>.json` to check each stage-one Guillotine against
 the night's soak teams (team "1" takes the 48s axe, team "2" the 133s one; the stage-three Grim Guillotines alternate 1, 2, 1;
 `flex` players, the tanks, are never counted missing). See
-`plans/piian-2026-11-19.json`.
+`plans/piian-2026-11-19.json`. An axe the raid called out of position goes in
+`out_of_position` (`[{"pull": 15, "guillotine": "Grim 1"}]`, or `"1"`/`"2"` for
+stage one): it hit whoever it hit, so it is shown but not checked against the
+teams, on this page or the progress page.
 
 ## Rules worth knowing
 

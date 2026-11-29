@@ -885,6 +885,15 @@ class Analysis(_Base):
                         str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
                     )
                     flex = set((self.plan or {}).get("flex", []))
+                    # an axe the raid called out of position hit whoever it hit:
+                    # no team to check it against
+                    label = f"{'' if kind == 'Guillotine' else 'Grim '}{i + 1}"
+                    misplaced = any(
+                        o.get("pull") == self.num[fid] and o.get("guillotine") == label
+                        for o in (self.plan or {}).get("out_of_position", [])
+                    )
+                    if misplaced:
+                        team = None
                     target = self.name(m["targetID"])
                     absent = dead_before = extra = locked = None
                     if team is not None:
@@ -928,6 +937,7 @@ class Analysis(_Base):
                             "dead_before": dead_before,
                             "locked": locked,
                             "extra": extra,
+                            "misplaced": misplaced,
                         }
                     )
                     if not after_wipe:

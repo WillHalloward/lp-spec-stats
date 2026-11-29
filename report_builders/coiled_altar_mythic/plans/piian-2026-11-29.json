@@ -1,5 +1,5 @@
 {
-  "_note": "Guillotine soak teams for Piian's Mid-Pressure, 29 Nov. Alfi and Шамшыммыч out; Emberforge in on team 1 and Mattiseppo back on team 1 (21 of 21 and 22 of 22 on the first Guillotine in the log). Backtospawn is team 2 per the raid; he soaked the first Guillotine by mistake on pulls 2-15 and took the second from pull 16, so those pulls show him as an extra on team 1's axe and as having the debuff on team 2's. Twilightnil swapped Restoration to Balance from pull 15 and stayed on team 1 throughout. Team 1 takes the first Guillotine of stage one (48s), team 2 the second (133s). Tanks take one when free and are never counted as missing.",
+  "_note": "Guillotine soak teams for Piian's Mid-Pressure, 29 Nov. Alfi and Шамшыммыч out; Emberforge in on team 1 and Mattiseppo back on team 1 (21 of 21 and 22 of 22 on the first Guillotine in the log). Backtospawn is team 2 per the raid; he soaked the first Guillotine by mistake on pulls 2-15 and took the second from pull 16, so those pulls show him as an extra on team 1's axe and as having the debuff on team 2's. Twilightnil swapped Restoration to Balance from pull 15 and stayed on team 1 throughout. Team 1 takes the first Guillotine of stage one (48s), team 2 the second (133s). Tanks take one when free and are never counted as missing. out_of_position: pull 15's first Grim Guillotine landed out of position and hit whoever it hit, so it is not checked against the teams.",
   "guillotine": {
     "1": [
       "Aelyssar",
@@ -27,5 +27,11 @@
   "flex": [
     "Laradendusk",
     "Vesemirr"
+  ],
+  "out_of_position": [
+    {
+      "pull": 15,
+      "guillotine": "Grim 1"
+    }
   ]
 }
