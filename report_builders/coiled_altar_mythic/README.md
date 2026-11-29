@@ -137,6 +137,13 @@ already dead plus the note, on this page and the progress page.
   hits ÷ players hit, per 100ms bucket of ≥8 players (two can land at once). An
   intermission with the wipe starting inside it is marked and left out of totals.
   Zul'jan's P3 start is read 1.5s after the handover (the last regen tick lands on it).
+- **Called for**: a called reset also carries what it was called for
+  (`_called_for`): the last run of deaths before the jump (each within 3s,
+  `SAME_EVENT_MS`), read like a cause: a purple explosion or missed Guillotine
+  in it, a Guillotine that killed its soakers ("Guillotine soakers died"; 29
+  Nov pull 3, which the raid called for exactly that), else its commonest
+  mechanic. Shown as "X → called reset"; the progress page splits its called
+  resets by it.
 - **Bled out**: a wipe that started with 8 or more dead (`BLED_OUT_DEAD`), or
   4 or more with no battle res ready (`BLED_OUT_DEAD_NO_BREZ`), is "bled out"
   (the raid's call: the damage check can't be met), with what finished it in

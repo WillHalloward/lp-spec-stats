@@ -1561,6 +1561,31 @@ class Analysis(_Base):
                 back += 1
         return max(0, len(pre) - back), max(0, 1 + int((ts - st) / every) - used)
 
+    def _called_for(self, fid: int, call: float, deaths: list[dict], ex: list[dict], gw: list[dict]) -> str | None:
+        """Why a reset was called: the last thing that killed people before the
+        call. That is the last run of deaths (each within SAME_EVENT_MS of the
+        last one before the call): a purple explosion or a missed Guillotine in
+        it names it, a Guillotine that only killed its soakers is "Guillotine
+        soakers died" (29 Nov pull 3: the raid called it after two soakers died
+        at 133s), else its commonest mechanic; a plain fall loses ties."""
+        before = [d for d in deaths if d["ts"] < call]
+        if not before:
+            return None
+        last = before[-1]["ts"]
+        run = [d for d in before if last - d["ts"] <= S.SAME_EVENT_MS]
+        lo, hi = self.rel(fid, run[0]["ts"]), self.rel(fid, last)
+        num = self.num[fid]
+        if any(e["pull"] == num and lo - 1.5 <= e["t"] <= hi + 0.5 for e in ex):
+            return "Purple orb explosion"
+        for g in gw:
+            if g["pull"] == num and lo - 1.0 <= g["t"] <= hi + 0.5:
+                if g["missed"]:
+                    return "Guillotine missed"
+                if g["deaths"] or any(d["player"] in g["soakers"] for d in run):
+                    return "Guillotine soakers died"
+        groups = Counter(d["group"] for d in run)
+        return max(groups, key=lambda g: (groups[g], g != S.FALL_OTHER))
+
     def wipes(self) -> dict:
         """One cause per wipe, and every death before it by mechanic.
 
@@ -1623,6 +1648,7 @@ class Analysis(_Base):
             cands = [c for c in cands if groups.get(c[1], 0) and groups[c[1]] >= most]
             # the raid says it called a reset the log can't see (the raid
             # killed by something set off on purpose): the call is the wipe
+            called_for = None
             told = ((self.plan or {}).get("called_resets") or {}).get(str(self.num[fid]))
             jumped = opening and groups.get(S.FALL_OTHER, 0) >= S.RESET_FALL_SHARE * len(opening)
             if cands and not told:
@@ -1632,6 +1658,7 @@ class Analysis(_Base):
                 # the call is the first jump; whatever died before it is why
                 call = w if told else next(d["ts"] for d in opening if d["group"] == S.FALL_OTHER)
                 called = [d for d in deaths if d["ts"] < call]
+                called_for = self._called_for(fid, call, deaths, ex, gw)
                 gone = Counter(d["group"] for d in called)
                 detail = f"{len(called)} already dead" + (
                     ": " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
@@ -1666,6 +1693,7 @@ class Analysis(_Base):
                     "detail": detail,
                     "dead_before": len(pre),
                     "down": down,
+                    "called_for": called_for,
                     "brez": charges,
                     "opening": dict(groups),
                     "first": next((d["player"] for d in deaths if d["ts"] == w), None),
@@ -1676,7 +1704,8 @@ class Analysis(_Base):
     def build(self) -> dict:
         w = self.wipes()
         pulls = self.pulls()
-        by = {r["pull"]: r["cause"] for r in w["wipes"]}
+        by = {r["pull"]: (f"{r['called_for']} → called reset" if r.get("called_for") else r["cause"])
+              for r in w["wipes"]}
         for p in pulls:
             if p["pull"] in by:
                 p["wipe_by"] = by[p["pull"]]

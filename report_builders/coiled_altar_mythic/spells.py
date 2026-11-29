@@ -195,6 +195,8 @@ WIPE_OPEN_MS = 8000
 # A wipe that opens with this share of falls nobody was marched or caught into
 # is the raid jumping to reset.
 RESET_FALL_SHARE = 0.5
+# Deaths this close together are one event (the run a reset was called for).
+SAME_EVENT_MS = 3000
 # A wipe with this many of the raid dead when it started is "bled
 # out": the pull was lost to the deaths before, whatever finished it (the raid's
 # call: with eight dead the damage check can't be met).

@@ -40,7 +40,7 @@ __SHARED_CSS__
 
 <section>
   <div class="head"><h2>What ended the pulls</h2>
-  <p>Every wipe gets one cause: what killed the raid in the first {{w_open}} seconds after the wipe started. A purple explosion or a missed Guillotine in that opening names it outright when it did most of the killing, and a shield not broken shows as Eternal Nightfall deaths. <b>Called reset</b> is a wipe that opens with the raid jumping off (deaths with no killing blow, nobody walked off by Dreadmarch or caught by a ghost); the reason for the call is whoever was already dead. <b>Bled out</b> is a wipe that started with {{w_bled}} or more of the raid dead, or {{w_bled_nobrez}} or more with no battle res ready (one at the pull, one more every {{brez_min}} minutes, less each one used; a rezzed player is counted alive again): the pull was lost to those deaths, and what finished it is in the detail. Of {{w_count}} wipes, {{w_top_n}} were a {{w_top}} and {{w_second_n}} a {{w_second}}.</p></div>
+  <p>Every wipe gets one cause: what killed the raid in the first {{w_open}} seconds after the wipe started. A purple explosion or a missed Guillotine in that opening names it outright when it did most of the killing, and a shield not broken shows as Eternal Nightfall deaths. <b>Called reset</b> is a wipe that opens with the raid jumping off (deaths with no killing blow, nobody walked off by Dreadmarch or caught by a ghost); it is shown with what it was called for (&ldquo;Guillotine soakers died &rarr; called reset&rdquo;): the last thing that killed people before the jump, read like a wipe&rsquo;s cause from the last run of deaths (each within three seconds of the next), and the detail lists everyone already dead. <b>Bled out</b> is a wipe that started with {{w_bled}} or more of the raid dead, or {{w_bled_nobrez}} or more with no battle res ready (one at the pull, one more every {{brez_min}} minutes, less each one used; a rezzed player is counted alive again): the pull was lost to those deaths, and what finished it is in the detail. Of {{w_count}} wipes, {{w_top_n}} were a {{w_top}} and {{w_second_n}} a {{w_second}}.</p></div>
   <div class="tblwrap"><table id="t-wc"><thead><tr><th class="l">Cause</th><th>Wipes</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Every wipe</summary><div class="tblwrap"><table id="t-wipes"><thead><tr><th class="l">Pull</th><th>Stage</th><th>Wipe at</th><th class="l">Cause</th><th class="l">Detail</th><th>Dead before</th><th class="l">First to die</th></tr></thead><tbody></tbody></table></div></details>
 </section>
@@ -218,11 +218,17 @@ const pulls=D.pulls.filter(p=>!p.reset).map(p=>p.pull);
 /* ---------- what ended the pulls ---------- */
 (function(){
   const W=D.wipes.wipes,B=D.wipes.before;
+  // a called reset carries what it was called for: "Guillotine soakers died → called reset"
+  const lab=r=>r.called_for?`${r.called_for} → called reset`:r.cause;
   const by={};W.forEach(r=>(by[r.cause]=by[r.cause]||[]).push(r));
-  const bad=c=>c==='Called reset'?'tag':'tag bad';
+  const bad=c=>/called reset$/i.test(c)?'tag':'tag bad';
+  const pl=L=>L.map(r=>r.pull+(r.phase!=='P1'?' <span class="sm">'+r.phase+'</span>':'')).join(', ');
+  // under Called reset, one row per reason it was called for
+  const sub=L=>{const f={};L.forEach(r=>{const k=r.called_for||'nothing dead yet';(f[k]=f[k]||[]).push(r);});
+    return Object.entries(f).sort((a,b)=>b[1].length-a[1].length).map(([k,M])=>`<tr><td class="l sm" style="padding-left:22px">&rarr; ${esc(k)}</td><td class="sm">${M.length}</td><td class="l muted sm">${pl(M)}</td></tr>`).join('');};
   body('t-wc',Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([c,L])=>`<tr><td class="l"><span class="${bad(c)}">${esc(c)}</span></td><td><b>${L.length}</b></td>
-    <td class="l muted">${L.map(r=>r.pull+(r.phase!=='P1'?' <span class="sm">'+r.phase+'</span>':'')).join(', ')}</td></tr>`).join(''),'No wipes.',3);
-  body('t-wipes',W.map(r=>`<tr><td class="l">${r.pull}</td><td>${r.phase}</td><td>${f1(r.t)}s</td><td class="l"><span class="${bad(r.cause)}">${esc(r.cause)}</span></td>
+    <td class="l muted">${pl(L)}</td></tr>`+(c==='Called reset'?sub(L):'')).join(''),'No wipes.',3);
+  body('t-wipes',W.map(r=>`<tr><td class="l">${r.pull}</td><td>${r.phase}</td><td>${f1(r.t)}s</td><td class="l"><span class="${bad(lab(r))}">${esc(lab(r))}</span></td>
     <td class="l muted">${esc(r.detail)}</td><td>${r.dead_before||'–'}</td><td class="l">${r.first?who(r.first):'–'}</td></tr>`).join(''),'No wipes.',7);
   const g={};B.forEach(x=>(g[x.group]=g[x.group]||[]).push(x));
   body('t-pre',Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>{

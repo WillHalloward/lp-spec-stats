@@ -150,6 +150,8 @@ def night(code: str, date: str, plan: str | None) -> dict:
             for p, l in zip(pulls, lived)
         ],
         "wipe_causes": dict(Counter(w["cause"] for w in W)),
+        # what each called reset was called for (the night page's "X → called reset")
+        "reset_for": dict(Counter(w.get("called_for") or "nothing dead yet" for w in W if w["cause"] == "Called reset")),
         "wipes": len(W),
         "pre_deaths": len(pre),
         "pre_groups": dict(Counter(x["group"] for x in pre)),
