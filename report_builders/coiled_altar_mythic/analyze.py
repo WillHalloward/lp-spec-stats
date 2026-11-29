@@ -1671,7 +1671,10 @@ class Analysis(_Base):
             groups = Counter(d["group"] for d in opening)
             near = lambda t: -S.WIPE_LEAD_MS / 1000 <= t - wt <= S.WIPE_OPEN_MS / 1000
             boom = [e for e in ex if e["pull"] == self.num[fid] and near(e["t"])]
-            miss = [g for g in gw if g["pull"] == self.num[fid] and g["missed"] and near(g["t"])]
+            # an axe out of position is a miss too: its zone (Death's Embrace)
+            # lands where the raid can't run from it (29 Nov pull 15: a Grim
+            # in the middle, the zone hit 14 and killed 3)
+            miss = [g for g in gw if g["pull"] == self.num[fid] and (g["missed"] or g["misplaced"]) and near(g["t"])]
             cands = []
             if boom:
                 b0 = boom[0]
@@ -1686,9 +1689,12 @@ class Analysis(_Base):
                     detail = "touched another orb"
                 cands.append(("Purple orb explosion", "Orbs and venom", detail))
             if miss:
+                m0 = miss[0]
                 cands.append(("Guillotine missed", "Guillotine",
-                              f"{'Grim ' if miss[0]['kind'] != 'Guillotine' else ''}Guillotine {miss[0]['n']}, "
-                              f"{len(miss[0]['soakers'])} under it"))
+                              f"{'Grim ' if m0['kind'] != 'Guillotine' else ''}Guillotine {m0['n']}, "
+                              f"{len(m0['soakers'])} under it"
+                              + (f", out of position ({m0['off']:.0f} yd off its spot)"
+                                 if m0["misplaced"] and m0.get("off") is not None else "")))
             if groups.get("Shield not broken", 0) >= 3:
                 cands.append(("Shield not broken", "Shield not broken", "Eternal Nightfall finished"))
             # it has to be what did most of the killing, not one more death

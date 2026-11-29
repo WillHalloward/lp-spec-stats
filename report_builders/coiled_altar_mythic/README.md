@@ -163,6 +163,11 @@ already dead plus the note, on this page and the progress page.
   Charges: one at the pull, one more every 90/N minutes (4.5 for twenty), less
   each Rebirth, Intercession, Raise Ally or Soulstone cast. Over 19-29 Nov
   that is 17 wipes, 10 of them on 19 Nov.
+- **Death's Embrace** is the zone a Grim Guillotine leaves where it lands,
+  6.0s after on every one over 19-29 Nov; the axes go in a corner so the raid
+  can run from it. Its deaths count as Guillotine, and an axe that lands out
+  of position counts as a missed Guillotine when reading a wipe (29 Nov pull
+  15: a Grim in the middle, the zone hit 14 and killed 3).
 - **What ended the pull**: the cause is what kills the wipe's first 8s. A purple
   explosion (a row in `orbs()`) or a missed Guillotine from 2.5s before the
   wipe's first death to the end of the opening names it when it did most of

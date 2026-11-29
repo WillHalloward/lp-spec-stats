@@ -175,6 +175,9 @@ DEATH_GROUPS = {
     "Execution": "Guillotine",
     "Grim Guillotine": "Guillotine",
     "Grim Execution": "Guillotine",
+    # the zone a Grim Guillotine leaves where it lands, 6.0s after on every
+    # one over 19-29 Nov; placed in a corner so the raid can run from it
+    "Death's Embrace": "Guillotine",
     "Eternal Nightfall": "Shield not broken",
     "Malevolent Resonance": "Ghosts touching (Malevolent Resonance)",
     "Gravebound": "Souls (Gravebound)",
