@@ -1561,6 +1561,43 @@ class Analysis(_Base):
                 back += 1
         return max(0, len(pre) - back), max(0, 1 + int((ts - st) / every) - used)
 
+    def _fears(self, fid: int) -> list[tuple[float, int]]:
+        """Raid-wide Wail of Terror fears: (time, players feared) for each burst
+        of the debuff on FEAR_MIN_PLAYERS or more within a second. The cast
+        finishing is not the fear (it finishes on most casts); the debuff
+        landing on the raid is."""
+        ids = self.ids_named(S.WAIL)
+        apps = sorted(e["timestamp"] for e in self.stream("debuffs", fid)
+                      if e.get("abilityGameID") in ids and e["type"] == "applydebuff")
+        bursts: list[list] = []
+        for t in apps:
+            if bursts and t - bursts[-1][0] <= 1000:
+                bursts[-1][1] += 1
+            else:
+                bursts.append([t, 1])
+        return [(t, n) for t, n in bursts if n >= S.FEAR_MIN_PLAYERS]
+
+    def _bled(self, fid: int, ts: float, deaths: list[dict]) -> bool:
+        """The raid had bled out by ts: BLED_OUT_DEAD dead, or
+        BLED_OUT_DEAD_NO_BREZ with no battle res ready."""
+        down, ready = self._raid_down(fid, ts, [d for d in deaths if d["ts"] < ts])
+        return down >= S.BLED_OUT_DEAD or (down >= S.BLED_OUT_DEAD_NO_BREZ and ready == 0)
+
+    def _dead_at(self, fid: int, name: str, ts: float, deaths: list[dict]) -> bool:
+        """Dead at ts: died before it, and no res landed on them since."""
+        died = [d["ts"] for d in deaths if d["player"] == name and d["ts"] < ts]
+        if not died:
+            return False
+        for e in self.stream("player_casts", fid):
+            if e["type"] != "cast" or not (died[-1] < e["timestamp"] < ts):
+                continue
+            gid = e.get("abilityGameID")
+            if (gid in S.BREZ and self.name(e.get("targetID")) == name) or (
+                gid in S.SELF_RES and self.name(e["sourceID"]) == name
+            ):
+                return False
+        return True
+
     def _called_for(self, fid: int, call: float, deaths: list[dict], ex: list[dict], gw: list[dict]) -> str | None:
         """Why a reset was called: the last thing that killed people before the
         call. That is the last run of deaths (each within SAME_EVENT_MS of the
@@ -1571,6 +1608,18 @@ class Analysis(_Base):
         before = [d for d in deaths if d["ts"] < call]
         if not before:
             return None
+        # with every tank dead the boss turns on the raid; that is the call
+        # whatever died last (29 Nov pull 19: both tanks, no battle res, then
+        # a DPS to melee)
+        # a Wail of Terror that got through in the half-minute before is the
+        # call, however many were dead: it is what the raid reacted to (29 Nov
+        # pull 21: four dead with no battle res, then the fear, then the call)
+        for t, _ in self._fears(fid):
+            if call - S.FEAR_WINDOW_MS <= t <= call:
+                return "Wail of Terror got through"
+        tanks = [n for n in self.players[fid] if self.role_in(fid, n) == "Tank"]
+        if tanks and all(self._dead_at(fid, n, call, before) for n in tanks):
+            return "Both tanks dead"
         last = before[-1]["ts"]
         run = [d for d in before if last - d["ts"] <= S.SAME_EVENT_MS]
         lo, hi = self.rel(fid, run[0]["ts"]), self.rel(fid, last)
@@ -1650,6 +1699,10 @@ class Analysis(_Base):
             # killed by something set off on purpose): the call is the wipe
             called_for = None
             told = ((self.plan or {}).get("called_resets") or {}).get(str(self.num[fid]))
+            # a plan entry is a note, or {"for": what it was called for, "note": ...}
+            told_for = told.get("for") if isinstance(told, dict) else None
+            if isinstance(told, dict):
+                told = told.get("note") or told_for or True
             jumped = opening and groups.get(S.FALL_OTHER, 0) >= S.RESET_FALL_SHARE * len(opening)
             if cands and not told:
                 cause, _, detail = max(cands, key=lambda c: groups[c[1]])
@@ -1658,31 +1711,43 @@ class Analysis(_Base):
                 # the call is the first jump; whatever died before it is why
                 call = w if told else next(d["ts"] for d in opening if d["group"] == S.FALL_OTHER)
                 called = [d for d in deaths if d["ts"] < call]
-                called_for = self._called_for(fid, call, deaths, ex, gw)
+                called_for = told_for or self._called_for(fid, call, deaths, ex, gw)
                 gone = Counter(d["group"] for d in called)
-                detail = f"{len(called)} already dead" + (
-                    ": " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
+                down_c, ready = self._raid_down(fid, call, called)
+                detail = f"{down_c} dead at the call" + (", no battle res" if ready == 0 else "") + (
+                    "; deaths before it: " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
                     if gone else ""
-                ) + (f" ({told})" if told else "")
+                ) + (f" ({told})" if isinstance(told, str) else "")
             else:
                 # a plain fall loses a tie to anything that explains a death
                 top = max(groups, key=lambda g: (groups[g], g != S.FALL_OTHER)) if groups else "unknown"
                 cause, detail = top, ", ".join(f"{n}× {g}" for g, n in groups.most_common(3))
                 if top == "Guillotine":
                     cause = "Guillotine soakers died"
+            # a Wail of Terror that got through (a fear on the raid) is a wipe:
+            # over 19-29 Nov no pull lived 21s past one. Unless the raid had
+            # already bled out before it landed, or the plan says otherwise.
+            fear = next(((t, n) for t, n in self._fears(fid)
+                         if w - S.FEAR_WINDOW_MS <= t <= w + S.WIPE_LEAD_MS), None)
+            # (a called reset gets it as what it was called for, in _called_for)
+            if fear and cause != "Called reset" and not self._bled(fid, fear[0], deaths):
+                when = (f"{(w - fear[0]) / 1000:.0f}s before the wipe" if fear[0] < w
+                        else f"{(fear[0] - w) / 1000:.0f}s into it")
+                detail = f"{fear[1]} feared at {self.rel(fid, fear[0]):.0f}s, {when}; then {cause}"
+                cause = "Wail of Terror got through"
             # with this many already dead the pull was lost whatever finished
             # it (29 Nov pull 7: nine dead when a purple went off seconds
             # before the shield would have), and so with fewer when no battle
             # res was ready to bring one back; a reset the raid called stays one
             down, charges = self._raid_down(fid, w, pre)
-            if cause != "Called reset" and (
+            if cause not in ("Called reset", "Wail of Terror got through") and (
                 down >= S.BLED_OUT_DEAD or (down >= S.BLED_OUT_DEAD_NO_BREZ and charges == 0)
             ):
                 gone = Counter(d["group"] for d in pre)
                 detail = (f"{down} dead at the wipe"
                           + (", no battle res" if charges == 0 else f", {charges} battle res ready")
                           + "; deaths before it: " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
-                          + f"; then {cause[0].lower() + cause[1:]}")
+                          + f"; then {cause}")
                 cause = "Bled out"
             rows.append(
                 {

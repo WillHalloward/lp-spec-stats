@@ -27,7 +27,8 @@ progress page. The builder finds those itself from where the axe landed (see
 **Guillotine spots** below); `out_of_position` in the plan
 (`[{"pull": 15, "guillotine": "Grim 1"}]`, or `"1"`/`"2"` for stage one) forces
 one the positions can't place.
-`called_resets` (`{"3": "why"}`) marks a pull the raid says it called when
+`called_resets` (`{"3": "why"}`, or `{"21": {"for": "Wail of Terror not kicked", "note": "..."}}`
+to also say what it was called for) marks a pull the raid says it called when
 the log can't show it (someone killed the raid on purpose, say, by setting off
 a purple): its cause is a called reset, with the reason from whoever was
 already dead plus the note, on this page and the progress page.
@@ -142,7 +143,17 @@ already dead plus the note, on this page and the progress page.
   `SAME_EVENT_MS`), read like a cause: a purple explosion or missed Guillotine
   in it, a Guillotine that killed its soakers ("Guillotine soakers died"; 29
   Nov pull 3, which the raid called for exactly that), else its commonest
-  mechanic. Shown as "X → called reset"; the progress page splits its called
+  mechanic. Every tank dead (no res since) comes first: "Both tanks dead"
+  (29 Nov pull 19, the only one over 19-29 Nov), after a fear (below). A
+  plan entry's `for` overrides all of it.
+- **Wail of Terror got through**: the Soulcoiler's Wail is kicked; when it
+  gets through, its fear debuff lands on 15-20 players at once. A burst on
+  8+ (`FEAR_MIN_PLAYERS`) is a raid-wide fear (the cast "finishing" is not:
+  148 of 197 do on 29 Nov). Over 19-29 Nov no pull lived more than 21s past
+  one, so a fear from 30s before the wipe to 2.5s into it is the cause, and a
+  called reset's reason (whatever else was dead: it is what the raid reacted
+  to). A wipe that is not a called reset stays bled out when the raid had
+  already bled out before the fear landed. Shown as "X → called reset"; the progress page splits its called
   resets by it.
 - **Bled out**: a wipe that started with 8 or more dead (`BLED_OUT_DEAD`), or
   4 or more with no battle res ready (`BLED_OUT_DEAD_NO_BREZ`), is "bled out"

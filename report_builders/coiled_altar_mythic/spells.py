@@ -197,6 +197,14 @@ WIPE_OPEN_MS = 8000
 RESET_FALL_SHARE = 0.5
 # Deaths this close together are one event (the run a reset was called for).
 SAME_EVENT_MS = 3000
+# Wail of Terror: the Soulcoiler's cast, which the raid kicks. When it gets
+# through, its fear debuff lands on most of the raid at once (15-20 players);
+# FEAR_MIN_PLAYERS or more in one second is a raid-wide fear. Over 19-29 Nov
+# no pull lived more than 21s past one (the raid: never past 20-30s), so one
+# from FEAR_WINDOW_MS before the wipe to just into it is the cause.
+WAIL = "Wail of Terror"
+FEAR_MIN_PLAYERS = 8
+FEAR_WINDOW_MS = 30_000
 # A wipe with this many of the raid dead when it started is "bled
 # out": the pull was lost to the deaths before, whatever finished it (the raid's
 # call: with eight dead the damage check can't be met).
