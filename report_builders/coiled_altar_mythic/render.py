@@ -195,6 +195,13 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "g_median_soak": sorted(len(w["soakers"]) for w in gw)[len(gw) // 2] if gw else 0,
         "plan_absent": sum(r["absent"] for r in (d["guillotine"]["plan"] or [])),
         "plan_windows": sum(1 for w in gw if w["absent"] is not None),
+        "g_spot_min": S.G_SPOT_MIN_SOAKERS,
+        "g_off_yd": f"{S.G_OFF_SPOT_YD:.0f}",
+        "g_off_n": sum(1 for w in gw if w["misplaced"]),
+        "g_off_list": (": " + "; ".join(
+            f"pull {w['pull']}, {'Guillotine' if w['kind'] == 'Guillotine' else 'Grim'} {w['n']} "
+            f"({w['off']:.0f} yd, marked {w['target']})"
+            for w in gw if w["misplaced"] and w["off"] is not None)) if any(w["misplaced"] for w in gw) else "",
         # frontals
         "f_deaths": len(fd),
         "f_tank": len(fd_tank),

@@ -835,13 +835,11 @@ class Analysis(_Base):
                 on[e.get("targetID")] = False
         return {self.name(k) for k, v in on.items() if v}
 
-    def guillotine(self) -> dict:
-        plan_rows: dict[str, dict] = defaultdict(
-            lambda: {"soaked": 0, "absent": 0, "dead": 0, "locked": 0, "extra": 0, "absent_at": []}
-        )
-        windows = []
-        per_player: dict[str, Counter] = defaultdict(Counter)
-        deaths = []
+    @cached_property
+    def _g_landings(self) -> list[dict]:
+        """Every Guillotine that landed: pull, kind, index, the marking cast,
+        the landing time and the hits within 0.6s of it."""
+        out = []
         for fid in self.counted():
             casts = self.stream("enemy_casts", fid)
             taken = self.stream("taken", fid)
@@ -868,87 +866,136 @@ class Analysis(_Base):
                         continue
                     t0 = min(e["timestamp"] for e in land)
                     hits = [e for e in land if e["timestamp"] - t0 <= 600]
-                    soak = sorted({self.name(e["targetID"]) for e in hits if e["abilityGameID"] in ids})
-                    exe = {self.name(e["targetID"]) for e in hits if e["abilityGameID"] in ex_ids}
-                    alive = [n for n in self.players[fid] if self.alive(fid, n, t0 - 1)]
-                    died = [
-                        d
-                        for d in self.deaths[fid]
-                        if t0 - 100 <= d["ts"] <= t0 + 3000 and d["ability"] in (kind, S.EXECUTIONS[kind])
-                    ]
-                    after_wipe = self.wipe[fid] is not None and t0 > self.wipe[fid]
-                    # against the soak teams, when the night had them: the
-                    # marked player soaks whoever they are, tanks are extras
-                    # Grim Guillotines use the same two teams, alternating:
-                    # 1, 2, then 1 again (its debuff is gone by the third)
-                    team = (self.plan or {}).get("guillotine", {}).get(
-                        str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
-                    )
-                    flex = set((self.plan or {}).get("flex", []))
-                    # an axe the raid called out of position hit whoever it hit:
-                    # no team to check it against
-                    label = f"{'' if kind == 'Guillotine' else 'Grim '}{i + 1}"
-                    misplaced = any(
-                        o.get("pull") == self.num[fid] and o.get("guillotine") == label
-                        for o in (self.plan or {}).get("out_of_position", [])
-                    )
-                    if misplaced:
-                        team = None
-                    target = self.name(m["targetID"])
-                    absent = dead_before = extra = locked = None
-                    if team is not None:
-                        debuffed = self._guillotine_debuffed(fid, t0)
-                        locked = [n for n in team if n in alive and n not in soak and n in debuffed]
-                        absent = [n for n in team if n in alive and n not in soak and n not in debuffed]
-                        dead_before = [n for n in team if n in self.players[fid] and n not in alive]
-                        extra = [n for n in soak if n not in team and n not in flex and n != target]
-                        if not after_wipe:
-                            for n in team:
-                                if n not in self.players[fid]:
-                                    continue
-                                P = plan_rows[n]
-                                if n not in alive:
-                                    P["dead"] += 1
-                                elif n in soak:
-                                    P["soaked"] += 1
-                                elif n in locked:
-                                    P["locked"] += 1
-                                else:
-                                    P["absent"] += 1
-                                    P["absent_at"].append(
-                                        f"{self.num[fid]}" + (" (Grim)" if kind != "Guillotine" else "")
-                                    )
-                            for n in extra:
-                                plan_rows[n]["extra"] += 1
-                    windows.append(
-                        {
-                            "pull": self.num[fid],
-                            "kind": kind,
-                            "n": i + 1,
-                            "t": round(self.rel(fid, t0), 1),
-                            "target": self.name(m["targetID"]),
-                            "soakers": soak,
-                            "alive": len(alive),
-                            "missed": bool(exe),
-                            "exec_hits": len(exe),
-                            "deaths": [d["player"] for d in died],
-                            "after_wipe": after_wipe,
-                            "absent": absent,
-                            "dead_before": dead_before,
-                            "locked": locked,
-                            "extra": extra,
-                            "misplaced": misplaced,
-                        }
-                    )
-                    if not after_wipe:
-                        for n in soak:
-                            per_player[n][f"{kind} {i + 1}"] += 1
-                            per_player[n]["total"] += 1
-                        for d in died:
-                            deaths.append(
-                                {"pull": self.num[fid], "t": round(self.rel(fid, d["ts"]), 1), "player": d["player"],
-                                 "by": d["ability"], "soaked": d["player"] in soak}
+                    out.append({"fid": fid, "kind": kind, "i": i, "m": m, "t0": t0, "hits": hits,
+                                "ids": ids, "ex_ids": ex_ids})
+        return out
+
+    def _g_spot(self, L: dict) -> tuple[float, float, int] | None:
+        """Where an axe landed: the mean position of its soakers (they stack
+        within ~4 yd), or of the marked player when nobody soaked it. The hits
+        carry no position, so each is placed from their other hits around it."""
+        who = {e["targetID"] for e in L["hits"] if e["abilityGameID"] in L["ids"]} or {L["m"]["targetID"]}
+        pts = [p for p in (self._where(L["fid"], i, L["t0"]) for i in who) if p]
+        if not pts:
+            return None
+        return (sum(p[1] for p in pts) / len(pts), sum(p[2] for p in pts) / len(pts), len(pts))
+
+    @cached_property
+    def g_usual(self) -> dict[str, tuple[float, float]]:
+        """The night's usual spot per axe ("1", "2", "Grim 1", ...): the median
+        of the landings with at least G_SPOT_MIN_SOAKERS placed soakers before
+        a wipe. Per night, because a team can move an axe between nights
+        (Grim 2 went from the middle of the far edge to its left end)."""
+        by: dict[str, list] = defaultdict(list)
+        for L in self._g_landings:
+            sp = self._g_spot(L)
+            after = self.wipe[L["fid"]] is not None and L["t0"] > self.wipe[L["fid"]]
+            if sp and sp[2] >= S.G_SPOT_MIN_SOAKERS and not after:
+                by[self._g_label(L)].append(sp)
+        return {k: (statistics.median(p[0] for p in v), statistics.median(p[1] for p in v)) for k, v in by.items()}
+
+    @staticmethod
+    def _g_label(L: dict) -> str:
+        return f"{'' if L['kind'] == 'Guillotine' else 'Grim '}{L['i'] + 1}"
+
+    def guillotine(self) -> dict:
+        plan_rows: dict[str, dict] = defaultdict(
+            lambda: {"soaked": 0, "absent": 0, "dead": 0, "locked": 0, "extra": 0, "absent_at": []}
+        )
+        windows = []
+        per_player: dict[str, Counter] = defaultdict(Counter)
+        deaths = []
+        for L in self._g_landings:
+            fid, kind, i, m, t0, hits = L["fid"], L["kind"], L["i"], L["m"], L["t0"], L["hits"]
+            ids, ex_ids = L["ids"], L["ex_ids"]
+            soak = sorted({self.name(e["targetID"]) for e in hits if e["abilityGameID"] in ids})
+            exe = {self.name(e["targetID"]) for e in hits if e["abilityGameID"] in ex_ids}
+            alive = [n for n in self.players[fid] if self.alive(fid, n, t0 - 1)]
+            died = [
+                d
+                for d in self.deaths[fid]
+                if t0 - 100 <= d["ts"] <= t0 + 3000 and d["ability"] in (kind, S.EXECUTIONS[kind])
+            ]
+            after_wipe = self.wipe[fid] is not None and t0 > self.wipe[fid]
+            # against the soak teams, when the night had them: the
+            # marked player soaks whoever they are, tanks are extras
+            # Grim Guillotines use the same two teams, alternating:
+            # 1, 2, then 1 again (its debuff is gone by the third)
+            team = (self.plan or {}).get("guillotine", {}).get(
+                str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
+            )
+            flex = set((self.plan or {}).get("flex", []))
+            # an axe that landed away from the night's usual spot for
+            # it (or one the plan says was out of position) hit
+            # whoever it hit: no team to check it against
+            label = self._g_label(L)
+            spot = self._g_spot(L)
+            usual = self.g_usual.get(label)
+            off = math.dist(spot[:2], usual) if spot and usual else None
+            misplaced = (off is not None and off > S.G_OFF_SPOT_YD) or any(
+                o.get("pull") == self.num[fid] and o.get("guillotine") == label
+                for o in (self.plan or {}).get("out_of_position", [])
+            )
+            if misplaced:
+                team = None
+            target = self.name(m["targetID"])
+            absent = dead_before = extra = locked = None
+            if team is not None:
+                debuffed = self._guillotine_debuffed(fid, t0)
+                locked = [n for n in team if n in alive and n not in soak and n in debuffed]
+                absent = [n for n in team if n in alive and n not in soak and n not in debuffed]
+                dead_before = [n for n in team if n in self.players[fid] and n not in alive]
+                extra = [n for n in soak if n not in team and n not in flex and n != target]
+                if not after_wipe:
+                    for n in team:
+                        if n not in self.players[fid]:
+                            continue
+                        P = plan_rows[n]
+                        if n not in alive:
+                            P["dead"] += 1
+                        elif n in soak:
+                            P["soaked"] += 1
+                        elif n in locked:
+                            P["locked"] += 1
+                        else:
+                            P["absent"] += 1
+                            P["absent_at"].append(
+                                f"{self.num[fid]}" + (" (Grim)" if kind != "Guillotine" else "")
                             )
+                    for n in extra:
+                        plan_rows[n]["extra"] += 1
+            windows.append(
+                {
+                    "pull": self.num[fid],
+                    "kind": kind,
+                    "n": i + 1,
+                    "t": round(self.rel(fid, t0), 1),
+                    "target": self.name(m["targetID"]),
+                    "soakers": soak,
+                    "alive": len(alive),
+                    "missed": bool(exe),
+                    "exec_hits": len(exe),
+                    "deaths": [d["player"] for d in died],
+                    "after_wipe": after_wipe,
+                    "absent": absent,
+                    "dead_before": dead_before,
+                    "locked": locked,
+                    "extra": extra,
+                    "misplaced": misplaced,
+                    "x": round(spot[0], 1) if spot else None,
+                    "y": round(spot[1], 1) if spot else None,
+                    "off": round(off, 1) if off is not None else None,
+                }
+            )
+            if not after_wipe:
+                for n in soak:
+                    per_player[n][f"{kind} {i + 1}"] += 1
+                    per_player[n]["total"] += 1
+                for d in died:
+                    deaths.append(
+                        {"pull": self.num[fid], "t": round(self.rel(fid, d["ts"]), 1), "player": d["player"],
+                         "by": d["ability"], "soaked": d["player"] in soak}
+                    )
         rows = [
             {"name": n, "role": self.role(n), "cls": (self.roster().get(n) or {}).get("class", ""), **dict(c)}
             for n, c in per_player.items()
@@ -960,7 +1007,35 @@ class Analysis(_Base):
             for n, v in plan_rows.items()
         ]
         plan.sort(key=lambda r: (r["team"] or "9", -r["absent"], -r["extra"], r["name"]))
-        return {"windows": windows, "players": rows, "deaths": deaths, "plan": plan if self.plan else None}
+        return {"windows": windows, "players": rows, "deaths": deaths, "plan": plan if self.plan else None,
+                "map": self._g_map()}
+
+    def _g_map(self) -> dict:
+        """What the landing map needs: where the raid stood over the night (a
+        3-yd grid of the positions on their hits, cells hit at least three
+        times, which traces the platform), Zul'jan's median spot at the
+        stage-one and stage-three axes, and the usual spots."""
+        cells: Counter = Counter()
+        for fid in self.counted():
+            for L in self._positions(fid).values():
+                for _, x, y in L:
+                    cells[(math.floor(x / 3), math.floor(y / 3))] += 1
+        if not cells:
+            return {}
+        floor = 3
+        boss: dict[str, list] = defaultdict(list)
+        for L in self._g_landings:
+            b = self._boss_at(L["fid"], L["t0"])
+            if b:
+                boss["P1" if L["kind"] == "Guillotine" else "P3"].append(b)
+        return {
+            "cell": 3,
+            "stood": sorted([cx * 3, cy * 3] for (cx, cy), n in cells.items() if n >= floor),
+            "boss": {k: [round(statistics.median(p[1] for p in v), 1), round(statistics.median(p[2] for p in v), 1)]
+                     for k, v in boss.items()},
+            "usual": {k: [round(v[0], 1), round(v[1], 1)] for k, v in self.g_usual.items()},
+            "off_yd": S.G_OFF_SPOT_YD,
+        }
 
     # ---- frontals --------------------------------------------------------
 

@@ -80,7 +80,10 @@ __SHARED_CSS__
 <section>
   <div class="head"><h2>Guillotine soaks</h2>
   <p>One player is marked, and the axe lands on them five seconds later; everyone it hits shares it. If too few are under it, it becomes Execution on the whole raid (a miss). Two per stage one, at 48s and 133s; Grim Guillotine in stage three. {{g_windows}} soaks before a wipe, {{g_misses}} missed; the median soak had {{g_median_soak}} players and none with {{g_min_soak}} or more failed. Of the {{g_misses_all}} misses over the night, those after the wipe had started are a raid that had already fallen apart, not a cause.</p></div>
-  <div class="tblwrap"><table id="t-g"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th class="l">Team absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-g"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th>Landed</th><th class="l">Team absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
+  <h3>Where they landed</h3>
+  <p>The hits carry no position, so each soaker is placed from their other hits around the landing; an axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it. <b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed. An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams. {{g_off_n}} did before a wipe{{g_off_list}}.</p>
+  <figure><div class="legend" id="lg-gmap"></div><svg id="c-gmap" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>The platform from above in the log&rsquo;s own coordinates (it may be mirrored against the game): the shaded cells are where the raid stood over the night, and the marks are every axe that landed. A cross is a miss, a ring an axe out of position; faded marks landed after the wipe started. The grey square is Zul&rsquo;jan at the stage-one axes, the outlined one at the stage-three axes.</figcaption></figure>
   <div id="plan-box">
   <h3>Against the soak teams</h3>
   <p>Team 1 takes the first Guillotine of stage one, team 2 the second; the Grim Guillotines in stage three alternate the same way (team 1, team 2, team 1). The tanks join when they are free and are never counted as missing, and the marked player soaks whoever they are. <b>Absent</b> is a team member alive when the axe landed who was not under it; <b>dead</b> had already died; <b>had the debuff</b> is a team member still carrying the 100-second Guillotine debuff from soaking the earlier axe (marked for it, or joined it), so they could not soak this one and are not counted absent; <b>off-team</b> is a soak by someone on neither the team nor a tank. An axe the raid called out of position is not checked against the teams. Soaks after the wipe started are left out. {{plan_absent}} absences over {{plan_windows}} soaks.</p>
@@ -292,8 +295,46 @@ function heat(id,rows,cols,cell,total){
   body('t-g',G.windows.map(w=>{const res=w.missed?`<span class="tag bad">missed &rarr; ${w.kind==='Guillotine'?'Execution':'Grim Execution'} on ${w.exec_hits}</span>`:'<span class="tag ok">soaked</span>';
     return `<tr${w.after_wipe?' class="muted"':''}><td class="l">${w.pull}</td><td class="l">${w.kind==='Guillotine'?'':'Grim '}${w.n}</td><td>${f1(w.t)}s</td><td${!w.missed&&w.soakers.length<6?' class="neg"':''}>${w.soakers.length}</td><td>${w.alive}</td>
       <td class="l">${who(w.target)}</td><td class="l">${res}${w.after_wipe?' <span class="muted">after the wipe started</span>':''}</td>
-      <td class="l names">${w.misplaced?'<span class="muted">out of position, not checked</span>':w.absent==null?'<span class="muted">–</span>':(w.absent.map(nm).join(' ')||'<span class="pos">none</span>')+(w.locked&&w.locked.length?' <span class="muted">had the debuff: '+w.locked.map(esc).join(', ')+'</span>':'')+(w.extra&&w.extra.length?' <span class="muted">off-team: '+w.extra.map(esc).join(', ')+'</span>':'')}</td>
-      <td class="l names">${w.missed?`${w.deaths.length} to the Execution`:(w.deaths.map(nm).join(' ')||'–')}</td></tr>`;}).join(''),'No Guillotines.',9);
+      <td${w.misplaced?' class="neg"':''}>${w.off==null?'–':Math.round(w.off)+' yd'}</td>
+      <td class="l names">${w.misplaced?`<span class="muted">out of position, not checked</span>`:w.absent==null?'<span class="muted">–</span>':(w.absent.map(nm).join(' ')||'<span class="pos">none</span>')+(w.locked&&w.locked.length?' <span class="muted">had the debuff: '+w.locked.map(esc).join(', ')+'</span>':'')+(w.extra&&w.extra.length?' <span class="muted">off-team: '+w.extra.map(esc).join(', ')+'</span>':'')}</td>
+      <td class="l names">${w.missed?`${w.deaths.length} to the Execution`:(w.deaths.map(nm).join(' ')||'–')}</td></tr>`;}).join(''),'No Guillotines.',10);
+  // landing map
+  const Mp=G.map||{};
+  if(Mp.stood){
+    const s=document.getElementById('c-gmap'),W=520,P=24;
+    // fit the platform, every mark and every usual spot's circle
+    const st=Mp.stood||[],C=Mp.cell||3;
+    const ox=st.flatMap(p=>[p[0],p[0]+C]),oy=st.flatMap(p=>[p[1],p[1]+C]),R0=Mp.off_yd;
+    G.windows.filter(w=>w.x!=null).forEach(w=>{ox.push(w.x);oy.push(w.y);});
+    Object.values(Mp.usual||{}).forEach(([x,y])=>{ox.push(x-R0,x+R0);oy.push(y-R0-4,y+R0);});
+    const x0=Math.min(...ox),x1=Math.max(...ox),y0=Math.min(...oy),y1=Math.max(...oy);
+    const span=Math.max(x1-x0,y1-y0)+4;
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,k=(W-2*P)/span;
+    const X=v=>P+(v-cx)*k+(W-2*P)/2,Y=v=>P+(v-cy)*k+(W-2*P)/2;
+    st.forEach(([x,y])=>mk(s,'rect',{x:X(x),y:Y(y),width:C*k+.5,height:C*k+.5,fill:'var(--surface-2)'}));
+    const AX=['1','2','Grim 1','Grim 2','Grim 3'],COL={'1':'var(--s1)','2':'var(--s2)','Grim 1':'var(--s3)','Grim 2':'var(--s4)','Grim 3':'var(--s5)'};
+    const lab=w=>(w.kind==='Guillotine'?'':'Grim ')+w.n;
+    // axes sharing a spot (stage one's two do) get one label
+    const labels=[];
+    Object.entries(Mp.usual||{}).forEach(([a,[x,y]])=>{
+      mk(s,'circle',{cx:X(x),cy:Y(y),r:Mp.off_yd*k,fill:'none',stroke:COL[a]||'var(--muted)','stroke-dasharray':'3 3',opacity:.6});
+      const near=labels.find(l=>Math.hypot(l.x-x,l.y-y)<5);
+      if(near)near.names.push(a);else labels.push({x,y,names:[a]});});
+    labels.forEach(l=>{const g=l.names.every(a=>!a.startsWith('Grim')),n=l.names.map(a=>a.replace('Grim ',''));
+      txt(s,X(l.x),Y(l.y)-Mp.off_yd*k-4,(g?'Guillotine':'Grim')+(n.length>1?'s ':' ')+n.join(' and '),{size:10,fill:'var(--ink-2)'});});
+    Object.entries(Mp.boss||{}).forEach(([ph,[x,y]])=>{const r=mk(s,'rect',{x:X(x)-5,y:Y(y)-5,width:10,height:10,
+      fill:ph==='P1'?'var(--muted)':'none',stroke:'var(--muted)','stroke-width':1.5});hook(r,`Zul&rsquo;jan at the ${ph==='P1'?'stage-one':'stage-three'} axes`);});
+    G.windows.filter(w=>w.x!=null).forEach(w=>{const c=COL[lab(w)]||'var(--muted)',x=X(w.x),y=Y(w.y),o=w.after_wipe?.35:.9;
+      const g=mk(s,'g',{opacity:o});
+      if(w.missed){mk(g,'line',{x1:x-4,y1:y-4,x2:x+4,y2:y+4,stroke:c,'stroke-width':2});mk(g,'line',{x1:x-4,y1:y+4,x2:x+4,y2:y-4,stroke:c,'stroke-width':2});}
+      else mk(g,'circle',{cx:x,cy:y,r:3.5,fill:c});
+      if(w.misplaced)mk(g,'circle',{cx:x,cy:y,r:8,fill:'none',stroke:'var(--crit)','stroke-width':1.5});
+      mk(g,'circle',{cx:x,cy:y,r:9,fill:'transparent'});
+      hook(g,`<b>Pull ${w.pull}</b>, ${w.kind} ${w.n} at ${f1(w.t)}s<br>${w.soakers.length} soakers, marked ${esc(w.target)}<br>${w.missed?'missed':'soaked'}${w.off!=null?`, ${Math.round(w.off)} yd from its spot`:''}${w.misplaced?' (out of position)':''}${w.after_wipe?'<br>after the wipe started':''}`);});
+    s.setAttribute('viewBox',`0 0 ${W} ${W}`);
+    document.getElementById('lg-gmap').innerHTML=AX.filter(a=>G.windows.some(w=>lab(w)===a)).map(a=>`<span><i style="background:${COL[a]}"></i>${a.startsWith('Grim')?a:'Guillotine '+a}</span>`).join('')+
+      `<span><i style="border:1.5px dashed var(--muted);background:none;border-radius:50%"></i>${Mp.off_yd} yd round its usual spot</span>`;
+  }
   if(G.plan){body('t-plan',G.plan.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.team||'<span class="muted">none</span>'}</td><td>${r.soaked||'–'}</td>
       <td${r.absent?' class="neg"':''}>${r.absent||'–'}</td><td class="l names">${r.absent_at.join(', ')||'–'}</td><td>${r.dead||'–'}</td><td>${r.locked||'–'}</td><td>${r.extra||'–'}</td></tr>`).join(''),'–',8);}
   else document.getElementById('plan-box').hidden=true;

@@ -21,10 +21,12 @@ stage marked until a night gets there more than once.
 Pass `--soak-plan plans/<file>.json` to check each stage-one Guillotine against
 the night's soak teams (team "1" takes the 48s axe, team "2" the 133s one; the stage-three Grim Guillotines alternate 1, 2, 1;
 `flex` players, the tanks, are never counted missing). See
-`plans/piian-2026-11-19.json`. An axe the raid called out of position goes in
-`out_of_position` (`[{"pull": 15, "guillotine": "Grim 1"}]`, or `"1"`/`"2"` for
-stage one): it hit whoever it hit, so it is shown but not checked against the
-teams, on this page or the progress page.
+`plans/piian-2026-11-19.json`. An axe that landed out of position hit whoever
+it hit, so it is shown but not checked against the teams, on this page or the
+progress page. The builder finds those itself from where the axe landed (see
+**Guillotine spots** below); `out_of_position` in the plan
+(`[{"pull": 15, "guillotine": "Grim 1"}]`, or `"1"`/`"2"` for stage one) forces
+one the positions can't place.
 
 ## Rules worth knowing
 
@@ -103,6 +105,18 @@ teams, on this page or the progress page.
   same instant means a miss. Every soaker gets a 100s `Guillotine` debuff and
   the axes are 85s apart, so a team member still carrying it (marked for, or
   joined, the earlier axe) is "had the debuff", not absent.
+- **Guillotine spots**: the hits carry no x/y, so each soaker is placed by
+  `_where` from their other hits at the landing (92% of soakers place). An
+  axe's spot is its soakers' mean (they stack within ~4 yd, median), or the
+  marked player's when nobody soaked. The usual spot per axe is the night's
+  median over axes with 4+ placed soakers, per night because a team can move
+  one (Grim 2 sat mid far edge on 22-25 Nov, at its left end from 26 Nov).
+  Over 19-29 Nov stage one lands at about (-38, 1119), both axes, within ~2 yd;
+  Grim 1 the opposite corner (36, 1197). Further than 15 yd (`G_OFF_SPOT_YD`)
+  is out of position: soaked stage-one axes never drift past 12.5 yd, and the
+  out-of-position Grim on 29 Nov pull 15 was 37 yd off. A miss nobody soaked
+  is out of position when the marked player stood away from the spot: 29 Nov
+  pull 20, Sylphiee 18 yd off with seven of team 2 within 2 yd of the spot.
 - **Veil**: broken = removed with no Eternal Nightfall `cast`; resolved = the
   cast fired (about 17s after the Veil). Shields that go up after the wipe are
   shown but not credited to players.

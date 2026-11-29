@@ -86,6 +86,14 @@ JUMP_YD_PER_S = 14.0
 # A carrier's position is the nearest hit they took, within this.
 POS_MAX_AGE_MS = 600
 
+# --- Guillotine spots -------------------------------------------------------
+# An axe's usual spot is the night's median landing among axes with this many
+# soakers placed. Stage one lands within ~2 yd of it (the misses that drift
+# do so by 7-12 yd); the out-of-position Grim on 29 Nov pull 15 landed 35 yd
+# off. Further than G_OFF_SPOT_YD is out of position: not checked against the teams.
+G_SPOT_MIN_SOAKERS = 4
+G_OFF_SPOT_YD = 15.0
+
 # --- frontals ---------------------------------------------------------------
 FRONTALS = ("Sever", "Soul Sever", "Blighted Sever")
 # Soul Sever leaves a DoT under the same name that ticks every 2s for ~48s,
