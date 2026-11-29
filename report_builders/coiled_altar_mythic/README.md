@@ -27,6 +27,10 @@ progress page. The builder finds those itself from where the axe landed (see
 **Guillotine spots** below); `out_of_position` in the plan
 (`[{"pull": 15, "guillotine": "Grim 1"}]`, or `"1"`/`"2"` for stage one) forces
 one the positions can't place.
+`called_resets` (`{"3": "why"}`) marks a pull the raid says it called when
+the log can't show it (someone killed the raid on purpose, say, by setting off
+a purple): its cause is a called reset, with the reason from whoever was
+already dead plus the note, on this page and the progress page.
 
 ## Rules worth knowing
 

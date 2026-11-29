@@ -1564,18 +1564,22 @@ class Analysis(_Base):
             # in a raid that had already jumped
             most = max(groups.values(), default=0)
             cands = [c for c in cands if groups.get(c[1], 0) and groups[c[1]] >= most]
-            if cands:
+            # the raid says it called a reset the log can't see (the raid
+            # killed by something set off on purpose): the call is the wipe
+            told = ((self.plan or {}).get("called_resets") or {}).get(str(self.num[fid]))
+            jumped = opening and groups.get(S.FALL_OTHER, 0) >= S.RESET_FALL_SHARE * len(opening)
+            if cands and not told:
                 cause, _, detail = max(cands, key=lambda c: groups[c[1]])
-            elif opening and groups.get(S.FALL_OTHER, 0) >= S.RESET_FALL_SHARE * len(opening):
+            elif told or jumped:
                 cause = "Called reset"
                 # the call is the first jump; whatever died before it is why
-                call = next(d["ts"] for d in opening if d["group"] == S.FALL_OTHER)
+                call = w if told else next(d["ts"] for d in opening if d["group"] == S.FALL_OTHER)
                 called = [d for d in deaths if d["ts"] < call]
                 gone = Counter(d["group"] for d in called)
                 detail = f"{len(called)} already dead" + (
                     ": " + ", ".join(f"{n} to {g}" for g, n in gone.most_common(3))
                     if gone else ""
-                )
+                ) + (f" ({told})" if told else "")
             else:
                 # a plain fall loses a tie to anything that explains a death
                 top = max(groups, key=lambda g: (groups[g], g != S.FALL_OTHER)) if groups else "unknown"
