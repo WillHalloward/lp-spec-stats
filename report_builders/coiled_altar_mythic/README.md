@@ -144,7 +144,7 @@ already dead plus the note, on this page and the progress page.
   (battle res and Reincarnation), so a rezzed player who dies again is one.
   Charges: one at the pull, one more every 90/N minutes (4.5 for twenty), less
   each Rebirth, Intercession, Raise Ally or Soulstone cast. Over 19-29 Nov
-  that is 18 wipes, 10 of them on 19 Nov.
+  that is 17 wipes, 10 of them on 19 Nov.
 - **What ended the pull**: the cause is what kills the wipe's first 8s. A purple
   explosion (a row in `orbs()`) or a missed Guillotine from 2.5s before the
   wipe's first death to the end of the opening names it when it did most of
