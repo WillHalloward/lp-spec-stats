@@ -22,7 +22,11 @@ stage-one Guillotine, stage two, the first shield broken, the intermission,
 stage three; only the first shield, since Malacrass often dies before a
 second), the night-by-night table, wipe causes, deaths before the wipe, and a player
 table with a picker: deaths, stage-one axe index, Guillotine absences, damage
-per shield and per Soulcoiler, intermission DPS, and named in an explosion
-(from the night builder's orb-position contacts). A stage counts as reached only
+per shield and per Soulcoiler, intermission DPS and average, axe deaths, pool
+damage not orb running, and named in an explosion (from the night builder's
+orb-position contacts). The night table also carries deaths with axes in them
+per stage, the stage-one pool, pulls with an unkicked Wail (a raid-wide fear)
+and wipes to one; "Guillotines missed" counts an axe out of position as a
+miss, as the wipe causes do. A stage counts as reached only
 if it started before the wipe, everywhere on the page. Who made contact
 comes from orb positions; see the night builder's README for what was tested.

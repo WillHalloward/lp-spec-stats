@@ -14,6 +14,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from report_builders.coiled_altar_mythic import spells as S
 from report_builders.coiled_altar_mythic.analyze import Analysis
 
 PLANS = Path(__file__).resolve().parents[1] / "coiled_altar_mythic" / "plans"
@@ -95,7 +96,8 @@ def night(code: str, date: str, plan: str | None) -> dict:
 
     players = defaultdict(lambda: {"pulls": 0, "deaths": 0, "groups": Counter(), "ax1": None, "ax2": None,
                                    "g_absent": 0, "g_expected": 0, "veil_per": None, "add_per": None,
-                                   "int_dps": None, "named_clear": 0, "named_shared": 0, "purples": 0, "greens": 0})
+                                   "int_dps": None, "int_avg": None, "named_clear": 0, "named_shared": 0, "purples": 0, "greens": 0,
+                                   "axe_killed": 0, "axe_with": 0, "pool_dmg": 0, "pool_all": 0, "pool_pulls": 0})
     for p in pulls:
         for name in a.players.get(next(f for f, k in a.num.items() if k == p["pull"]), []):
             players[name]["pulls"] += 1
@@ -123,6 +125,25 @@ def night(code: str, date: str, plan: str | None) -> dict:
         players[r["name"]]["add_per"] = round(r["damage"] / r["adds"]) if r["adds"] else None
     for r in d["intermission"]["players"]:
         players[r["name"]]["int_dps"] = r["dps"]
+        players[r["name"]]["int_avg"] = r.get("avg")
+    # deaths with the axes in them, both stages: killed by one, or with a hit before
+    AX = d["axe_deaths"]
+    for ph in ("P1", "P2"):
+        for n_, v in AX[ph]["players"].items():
+            players[n_]["axe_killed"] += v["killed"]
+            players[n_]["axe_with"] += v["with"]
+    # the stage-one pool: damage taken not orb running, and in all, per pull reached
+    PO = d["pool"]
+    for r in PO["players"]:
+        players[r["name"]]["pool_dmg"] = r["avoid_dmg"]
+        players[r["name"]]["pool_all"] = r["avoid_dmg"] + r["run_dmg"]
+        players[r["name"]]["pool_pulls"] = r["pulls"]
+    # unkicked Wails: pulls with a raid-wide fear before the wipe (or just into it)
+    fear_pulls = 0
+    for fid in a.counted():
+        w = a.wipe[fid]
+        if any(w is None or t <= w + S.WIPE_LEAD_MS for t, _ in a._fears(fid)):
+            fear_pulls += 1
     touched = [e for e in ex if e["how"] == "touched"]
     for e in ex:  # Deluge explosions name someone only when one purple was left
         for n_ in e["named"]:
@@ -164,11 +185,21 @@ def night(code: str, date: str, plan: str | None) -> dict:
         "ax1": d["axes"]["P1"]["per_min"],
         "ax2": d["axes"]["P2"]["per_min"],
         "g_windows": len(gw),
-        "g_missed": sum(1 for w in gw if w["missed"]),
+        # missed = nobody soaked it or it landed out of position, as the wipe causes read it
+        "g_missed": sum(1 for w in gw if w["missed"] or w["misplaced"]),
+        "g_misplaced": sum(1 for w in gw if w["misplaced"] and not w["missed"]),
         "g_soak_med": _med([len(w["soakers"]) for w in gw]),
         "g_absent": sum(len(w["absent"] or []) for w in g_plan),
         "g_plan_windows": len(g_plan),
         "frontal_deaths": len(fd),
+        "axe_deaths": {ph: {"killed": AX[ph]["killed"], "with": AX[ph]["with"], "deaths": AX[ph]["deaths"]}
+                       for ph in ("P1", "P2")},
+        "pool_pulls": len(PO["pulls"]),
+        "pool_avoid_dmg": PO["avoid_dmg"],
+        "pool_all_dmg": PO["avoid_dmg"] + sum(r["run_dmg"] for r in PO["players"]),
+        "fear_pulls": fear_pulls,
+        "wail_wipes": sum(1 for w in W if w["cause"] == "Wail of Terror got through"
+                          or w.get("called_for") == "Wail of Terror got through"),
         "veils": len(veil),
         "veils_broken": len(broken),
         "veil_secs": _med([w["secs"] for w in broken]),
@@ -187,7 +218,9 @@ def night(code: str, date: str, plan: str | None) -> dict:
             k: {"pulls": v["pulls"], "deaths": v["deaths"], "groups": dict(v["groups"]),
                 "ax1": v["ax1"], "ax2": v["ax2"],
                 "g_absent": v["g_absent"], "g_expected": v["g_expected"],
-                "veil_per": v["veil_per"], "add_per": v["add_per"], "int_dps": v["int_dps"],
+                "veil_per": v["veil_per"], "add_per": v["add_per"], "int_dps": v["int_dps"], "int_avg": v["int_avg"],
+                "axe_killed": v["axe_killed"], "axe_with": v["axe_with"],
+                "pool_dmg": v["pool_dmg"], "pool_all": v["pool_all"], "pool_pulls": v["pool_pulls"],
                 "named_clear": v["named_clear"], "named_shared": v["named_shared"], "purples": v["purples"], "greens": v["greens"],
                 "cls": (roster.get(k) or {}).get("class", ""), "role": (roster.get(k) or {}).get("role", "")}
             for k, v in players.items() if v["pulls"]
