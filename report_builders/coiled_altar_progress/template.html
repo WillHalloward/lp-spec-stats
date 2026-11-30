@@ -3,8 +3,12 @@ __SHARED_CSS__
 .hm td{padding:4px 6px;text-align:center;font-size:11px;min-width:54px;font-variant-numeric:tabular-nums}
 .hm th{padding:6px 6px;text-align:center;font-size:11px}
 .hm td:first-child,.hm th:first-child{text-align:left;padding-left:10px;min-width:150px}
-.cmp td{font-variant-numeric:tabular-nums}
-.cmp td.l{white-space:normal;min-width:220px}
+.cmp{width:100%;table-layout:fixed}
+.cmp td{font-variant-numeric:tabular-nums;white-space:normal;vertical-align:top}
+.cmp td.l,.cmp th.l{white-space:normal;width:30%}
+/* the note under a value goes on its own line, so five nights fit the page */
+.cmp td .sm{display:block;line-height:1.3;margin-top:1px}
+@media (max-width:720px){.cmp{table-layout:auto;width:auto}.cmp td.l,.cmp th.l{width:auto;min-width:150px}}
 .cmp tr.grp td{background:var(--surface-2);font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--ink-2)}
 .d{font-size:10px;margin-left:4px}
 #pl-pick button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);padding:4px 9px;border-radius:3px;cursor:pointer}
@@ -154,7 +158,7 @@ const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</
     ['Axe ticks per minute alive, stage two',n=>f1(n.ax2),n=>n.ax2,-1],
     ['Deaths with axes in them, stage two, per pull',n=>{const x=n.axe_deaths.P2;return `${f2((x.killed+x.with)/n.pulls)} <span class="sm">${x.killed} killed, ${x.with} with</span>`;},n=>(n.axe_deaths.P2.killed+n.axe_deaths.P2.with)/n.pulls,-1],
     ['Pulls with an unkicked Wail (raid-wide fear)',n=>n.at_least.P2?`${pc(n.fear_pulls,n.at_least.P2)} <span class="sm">${n.fear_pulls} of ${n.at_least.P2} in stage two</span>`:'–',n=>n.at_least.P2?n.fear_pulls/n.at_least.P2:null,-1],
-    ['Wipes to an unkicked Wail',n=>`${pc(n.wail_wipes,n.wipes)} <span class="sm">${n.wail_wipes}, called resets included</span>`,n=>n.wail_wipes/n.wipes,-1],
+    ['Wipes to an unkicked Wail (called resets included)',n=>`${pc(n.wail_wipes,n.wipes)} <span class="sm">${n.wail_wipes} of ${n.wipes}</span>`,n=>n.wail_wipes/n.wipes,-1],
     ['Shields broken',n=>`${pc(n.veils_broken,n.veils)} <span class="sm">${n.veils_broken} of ${n.veils}</span>`,n=>n.veils?n.veils_broken/n.veils:null,1],
     ['Median time to break the shield',n=>n.veil_secs==null?'–':f1(n.veil_secs)+'s',n=>n.veil_secs,-1],
     ['Soulcoilers killed',n=>`${pc(n.adds_killed,n.adds)} <span class="sm">${n.adds_killed} of ${n.adds}</span>`,n=>n.adds?n.adds_killed/n.adds:null,1],
@@ -173,7 +177,9 @@ const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</
       let arrow='';
       if(i&&dir){const a=num(N[i-1]),b=num(n);
         if(a!=null&&b!=null&&Math.abs(b-a)>1e-9){const good=(b-a)*dir>0;arrow=`<span class="d ${good?'pos':'neg'}">${b>a?'▲':'▼'}</span>`;}}
-      return `<td>${show(n)}${arrow}</td>`;}).join('')+'</tr>';}).join('');
+      // the arrow sits beside the value, before any note under it
+      const h=String(show(n)),k=h.indexOf('<span class="sm"');
+      return `<td>${k<0?h+arrow:h.slice(0,k)+arrow+h.slice(k)}</td>`;}).join('')+'</tr>';}).join('');
 })();
 
 /* ---------- what ended the pulls ---------- */
