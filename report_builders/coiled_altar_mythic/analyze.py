@@ -483,7 +483,8 @@ class Analysis(_Base):
              "per_pull": round(P["avoid"] / P["pulls"], 1) if P["pulls"] else None, "by_pull": P["by_pull"]}
             for n, P in players.items() if n in self.roster() and (P["avoid"] or P["run"])
         ]
-        rows.sort(key=lambda r: -(r["per_pull"] or 0))
+        # by avoidable damage per pull: tick sizes differ with absorbs and stacks
+        rows.sort(key=lambda r: -(r["avoid_dmg"] / r["pulls"] if r["pulls"] else 0))
         return {"players": rows, "pulls": pulls,
                 "avoid": sum(r["avoid"] for r in rows), "run": sum(r["run"] for r in rows),
                 "avoid_dmg": sum(r["avoid_dmg"] for r in rows),
