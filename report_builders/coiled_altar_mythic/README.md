@@ -45,6 +45,16 @@ already dead plus the note, on this page and the progress page.
   the wipe, and in P2 not while under Dreadmarch. Axes pile up through P1, so
   `index` compares ticks to the night's own per-10s-of-phase rate for the same
   seconds the player was alive; 1.0 = night average.
+- **Axe deaths**: a death before the wipe is "killed" by the axes when the
+  killing blow is Axegrinder, and "with" them when something else killed but
+  an axe hit landed in the 3s before (`AXE_DEATH_MS`; 3s and 5s count 80 and
+  83 of 400 deaths over 19-29 Nov, so the window barely matters).
+- **The pool**: Noxious Ground after the 87s Deluge ticks 88-116s in stage
+  one (`POOL_WINDOW` 85-125s), ~126k a tick. A tick is on an orb run while
+  carrying, in the 2s before a pickup (orbs spawn in it; ticks bunch up
+  there) or the 1s after a drop (no bunching after); the rest is avoidable.
+  Per pull is over the pulls a player was alive for it in. The smaller round
+  after the first Deluge (5-25s) is not counted.
 - **Orbs per Sever** read each player's Venom Rupture jump from a running stack
   count (removals reset it). A jump of 15+ is a purple explosion; one within 1.5s
   of a Toxic Deluge cast is a Mutation left on the ground, otherwise "touched".

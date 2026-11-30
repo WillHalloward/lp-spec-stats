@@ -218,3 +218,16 @@ BLED_OUT_DEAD_NO_BREZ = 4
 # charges; Reincarnation is the shaman's own.
 BREZ = {20484, 391054, 61999, 20707}
 SELF_RES = {21169}
+
+# --- deaths with axes, and the stage-one pool ------------------------------
+AXE = "Axegrinder"
+# A death with an axe hit this soon before it had the axes in it, whatever the
+# killing blow (3s and 5s count 80 and 83 of 400 deaths over 19-29 Nov).
+AXE_DEATH_MS = 3000
+# The pool after the 87s Deluge: Noxious Ground ticks 88-116s in stage one.
+POOL = "Noxious Ground"
+POOL_WINDOW = (85, 125)
+# A pool tick counts as part of an orb run while carrying, this long before
+# a pickup (orbs spawn in the pool) or this long after putting one down.
+POOL_PRE_MS = 2000
+POOL_POST_MS = 1000

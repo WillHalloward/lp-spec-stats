@@ -59,8 +59,16 @@ __SHARED_CSS__
   <p><b>A tick</b> is one Axegrinder hit; standing in an axe ticks every quarter-second, so <b>an axe eaten</b> is a run of ticks with no gap longer than {{bout_gap}}s. Only ticks on a living player before the wipe count, and everything is per <b>minute alive</b>, so a pull where people died early is not flattered. {{ax1_ticks}} ticks, {{ax1_bouts}} axes, {{ax1_per_min}} ticks per minute alive.</p>
   <p>Axes pile up through the stage, so the later seconds are worth more ticks. <b>vs night</b> divides what a player or pull took by what the night&rsquo;s average would give for the same seconds of the stage ({{bucket_s}}-second slices): 1.0 is the night average, 2.0 is twice it. Against that, the raid took {{ax1_first}}&times; the night average in the first half of the night and {{ax1_second}}&times; in the second. Both tanks sit at the top: they stand where Zul&rsquo;jan is, and the table does not know whether the axes route through there, so read their rows against each other rather than against the raid.</p></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P1"></svg><figcaption>Pulls left to right; reset pulls, and pulls with under {{ax_min_alive}} raid-minutes alive in the stage, are left out.</figcaption></figure>
-  <div class="tblwrap"><table id="t-ax-P1"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th></tr></thead><tbody></tbody></table></div>
+  <p id="axd-P1"></p>
+  <div class="tblwrap"><table id="t-ax-P1"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P1"></table></div></details>
+</section>
+
+<section>
+  <div class="head"><h2>The poison pool, stage one</h2>
+  <p>After the Deluge at about 87 seconds the ground goes bad: Noxious Ground ticks from about 1:28 to 1:56 on anyone in it, {{pool_tick}} a tick. Orbs often spawn in it, so a tick on an <b>orb run</b> is part of the job: carrying an orb, in the {{pool_pre}} seconds before picking one up, or the second after putting one down. Every other tick is <b>avoidable</b>: standing elsewhere would have saved it. Only pulls that reached the pool before a wipe, and only living players. {{pool_avoid}} avoidable ticks ({{pool_avoid_dmg}} damage) against {{pool_run}} on orb runs. <b>Per pull</b> is avoidable ticks over the pulls the player was alive for the pool in.</p></div>
+  <div class="tblwrap"><table id="t-pool"><thead><tr><th class="l">Player</th><th>Avoidable ticks</th><th>Per pull</th><th>Avoidable damage</th><th>On orb runs</th><th>Pulls</th></tr></thead><tbody></tbody></table></div>
+  <details class="lgwrap"><summary>Avoidable ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-pool"></table></div></details>
 </section>
 
 <section>
@@ -105,7 +113,8 @@ __SHARED_CSS__
   <div class="head"><h2>Spinning axes, stage two</h2>
   <p>Same rules as stage one, and a player being walked by Dreadmarch is not in control, so their ticks are dropped. Axes left from stage one keep spinning into the first forty-odd seconds; after that they are rare. {{ax2_ticks}} ticks, {{ax2_bouts}} axes, {{ax2_per_min}} per minute alive; {{ax2_first}}&times; the night average in the first half of the night, {{ax2_second}}&times; in the second.</p></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P2"></svg></figure>
-  <div class="tblwrap"><table id="t-ax-P2"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th></tr></thead><tbody></tbody></table></div>
+  <p id="axd-P2"></p>
+  <div class="tblwrap"><table id="t-ax-P2"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P2"></table></div></details>
 </section>
 
@@ -193,6 +202,8 @@ const swap=n=>{const L=(D.swaps||{})[n];if(!L)return '';
 const f1=x=>x==null?'–':(+x).toFixed(1);
 const f2=x=>x==null?'–':(+x).toFixed(2);
 const M=x=>x==null?'–':x>=1e6?(x/1e6).toFixed(1)+'M':x>=1e3?Math.round(x/1e3)+'k':Math.round(x);
+// DPS: two decimals in millions, so a 1.26M and a 1.35M don't both read 1.3M
+const MD=x=>x==null?'–':x>=1e6?(x/1e6).toFixed(2)+'M':M(x);
 const body=(id,h,empty,cols)=>{document.querySelector(`#${id} tbody`).innerHTML=h||`<tr><td class="l muted" colspan="${cols}">${empty}</td></tr>`;};
 const PH={P1:'var(--s1)',P2:'var(--s4)',INT:'var(--s5)',P3:'var(--crit)'};
 const PHN={P1:'Stage one',P2:'Stage two',INT:'Intermission',P3:'Stage three'};
@@ -249,6 +260,8 @@ function heat(id,rows,cols,cell,total){
 }
 ['P1','P2'].forEach(ph=>{
   const A=Object.assign({},D.axes[ph],{pulls:D.axes[ph].pulls.filter(p=>p.alive_min>=D.ax_min_alive)});
+  const X=(D.axe_deaths||{})[ph]||{killed:0,with:0,deaths:0,players:{}};
+  const axd=n=>{const v=X.players[n];if(!v)return '–';return `${v.killed} / ${v.with}`;};
   const s=document.getElementById('c-ax-'+ph),W=900,L=34,R=8,T=10,H=200,B=26,N=A.pulls.length,cw=(W-L-R)/Math.max(1,N);
   const mx=Math.max(1,...A.pulls.map(p=>Math.max(p.per_min,p.index?p.per_min/p.index:0)))*1.08;
   const Y=v=>T+(H-T-B)*(1-v/mx);
@@ -261,12 +274,26 @@ function heat(id,rows,cols,cell,total){
     txt(s,x+cw/2,H-B+14,p.pull,{size:9.5});});
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
   body('t-ax-'+ph,A.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.ticks}</td><td>${r.bouts}</td><td>${f1(r.alive_min)}</td><td>${f2(r.per_min)}</td><td>${f2(r.bouts_per_min)}</td>
-    <td${idxCls(r.index)}>${f2(r.index)}</td><td${idxCls(r.first_half)}>${f2(r.first_half)}</td><td${idxCls(r.second_half)}>${f2(r.second_half)}</td><td>${M(r.dmg)}</td></tr>`).join(''),'No axes.',10);
+    <td${idxCls(r.index)}>${f2(r.index)}</td><td${idxCls(r.first_half)}>${f2(r.first_half)}</td><td${idxCls(r.second_half)}>${f2(r.second_half)}</td><td>${M(r.dmg)}</td><td${(X.players[r.name]||{}).killed?' class="neg"':''}>${axd(r.name)}</td></tr>`).join(''),'No axes.',11);
+  // deaths with the axes in them: killed by one, or an axe hit in the seconds before
+  const ad=document.getElementById('axd-'+ph);
+  if(ad)ad.innerHTML=`<b>Deaths with the axes in them:</b> ${X.killed} killed by an axe, and ${X.with} more by something else with an axe hit in the ${D.axe_death_s} seconds before (a poison tick on top of the axes, say): ${X.killed+X.with} of the ${X.deaths} deaths in this stage before a wipe. <b>Axe deaths</b> in the table is the two per player: killed by one / with an axe hit before.`;
   const cols=A.pulls.map(p=>p.pull);
   heat('h-ax-'+ph,A.players,cols,(r,c)=>{const v=r.by_pull[c];if(!v)return '<td class="muted">·</td>';
     const [t,b,al,ex]=v;const k=ex?t/ex:0;const a=Math.min(.85,k/3);
     return `<td title="${t} ticks, ${b} axes, ${al}s alive, night average ${f1(ex)}" style="background:color-mix(in srgb,var(--crit) ${Math.round(a*100)}%,transparent)">${t||''}</td>`;},r=>r.ticks);
 });
+
+/* ---------- the pool ---------- */
+(function(){
+  const P=D.pool;if(!P)return;
+  const mx=Math.max(1,...P.players.map(r=>r.per_pull||0));
+  body('t-pool',P.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.avoid||'–'}</td>
+    <td class="l"><span class="bar" style="width:${Math.round(60*(r.per_pull||0)/mx)}px"></span>${f1(r.per_pull)}</td><td>${M(r.avoid_dmg)}</td><td>${r.run||'–'}</td><td>${r.pulls}</td></tr>`).join(''),'Nobody stood in it.',6);
+  const cols=P.pulls.map(p=>p.pull);
+  heat('h-pool',P.players,cols,(r,c)=>{const v=r.by_pull[c];if(!v)return '<td class="muted">·</td>';
+    const a=Math.min(.85,v/12);return `<td style="background:color-mix(in srgb,var(--crit) ${Math.round(a*100)}%,transparent)">${v}</td>`;},r=>r.avoid);
+})();
 
 /* ---------- orbs ---------- */
 (function(){
@@ -413,18 +440,18 @@ function heat(id,rows,cols,cell,total){
     document.querySelector('#t-intp thead').innerHTML='<tr><th class="l">Player</th>'+head.map(h=>`<th${h==='Share'?' class="l"':''}>${h}</th>`).join('')+'</tr>';
     const share=v=>`<td class="l"><span class="bar" style="width:${v*4}px"></span>${f1(v)}%</td>`;
     if(sel==='all'){
-      body('t-intp',I.players.map(r=>`<tr><td class="l">${who(r.name)}${swap(r.name)}</td><td>${M(r.damage)}</td><td>${M(r.avg)}</td><td>${M(r.dps)}</td><td>${r.ints||'–'}</td>${share(r.share)}
+      body('t-intp',I.players.map(r=>`<tr><td class="l">${who(r.name)}${swap(r.name)}</td><td>${M(r.damage)}</td><td>${M(r.avg)}</td><td>${MD(r.dps)}</td><td>${r.ints||'–'}</td>${share(r.share)}
         <td${r.deaths?' class="neg"':''}>${r.deaths||'–'}</td></tr>`).join(''),'–',7);
       return;}
     if(sel==='best'){const B=I.best;
       document.querySelector('#t-intp thead').innerHTML='<tr><th class="l">Player</th><th>Best damage</th><th>DPS</th><th>From pull</th><th class="l">Share</th><th></th></tr>';
-      body('t-intp',B.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${M(r.damage)}</td><td>${M(r.dps)}</td><td>${r.pull}</td>${share(r.share)}<td></td></tr>`).join('')+
+      body('t-intp',B.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${M(r.damage)}</td><td>${MD(r.dps)}</td><td>${r.pull}</td>${share(r.share)}<td></td></tr>`).join('')+
         `<tr class="tot"><td class="l"><b>Together</b></td><td><b>${M(B.damage)}</b></td><td></td><td></td><td class="l"><b>${f1(B.damage_pct)}%</b> of Zul&rsquo;jan</td><td class="l">into stage three on <b>${f1(B.z_end)}%</b> with no fragment missed</td></tr>`,'–',6);
       return;}
     const rows=I.players.map(r=>Object.assign({name:r.name},r.pulls[sel]||null)).filter(r=>r.alive!=null);
     const tot=rows.reduce((a,r)=>a+(r.damage||0),0)||1;
     rows.sort((a,b)=>(b.damage||0)-(a.damage||0)||a.name.localeCompare(b.name));
-    body('t-intp',rows.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.damage==null?'<span class="muted">healing</span>':M(r.damage)}</td><td>${M(r.dps)}</td><td>${f1(r.alive)}s</td>
+    body('t-intp',rows.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.damage==null?'<span class="muted">healing</span>':M(r.damage)}</td><td>${MD(r.dps)}</td><td>${f1(r.alive)}s</td>
       ${r.damage==null?'<td class="l muted">–</td>':share(100*r.damage/tot)}<td${r.died?' class="neg"':''}>${r.died?'died':'–'}</td></tr>`).join(''),'Nobody in this pull.',6);
   }
   const pick=document.getElementById('intp-pick');

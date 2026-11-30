@@ -29,7 +29,13 @@ def payload(a: Analysis) -> dict:
     ]
     d["cls_color"] = {c: f"var(--cls-{c})" for c in CLASSES}
     d["ax_min_alive"] = S.AXE_MIN_ALIVE_MIN
+    d["axe_death_s"] = f"{S.AXE_DEATH_MS / 1000:g}"
     return d
+
+
+def _big(x: float) -> str:
+    """1.2M / 126k, as the page's tables write them."""
+    return f"{x / 1e6:.1f}M" if x >= 1e6 else f"{round(x / 1e3)}k" if x >= 1e3 else f"{round(x)}"
 
 
 def _pct(a, b) -> str:
@@ -125,6 +131,11 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "w_bled": S.BLED_OUT_DEAD,
         "w_bled_nobrez": S.BLED_OUT_DEAD_NO_BREZ,
         "fear_min": S.FEAR_MIN_PLAYERS,
+        "pool_tick": _big(d["pool"]["tick"]),
+        "pool_pre": f"{S.POOL_PRE_MS / 1000:g}",
+        "pool_avoid": d["pool"]["avoid"],
+        "pool_run": d["pool"]["run"],
+        "pool_avoid_dmg": _big(d["pool"]["avoid_dmg"]),
         "brez_min": f"{90 / max(1, len(a.roster())):g}",
     }
     w_tok = {

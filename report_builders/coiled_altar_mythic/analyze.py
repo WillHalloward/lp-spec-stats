@@ -378,6 +378,117 @@ class Analysis(_Base):
             }
         return out
 
+    def axe_deaths(self) -> dict:
+        """Deaths before the wipe with the axes in them, per stage: killed by
+        an axe outright, or by something else with an axe hit in the
+        AXE_DEATH_MS before (a poison tick on top of the axes, say). Over
+        19-29 Nov: 37 killed outright, 43 more with an axe in the last 3s
+        (3s and 5s give 80 and 83, so the window barely matters)."""
+        axe = self.ids_named(S.AXE)
+        pid = {x["name"]: x["id"] for x in self.meta["masterData"]["actors"] if x.get("type") == "Player"}
+        out = {ph: {"killed": 0, "with": 0, "deaths": 0, "players": defaultdict(lambda: [0, 0]), "rows": []}
+               for ph in ("P1", "P2")}
+        for fid in self.counted():
+            w = self.wipe[fid]
+            hits = defaultdict(list)
+            for e in self.stream("taken", fid):
+                if e.get("type") == "damage" and e.get("abilityGameID") in axe:
+                    hits[e.get("targetID")].append(e["timestamp"])
+            for d in self._death_causes(fid):
+                if w is not None and d["ts"] >= w:
+                    continue
+                ph = self.phase_at(fid, d["ts"])
+                if ph not in out:
+                    continue
+                O = out[ph]
+                O["deaths"] += 1
+                killed = d["group"] == S.DEATH_GROUPS.get(S.AXE)
+                near = any(0 <= d["ts"] - t <= S.AXE_DEATH_MS for t in hits.get(pid.get(d["player"]), []))
+                if killed or near:
+                    O["killed" if killed else "with"] += 1
+                    O["players"][d["player"]][0 if killed else 1] += 1
+                    O["rows"].append({"pull": self.num[fid], "t": round(self.rel(fid, d["ts"]), 1),
+                                      "player": d["player"], "by": d["cause"], "killed": killed})
+        for O in out.values():
+            O["players"] = {n: {"killed": v[0], "with": v[1]} for n, v in O["players"].items()}
+        return out
+
+    def _carry_spans(self, fid: int) -> dict[int, list[tuple[float, float]]]:
+        """Player id -> [(picked up, put down)] for every orb carried, either colour."""
+        ids = self.ids_named(S.GREEN) | self.ids_named(S.PURPLE)
+        spans, open_ = defaultdict(list), {}
+        for e in self.stream("debuffs", fid):
+            g = e.get("abilityGameID")
+            if g not in ids or not self.is_player(e.get("targetID")):
+                continue
+            k = (e["targetID"], g)
+            if e["type"] == "applydebuff":
+                open_[k] = e["timestamp"]
+            elif e["type"] == "removedebuff" and k in open_:
+                spans[e["targetID"]].append((open_.pop(k), e["timestamp"]))
+        for (tid, _), a in open_.items():
+            spans[tid].append((a, float("inf")))
+        return spans
+
+    def pool(self) -> dict:
+        """The stage-one poison pool (Noxious Ground after the 87s Deluge, ticking
+        88-116s): every tick on a living player before the wipe, split into
+        ticks on an orb run (carrying, POOL_PRE_MS before a pickup, since orbs
+        spawn in the pool, or POOL_POST_MS after putting one down) and the rest,
+        which standing elsewhere would have avoided. Pool ticks bunch up in the
+        two seconds before a pickup; after a drop they don't, so a second covers
+        walking out."""
+        nox = self.ids_named(S.POOL)
+        lo, hi = S.POOL_WINDOW
+        players: dict[str, dict] = defaultdict(lambda: {"avoid": 0, "avoid_dmg": 0.0, "run": 0, "run_dmg": 0.0,
+                                                         "pulls": 0, "by_pull": {}})
+        pulls, amounts = [], []
+        for fid in self.counted():
+            st = self.F[fid]["startTime"]
+            p1 = self.phase_bounds(fid).get("P1")
+            w = self.wipe[fid]
+            end = min(p1[1] if p1 else st, w if w is not None else float("inf"))
+            # only pulls that reached the pool with the raid still standing
+            if end < st + (lo + 5) * 1000:
+                continue
+            spans = self._carry_spans(fid)
+            for n in self.players[fid]:
+                if self.alive(fid, n, st + lo * 1000):
+                    players[n]["pulls"] += 1
+            pa = 0
+            for e in self.stream("taken", fid):
+                if e.get("abilityGameID") not in nox or e.get("type") != "damage" or not self.is_player(e.get("targetID")):
+                    continue
+                t = e["timestamp"]
+                if not (st + lo * 1000 <= t <= min(end, st + hi * 1000)):
+                    continue
+                L = spans.get(e["targetID"], [])
+                run = any(a - S.POOL_PRE_MS <= t <= z + S.POOL_POST_MS for a, z in L)
+                n = self.name(e["targetID"])
+                P = players[n]
+                amt = _amount(e)
+                amounts.append(amt)
+                if run:
+                    P["run"] += 1
+                    P["run_dmg"] += amt
+                else:
+                    P["avoid"] += 1
+                    P["avoid_dmg"] += amt
+                    P["by_pull"][str(self.num[fid])] = P["by_pull"].get(str(self.num[fid]), 0) + 1
+                    pa += 1
+            pulls.append({"pull": self.num[fid], "avoid": pa})
+        rows = [
+            {"name": n, "role": self.role(n), "avoid": P["avoid"], "avoid_dmg": round(P["avoid_dmg"]),
+             "run": P["run"], "run_dmg": round(P["run_dmg"]), "pulls": P["pulls"],
+             "per_pull": round(P["avoid"] / P["pulls"], 1) if P["pulls"] else None, "by_pull": P["by_pull"]}
+            for n, P in players.items() if n in self.roster() and (P["avoid"] or P["run"])
+        ]
+        rows.sort(key=lambda r: -(r["per_pull"] or 0))
+        return {"players": rows, "pulls": pulls,
+                "avoid": sum(r["avoid"] for r in rows), "run": sum(r["run"] for r in rows),
+                "avoid_dmg": sum(r["avoid_dmg"] for r in rows),
+                "tick": round(statistics.median(amounts)) if amounts else 0}
+
     # ---- orbs -----------------------------------------------------------
 
     # ---- where the orbs are ---------------------------------------------
@@ -1790,6 +1901,8 @@ class Analysis(_Base):
             "axes": self.axes(),
             "orbs": self.orbs(),
             "guillotine": self.guillotine(),
+            "axe_deaths": self.axe_deaths(),
+            "pool": self.pool(),
             "frontals": self.frontals(),
             "veil": self.veil(),
             "adds": self.adds(),
