@@ -1462,6 +1462,9 @@ class Analysis(_Base):
                     "share": round(100 * dmg[n] / grand, 1),
                     "dps": round(dmg[n] / secs[n]) if secs[n] else None,
                     "ints": appear[n],
+                    # per intermission they were alive and dealing damage in
+                    # (a healer's intermissions, or a swap's healing ones, don't count)
+                    "avg": round(dmg[n] / appear[n]) if appear[n] else None,
                     "stacks": stacks_max.get(n, 0),
                     "erasure": round(erasure_dmg[n]),
                     "deaths": int_deaths[n],
