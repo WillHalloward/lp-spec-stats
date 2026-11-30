@@ -133,6 +133,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "fear_min": S.FEAR_MIN_PLAYERS,
         "pool_tick": _big(d["pool"]["tick"]),
         "pool_pre": f"{S.POOL_PRE_MS / 1000:g}",
+        "pool_post": f"{S.POOL_POST_MS / 1000:g}",
         "pool_avoid": d["pool"]["avoid"],
         "pool_run": d["pool"]["run"],
         "pool_avoid_dmg": _big(d["pool"]["avoid_dmg"]),

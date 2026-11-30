@@ -51,8 +51,10 @@ already dead plus the note, on this page and the progress page.
   83 of 400 deaths over 19-29 Nov, so the window barely matters).
 - **The pool**: Noxious Ground after the 87s Deluge ticks 88-116s in stage
   one (`POOL_WINDOW` 85-125s), ~126k a tick. A tick is on an orb run while
-  carrying, in the 2s before a pickup (orbs spawn in it; ticks bunch up
-  there) or the 1s after a drop (no bunching after); the rest is avoidable.
+  carrying, in the 3s before a pickup (orbs spawn in it) or the 3s after a
+  drop (`POOL_PRE_MS`, `POOL_POST_MS`: the raid's call, for slower classes
+  and stepping in to dodge an axe or a placed orb; the log alone suggested
+  2s and 1s); the rest is avoidable.
   Per pull is over the pulls a player was alive for it in. The smaller round
   after the first Deluge (5-25s) is not counted.
 - **Orbs per Sever** read each player's Venom Rupture jump from a running stack

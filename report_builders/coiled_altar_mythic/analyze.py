@@ -435,9 +435,8 @@ class Analysis(_Base):
         88-116s): every tick on a living player before the wipe, split into
         ticks on an orb run (carrying, POOL_PRE_MS before a pickup, since orbs
         spawn in the pool, or POOL_POST_MS after putting one down) and the rest,
-        which standing elsewhere would have avoided. Pool ticks bunch up in the
-        two seconds before a pickup; after a drop they don't, so a second covers
-        walking out."""
+        which standing elsewhere would have avoided. 3s each way (the raid's
+        call, for slower classes and dodging axes or placed orbs)."""
         nox = self.ids_named(S.POOL)
         lo, hi = S.POOL_WINDOW
         players: dict[str, dict] = defaultdict(lambda: {"avoid": 0, "avoid_dmg": 0.0, "run": 0, "run_dmg": 0.0,

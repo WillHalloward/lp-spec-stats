@@ -229,5 +229,8 @@ POOL = "Noxious Ground"
 POOL_WINDOW = (85, 125)
 # A pool tick counts as part of an orb run while carrying, this long before
 # a pickup (orbs spawn in the pool) or this long after putting one down.
-POOL_PRE_MS = 2000
-POOL_POST_MS = 1000
+# 3s each way, the raid's call: slower classes, and stepping into the pool to
+# dodge an axe or an orb already down. (The log alone suggested 2s and 1s:
+# pool ticks bunch up in the 2s before a pickup and not after a drop.)
+POOL_PRE_MS = 3000
+POOL_POST_MS = 3000
