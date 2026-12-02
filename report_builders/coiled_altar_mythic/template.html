@@ -9,6 +9,14 @@ __SHARED_CSS__
 .tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:0 5px;border-radius:2px;border:1px solid var(--rule)}
 .tag.bad{border-color:var(--crit);color:var(--crit)}
 .tag.ok{border-color:var(--s3);color:var(--s3)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;position:sticky;top:0;z-index:5;background:var(--ground);
+  border-bottom:3px solid var(--accent);margin:26px 0 6px;padding-top:6px}
+.tabs button{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;letter-spacing:.02em;
+  padding:6px 16px 4px;border:1px solid var(--rule);border-bottom:none;border-radius:4px 4px 0 0;
+  background:var(--surface);color:var(--ink-2);cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--ground);border-color:var(--accent)}
+.panel{display:none}.panel.on{display:block}
+.panel[hidden],.tabs button[hidden]{display:none}
 </style>
 <div class="wrap">
 <header>
@@ -32,6 +40,11 @@ __SHARED_CSS__
   <div class="tile"><span class="lab">Axe ticks per minute alive</span><span class="n">{{ax1_per_min}}<small> P1</small></span><span class="muted">{{ax2_per_min}} in P2</span></div>
 </div>
 
+<nav class="tabs" id="tabs">
+  <button data-t="overview">The night</button><button data-t="stage-one">Stage one</button><button data-t="stage-two">Stage two</button><button data-t="intermission">Intermission</button>
+</nav>
+
+<div class="panel" id="tab-overview">
 <section>
   <div class="head"><h2>The pulls</h2>
   <p>Each bar is one pull, coloured by stage. The black tick is where the wipe started (see How this is read at the bottom), labelled with what caused it (see What ended the pulls). Pulls marked &times; were reset inside the first half-minute; each carries Malacrass&rsquo;s Unworthy, a big hit at about ten seconds on some of the raid (what triggers it is not known yet). They are left out of every number below.</p></div>
@@ -52,6 +65,9 @@ __SHARED_CSS__
   <details class="lgwrap"><summary>Per player</summary><div class="tblwrap"><table id="t-pre-p"><thead><tr><th class="l">Player</th><th>Deaths</th><th class="l">To</th></tr></thead><tbody></tbody></table></div></details>
 </section>
 
+</div>
+
+<div class="panel" id="tab-stage-one">
 <h2 class="phase-h">Stage one &middot; Zul&rsquo;jan</h2>
 
 <section>
@@ -107,6 +123,9 @@ __SHARED_CSS__
   <div class="tblwrap"><table id="t-f-P1"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">Player</th><th class="l">Frontal</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
 </section>
 
+</div>
+
+<div class="panel" id="tab-stage-two">
 <h2 class="phase-h">Stage two &middot; Hex Lord Malacrass</h2>
 
 <section>
@@ -144,6 +163,9 @@ __SHARED_CSS__
   <div class="tblwrap"><table id="t-caught"><thead><tr><th class="l">Player</th><th>Sever</th><th>Soul Sever</th><th>Blighted Sever</th><th>Total</th></tr></thead><tbody></tbody></table></div>
 </section>
 
+</div>
+
+<div class="panel" id="tab-intermission">
 <div id="int-box">
 <h2 class="phase-h">Intermission &middot; The Claimed Vessel</h2>
 
@@ -162,6 +184,7 @@ __SHARED_CSS__
   <div class="tblwrap"><table id="t-intp"><thead></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Damage into Zul&rsquo;jan per intermission, per player</summary><div class="tblwrap"><table class="hm" id="h-intp"></table></div></details>
 </section>
+</div>
 </div>
 
 <section>
@@ -468,5 +491,23 @@ function heat(id,rows,cols,cell,total){
   heat('h-intp',hp,cols,(r,c)=>{const v=r.by_pull[c];if(!v)return '<td class="muted">·</td>';
     return `<td style="background:color-mix(in srgb,var(--s3) ${Math.round(70*v/top[c])}%,transparent)">${M(v)}</td>`;},r=>M(r.damage));
 })();
+})();
+</script>
+<script>
+// tabs: one stage at a time; the hash names the tab, so a link can open one
+(function(){
+  const nav=document.getElementById('tabs'),btns=[...nav.querySelectorAll('button')];
+  const panel=t=>document.getElementById('tab-'+t);
+  // a stage with nothing in it (no pull got there) has no tab
+  btns.forEach(b=>{const p=panel(b.dataset.t);b.hidden=!p||p.hidden||!p.querySelector(':scope > :not([hidden])');});
+  const live=btns.filter(b=>!b.hidden).map(b=>b.dataset.t);
+  function show(t,scroll){if(!live.includes(t))t=live[0];
+    btns.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    live.forEach(k=>panel(k).classList.toggle('on',k===t));
+    if(scroll&&nav.getBoundingClientRect().top<0)nav.scrollIntoView();}
+  nav.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t,true);});
+  addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+  show(location.hash.slice(1),false);
 })();
 </script>
