@@ -1,0 +1,8 @@
+{
+  "_note": "Guillotine soak teams for Piian's Mid-Pressure, 2 Dec. Emberforge and Vokster out; Alfi and Шамшыммыч back on team 1, Mattiseppo stays on team 1 (22 of 22 on the first Guillotine in the log). Backtospawn on team 2 from the start this time (17 of 18 on the second). Twilightnil played Balance all night and stayed on team 1. Team 1 takes the first Guillotine of stage one (48s), team 2 the second (133s). Tanks take one when free and are never counted as missing.",
+  "guillotine": {
+    "1": ["Aelyssar", "Alfi", "Mattiseppo", "Morphinetime", "Niydra", "Piiaan", "Sylphiee", "Twilightnil", "Шамшыммыч"],
+    "2": ["Aeonara", "Atheniás", "Backtospawn", "Huibalast", "Indris", "Iylenvur", "Preng", "Taranus", "Valanarr"]
+  },
+  "flex": ["Laradendusk", "Vesemirr"]
+}
