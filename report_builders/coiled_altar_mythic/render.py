@@ -211,6 +211,11 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "g_median_soak": sorted(len(w["soakers"]) for w in gw)[len(gw) // 2] if gw else 0,
         "plan_absent": sum(r["absent"] for r in (d["guillotine"]["plan"] or [])),
         "plan_windows": sum(1 for w in gw if w["absent"] is not None),
+        "plan_grim": "".join(
+            f" From pull {g['from_pull']} the Grim Guillotines went to new groups: {g['about']}, and they are"
+            " checked against those."
+            for g in sorted((a.plan or {}).get("grim", []), key=lambda g: g["from_pull"])
+        ),
         "g_spot_min": S.G_SPOT_MIN_SOAKERS,
         "g_off_yd": f"{S.G_OFF_SPOT_YD:.0f}",
         "g_off_n": sum(1 for w in gw if w["misplaced"]),

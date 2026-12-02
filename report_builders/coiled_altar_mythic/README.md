@@ -21,7 +21,11 @@ stage marked until a night gets there more than once.
 Pass `--soak-plan plans/<file>.json` to check each stage-one Guillotine against
 the night's soak teams (team "1" takes the 48s axe, team "2" the 133s one; the stage-three Grim Guillotines alternate 1, 2, 1;
 `flex` players, the tanks, are never counted missing). See
-`plans/piian-2026-11-19.json`. An axe that landed out of position hit whoever
+`plans/piian-2026-11-19.json`. A night that switches its stage-three groups
+partway gives `grim`: `[{"from_pull": 8, "about": "...", "1": [...], "2": [...]}]`,
+where "1" takes the first and third Grim and "2" the second from that pull on;
+`about` goes into the page's sentence (see `plans/piian-2026-12-02.json`:
+ranged, then melee plus two healers). An axe that landed out of position hit whoever
 it hit, so it is shown but not checked against the teams, on this page or the
 progress page. The builder finds those itself from where the axe landed (see
 **Guillotine spots** below); `out_of_position` in the plan
@@ -137,7 +141,11 @@ already dead plus the note, on this page and the progress page.
   median over axes with 4+ placed soakers, per night because a team can move
   one (Grim 2 sat mid far edge on 22-25 Nov, at its left end from 26 Nov).
   Over 19-29 Nov stage one lands at about (-38, 1119), both axes, within ~2 yd;
-  Grim 1 the opposite corner (36, 1197). Further than 15 yd (`G_OFF_SPOT_YD`)
+  Grim 1 the opposite corner (36, 1197). An axe with fewer than 3 such landings in the night
+takes its spot from the landings with 2+ placed instead, when that makes 3
+or more (2 Dec Grim 2: the one well-soaked landing sat 11 yd from the other
+three and put pull 10 out of position). Two points are never enough: their
+median is their midpoint, so the axe being judged pulls the spot to itself. Further than 15 yd (`G_OFF_SPOT_YD`)
   is out of position: soaked stage-one axes never drift past 12.5 yd, and the
   out-of-position Grim on 29 Nov pull 15 was 37 yd off. A miss nobody soaked
   is out of position when the marked player stood away from the spot: 29 Nov

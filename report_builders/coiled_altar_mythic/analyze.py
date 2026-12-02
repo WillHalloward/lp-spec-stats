@@ -1030,9 +1030,18 @@ class Analysis(_Base):
         for L in self._g_landings:
             sp = self._g_spot(L)
             after = self.wipe[L["fid"]] is not None and L["t0"] > self.wipe[L["fid"]]
-            if sp and sp[2] >= S.G_SPOT_MIN_SOAKERS and not after:
+            if sp and sp[2] >= S.G_SPOT_FALLBACK_SOAKERS and not after:
                 by[self._g_label(L)].append(sp)
-        return {k: (statistics.median(p[0] for p in v), statistics.median(p[1] for p in v)) for k, v in by.items()}
+        # the well-soaked landings, unless there are too few of them and
+        # the landings with a couple of soakers placed make enough. Two
+        # points are not enough: their median is their midpoint, so a
+        # badly placed axe would pull the spot halfway to itself (26 Nov
+        # pull 34, 18 yd off, would read 9)
+        for k, v in by.items():
+            good = [p for p in v if p[2] >= S.G_SPOT_MIN_SOAKERS]
+            if len(good) >= S.G_SPOT_MIN_LANDINGS or len(v) < S.G_SPOT_MIN_LANDINGS:
+                by[k] = good
+        return {k: (statistics.median(p[0] for p in v), statistics.median(p[1] for p in v)) for k, v in by.items() if v}
 
     @staticmethod
     def _g_label(L: dict) -> str:
@@ -1064,6 +1073,13 @@ class Analysis(_Base):
             team = (self.plan or {}).get("guillotine", {}).get(
                 str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
             )
+            # a night can switch its Grim groups partway: the plan's
+            # `grim` entries ({"from_pull": 8, "1": [...], "2": [...]})
+            # replace the stage-one teams for stage three from that pull
+            if kind != "Guillotine":
+                for g in sorted((self.plan or {}).get("grim", []), key=lambda g: g["from_pull"]):
+                    if g["from_pull"] <= self.num[fid]:
+                        team = g.get("1" if i % 2 == 0 else "2")
             flex = set((self.plan or {}).get("flex", []))
             # an axe that landed away from the night's usual spot for
             # it (or one the plan says was out of position) hit

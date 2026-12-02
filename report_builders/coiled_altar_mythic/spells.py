@@ -99,6 +99,11 @@ POS_MAX_AGE_MS = 600
 # do so by 7-12 yd); the out-of-position Grim on 29 Nov pull 15 landed 35 yd
 # off. Further than G_OFF_SPOT_YD is out of position: not checked against the teams.
 G_SPOT_MIN_SOAKERS = 4
+# An axe with fewer than G_SPOT_MIN_LANDINGS such landings in the night (2 Dec
+# Grim 2: one, 11 yd from the rest) takes its spot from landings with
+# G_SPOT_FALLBACK_SOAKERS or more placed instead.
+G_SPOT_MIN_LANDINGS = 3
+G_SPOT_FALLBACK_SOAKERS = 2
 # The platform, (x0, y0, x1, y1) in the log's yards: a square about 90 yd
 # across with Zul'jan at (0, 1158) in stage one and a narrow walkway off the
 # low-y and high-y sides. Measured on a 3-yd grid of the positions on the
