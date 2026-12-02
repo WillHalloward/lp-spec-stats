@@ -49,6 +49,12 @@ def night(code: str, date: str, plan: str | None) -> dict:
     d = a.build()
     pulls = [p for p in d["pulls"] if not p["reset"]]
     n = len(pulls)
+    # the furthest stage that started before the wipe, as the night page
+    # reads it: a called reset can still log the next stage (2 Dec pull 20)
+    for p in pulls:
+        cut = p["wipe"] if p["wipe"] is not None else p["dur"]
+        p["reached"] = max((k for k, (st, _) in p["phases"].items() if k == "P1" or st < cut),
+                           key=STAGES.index, default="P1")
     rank = lambda p: (STAGES.index(p["reached"]), -p["pct"])
     best = max(pulls, key=rank)
     reached = Counter(p["reached"] for p in pulls)

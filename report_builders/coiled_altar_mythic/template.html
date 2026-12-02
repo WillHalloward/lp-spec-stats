@@ -92,10 +92,10 @@ __SHARED_CSS__
   <p><b>A carry</b> is one pick-up: Volatile Venom for a green orb, Mutagenic Venom for a purple Virulent Mutation. Counted up to the wipe. {{green}} green and {{purple}} purple carries over the night.</p></div>
   <div class="tblwrap"><table id="t-orbs"><thead><tr><th class="l">Player</th><th>Green</th><th>Purple</th><th>Total</th><th class="l">Pulls carried in</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Carries per pull, per player (green / purple)</summary><div class="tblwrap"><table class="hm" id="h-orbs"></table></div></details>
-  <h3>The explosions</h3>
+  <h3>The explosions, stages one and two</h3>
   <p>A purple touching another orb puts 20 Venom Rupture stacks on everyone at once. Frontals add stacks on their cast and the push adds them as stage two starts, so a jump of {{explosion_stacks}} or more, or a gain at any other moment, is an explosion. On a raid with no stacks the log records the explosion without a count ({{explosions_small}} of them), so those show as &ldquo;–&rdquo;; <b>killed</b> is the Venom Rupture deaths in the next two and a half seconds. One within {{deluge_grace}}s of a Toxic Deluge cast, with nobody carrying, is a Mutation <b>left on the ground</b>; the rest were <b>touched</b>. <b>Contact</b> comes from where the orbs were. Every orb on the ground is logged with a position when it appears (on a Deluge, or where a carry ends), a pickup removes the nearest one, a frontal removes as many as its Rupture stacks say it detonated (from a cone from Zul&rsquo;jan through the tank) and the push removes the rest; a carried orb moves with its carrier, and a gateway, blink or Alter Time counts the whole line it jumps across, since those pick up or set off orbs on the way. A contact is a <b>carried purple</b> reaching any orb on the ground, or a carried green reaching a purple, within {{touch_yd}} yd in the {{fresh_s}}s before the explosion, having been further off before; or an orb <b>put down</b> (a carry ending) inside someone else&rsquo;s carried purple, which names both: a green goes off at once, a purple about a second later. Orbs lying on the ground do not set each other off, and two carried purples can overlap safely. {{contact_named}} of {{contact_of}} touched explosions before a wipe name someone; the rest had no fresh contact the log can place. For one <b>left at a Deluge</b>, every purple put down since the previous Deluge that the replay still has on the ground is listed with who put it down, how long before, and whether it was dropped by its carrier dying (a purple kept into a frontal falls where its carrier dies), and so is any purple the previous Deluge dropped that nobody ever picked up. Nothing older: any purple on the ground at a Deluge goes off, so an older one would have gone then. It only counts toward a player when one was left that a player put down. It is evidence, not a verdict: all nine contacts checked against a recording were right, but over 19&ndash;29 Nov {{false_pct}}% of quiet 0.7-second windows with a purple out show a contact like this with no explosion, because the frontals&rsquo; cones are guessed and a carrier&rsquo;s position comes from the hits they take. The per-player table puts each name against the purples they carried that night (greyed under ten: one explosion swings it). <b>Holding a purple</b> lists anyone carrying one, or who put one down, in the {{hold_s}} seconds before.</p>
   <div class="tblwrap"><table id="t-ex"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">How</th><th>Stacks</th><th>Killed</th><th class="l">Contact</th><th class="l">Holding a purple</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
-  <details class="lgwrap"><summary>Named in a contact, per player</summary><div class="tblwrap"><table id="t-named"><thead><tr><th class="l">Player</th><th>Only one named</th><th>With others</th><th>Purples carried</th><th>Greens carried</th><th>Per 100 purples</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div></details>
+  <details class="lgwrap"><summary>Named in a contact, per player, all stages</summary><div class="tblwrap"><table id="t-named"><thead><tr><th class="l">Player</th><th>Only one named</th><th>With others</th><th>Purples carried</th><th>Greens carried</th><th>Per 100 purples</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div></details>
   <h3>Orbs per frontal</h3>
   <p>Each Sever detonates the orbs in it and puts one Venom Rupture stack per orb on the raid, so the stacks are the orb count. Columns are the Severs in order; a column of seven or more at the end (145&ndash;162s) is the push into stage two, where every orb left goes off at once. Explosions are not in this grid.</p>
   <div class="tblwrap"><table class="hm" id="h-sever"></table></div>
@@ -106,7 +106,7 @@ __SHARED_CSS__
   <p>One player is marked, and the axe lands on them five seconds later; everyone it hits shares it. If too few are under it, it becomes Execution on the whole raid (a miss). Two per stage one, at 48s and 133s (stage three&rsquo;s Grim Guillotines have their own tab). {{g_windows}} soaks before a wipe, {{g_misses}} missed; the median soak had {{g_median_soak}} players and none with {{g_min_soak}} or more failed. Of the {{g_misses_all}} misses over the night, those after the wipe had started are a raid that had already fallen apart, not a cause.</p></div>
   <div class="tblwrap"><table id="t-g"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th>Landed</th><th class="l">Team absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
   <h3>Where they landed</h3>
-  <p>The hits carry no position, so each soaker is placed from their other hits around the landing; an axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it. <b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed. An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams. {{g_off_n}} did before a wipe{{g_off_list}}.</p>
+  <p>The hits carry no position, so each soaker is placed from their other hits around the landing; an axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it. <b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed (or two or more, when that makes three axes where four doesn&rsquo;t). An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams. {{g_off_n}} did before a wipe{{g_off_list}}.</p>
   <figure><div class="legend" id="lg-gmap"></div><svg id="c-gmap" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>The platform from above in the log&rsquo;s own coordinates (it may be mirrored against the game): the box is the platform, from where the raid stood over the night, and the marks are every axe that landed. A cross is a miss, a ring an axe out of position; faded marks landed after the wipe started. The grey square is Zul&rsquo;jan at the axes.</figcaption></figure>
   <div id="plan-box">
   <h3>Against the soak teams</h3>
@@ -193,11 +193,11 @@ __SHARED_CSS__
 
 <section>
   <div class="head"><h2>Both bosses, pull by pull</h2>
-  <p>Zul&rsquo;jan and Malacrass fight together, and they are Soulbound: one dying alone enrages the other, so the kill needs both low together. {{p3_pulls}} pulls got to stage three before their wipe started; they played a median {{p3_secs}} seconds of it, the longest {{p3_longest}}. Zul&rsquo;jan came in on {{p3_z_in}}% (the intermission decides that) and Malacrass on about {{p3_m_in}}%. The closest was pull {{p3_best_pull}}: Zul&rsquo;jan on {{p3_best_z}}% and Malacrass on {{p3_best_m}}% when the wipe started.</p>
-  <p>Health is read off the raid&rsquo;s hits on each boss. Along the top are the Blighted Severs (with the orbs each set off), the Grim Guillotines, the shields and the Soulcoilers; along the bottom, every death. Pick a pull; the table below has them all.</p></div>
+  <p>Zul&rsquo;jan and Malacrass fight together, and they are Soulbound: one dying alone enrages the other, so the kill needs both low together. {{p3_pulls}} pulls got to stage three before their wipe started; they played a median {{p3_secs}} seconds of it, the longest {{p3_longest}}. Zul&rsquo;jan came in on {{p3_z_in}}% (the intermission decides that) and Malacrass on about {{p3_m_in}}%. {{p3_best}}</p>
+  <p>Health is read off the raid&rsquo;s hits on each boss. Along the top are the Blighted Severs (with the orbs each set off), the Grim Guillotines, the shields and the Soulcoilers; along the bottom, every death. Pick a pull; the table below has them all, with each boss&rsquo;s health when the wipe started (or at the kill).</p></div>
   <div class="chips" id="p3-pick"></div>
   <figure><div class="legend" id="lg-p3"></div><svg id="c-p3"></svg></figure>
-  <div class="tblwrap"><table id="t-p3"><thead><tr><th class="l">Pull</th><th>Stage three at</th><th>Played</th><th>Zul&rsquo;jan in</th><th>Zul&rsquo;jan at the wipe</th><th>Malacrass in</th><th>Malacrass at the wipe</th><th>Deaths</th><th class="l">What ended it</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-p3"><thead><tr><th class="l">Pull</th><th>Stage three at</th><th>Played</th><th>Zul&rsquo;jan in</th><th>Zul&rsquo;jan at the end</th><th>Malacrass in</th><th>Malacrass at the end</th><th>Deaths</th><th class="l">What ended it</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -622,7 +622,7 @@ function heat(id,rows,cols,cell,total){
   draw(best);
   const bad=c=>/called reset$/i.test(c||'')?'tag':'tag bad';
   body('t-p3',P.map(r=>`<tr><td class="l">${r.pull}</td><td>${f1(r.start)}s</td><td>${f1(r.secs)}s</td><td>${f1(r.z_start)}%</td><td><b>${f1(r.z_end)}%</b></td><td>${f1(r.m_start)}%</td><td><b>${f1(r.m_end)}%</b></td>
-    <td${r.deaths.length?' class="neg"':''}>${r.deaths.filter(x=>!x.wipe_start).length||'–'}</td><td class="l">${r.kill?'<span class="tag ok">kill</span>':`<span class="${bad(r.cause)}">${esc(r.cause||'–')}</span>`}</td></tr>`).join(''),'–',9);
+    <td${r.deaths.some(x=>!x.wipe_start)?' class="neg"':''}>${r.deaths.filter(x=>!x.wipe_start).length||'–'}</td><td class="l">${r.kill?'<span class="tag ok">kill</span>':`<span class="${bad(r.cause)}">${esc(r.cause||'–')}</span>`}</td></tr>`).join(''),'–',9);
   const g={};T.before.forEach(x=>(g[x.mechanic]=g[x.mechanic]||[]).push(x));
   body('t-p3d',Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>{
     const c={};L.forEach(x=>c[x.player]=(c[x.player]||0)+1);
@@ -641,16 +641,18 @@ function heat(id,rows,cols,cell,total){
 (function(){
   const nav=document.getElementById('tabs'),btns=[...nav.querySelectorAll('button')];
   const panel=t=>document.getElementById('tab-'+t);
+  // the bar is sticky, so its own top is 0 once stuck: measure from a marker left where it sits
+  const mark=document.createElement('div');nav.before(mark);
   // a stage with nothing in it (no pull got there) has no tab
   btns.forEach(b=>{const p=panel(b.dataset.t);b.hidden=!p||p.hidden||!p.querySelector(':scope > :not([hidden])');});
   const live=btns.filter(b=>!b.hidden).map(b=>b.dataset.t);
   function show(t,scroll){if(!live.includes(t))t=live[0];
     btns.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
     live.forEach(k=>panel(k).classList.toggle('on',k===t));
-    if(scroll&&nav.getBoundingClientRect().top<0)nav.scrollIntoView();}
+    if(scroll&&mark.getBoundingClientRect().top<0)mark.scrollIntoView();}
   nav.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
     history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t,true);});
   addEventListener('hashchange',()=>show(location.hash.slice(1),true));
-  show(location.hash.slice(1),false);
+  const h=location.hash.slice(1);show(h,false);if(live.includes(h))mark.scrollIntoView();
 })();
 </script>

@@ -144,9 +144,12 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "p3_z_in": (f"{min(r['z_start'] for r in T3 if r['z_start'] is not None):.0f}&ndash;"
                     f"{max(r['z_start'] for r in T3 if r['z_start'] is not None):.0f}") if T3 else "–",
         "p3_m_in": f"{med([r['m_start'] for r in T3 if r['m_start'] is not None]):.0f}" if T3 else "–",
-        "p3_best_pull": b3["pull"] if b3 else "–",
-        "p3_best_z": f"{b3['z_end']:.1f}" if b3 and b3["z_end"] is not None else "–",
-        "p3_best_m": f"{b3['m_end']:.1f}" if b3 and b3["m_end"] is not None else "–",
+        "p3_best": (
+            f"Pull {k3['pull']} killed them." if (k3 := next((r for r in T3 if r["kill"]), None))
+            else f"The closest was pull {b3['pull']}: Zul&rsquo;jan on {b3['z_end']:.1f}% and Malacrass on "
+                 f"{b3['m_end']:.1f}% when the wipe started." if b3 and b3["z_end"] is not None and b3["m_end"] is not None
+            else ""
+        ),
         "p3_deaths": len(pre3),
         "p3_top": m3[0][0] if m3 else "–",
         "p3_top_n": m3[0][1] if m3 else 0,
@@ -163,7 +166,8 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
     pre = d["wipes"]["before"]
     wc = Counter(r["cause"] for r in W).most_common()
     pc = Counter(x["group"] for x in pre).most_common()
-    touched = [e for e in ex_pre if e["how"] == "touched"]
+    # the stage-one tab's explosion prose: stage three's are on its own tab
+    touched = [e for e in ex_pre if e["how"] == "touched" and e["phase"] != "P3"]
     c_tok = {
         "touch_yd": f"{S.ORB_TOUCH_YD:g}",
         "fresh_s": f"{S.ORB_FRESH_MS / 1000:g}",
@@ -236,7 +240,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "explosion_pulls": len(ex_pulls),
         "explosions_pre": len(ex_pre),
         "explosions_touched": sum(1 for e in ex_pre if e["how"] == "touched"),
-        "explosions_small": sum(1 for e in ex if e["stacks"] is None),
+        "explosions_small": sum(1 for e in ex if e["stacks"] is None and e["phase"] != "P3"),
         "explosions_left": sum(1 for e in ex_pre if e["how"] == "left"),
         "explosion_stacks": S.EXPLOSION_STACKS,
         "hold_s": S.EXPLOSION_HOLD_MS // 1000,
