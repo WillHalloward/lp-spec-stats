@@ -12,11 +12,24 @@ shares its cache under `coiled_altar/cache/`. Styling is lifted from the Twin
 Fangs template at render time. Research and the nerf timeline are in
 `../coiled_altar/MYTHIC.md`.
 
-Sections: the pulls, what ended them (one cause per wipe, and every death before it by mechanic), then stage one (axes, orb runners and explosions, orbs per
-Sever, Guillotine soaks, Sever deaths) and stage two (axes, the Veil burn, the
-Soulcoiler, Soul Sever deaths), then the intermission (Zul'jan's health through it,
-fragments blocked and missed, damage into Zul'jan per player). Stage three appears inside those tables with its
-stage marked until a night gets there more than once.
+Sections, one tab each (the hash names the tab, `#stage-three`, so a link
+opens it; a stage no pull reached has no tab): **the night** (the pulls, what
+ended them, every death before the wipe by mechanic); **stage one** (axes, the
+pool, orb runners and explosions, orbs per Sever, Guillotine soaks, Sever
+deaths); **stage two** (axes, the Veil burn, the Soulcoiler, Soul Sever deaths);
+**the intermission** (Zul'jan's health through it, fragments blocked and missed,
+damage into Zul'jan per player); **stage three** (`stage_three()`: both bosses'
+health through it per pull with its Severs, Grims, shields, Soulcoilers and
+deaths on one clock; deaths by mechanic with the orbs split by ability; orbs
+per Blighted Sever and the Venom Rupture deaths inside 10s of one
+(`P3_RUPTURE_DEATH_MS`); the Grim Guillotines with their own map and soak-group
+table; the stage's shields, Soulcoilers and Blighted Sever deaths). A pull
+counts for stage three only if it started before the wipe. Per-player damage
+into shields and Soulcoilers stays on stage two, for both stages.
+
+The page script draws every tab inside one function, so an exception in one
+block blanks everything after it: after a template change, open the rebuilt
+pages and click through the tabs with the console open.
 
 Pass `--soak-plan plans/<file>.json` to check each stage-one Guillotine against
 the night's soak teams (team "1" takes the 48s axe, team "2" the 133s one; the stage-three Grim Guillotines alternate 1, 2, 1;

@@ -128,6 +128,9 @@ EXECUTIONS = {"Guillotine": "Execution", "Grim Guillotine": "Grim Execution"}
 VEIL = "Veil of Twilight"
 NIGHTFALL = "Eternal Nightfall"
 USURPER = "Hex Lord Malacrass"
+# Venom Rupture deaths this long after a Blighted Sever are put down to its
+# orbs (2 Dec pull 10: four inside 10s of a seven-orb Sever)
+P3_RUPTURE_DEATH_MS = 10_000
 SERPENT = "Zul'jan"
 SPIRITCACKLE = "Spiritcackle"
 SOULCOILER = "Spiteful Soulcoiler"

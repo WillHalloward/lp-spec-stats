@@ -45,22 +45,36 @@ def _pct(a, b) -> str:
 def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
     pulls = d["pulls"]
     counted = [p for p in pulls if not p["reset"]]
-    best = max(pulls, key=lambda p: (["P1", "P2", "INT", "P3"].index(p["reached"]), -p["pct"]))
-    reached = {k: sum(1 for p in counted if p["reached"] == k) for k in ("P1", "P2", "INT", "P3")}
+    STAGES = ["P1", "P2", "INT", "P3"]
+    # a stage counts as reached only if it started before the wipe: a called
+    # reset can still log the next stage (2 Dec pull 20: called at 307s, a
+    # stage three at 333s)
+    def got(p):
+        lived = p["wipe"] if p["wipe"] is not None else p["dur"]
+        return max((k for k, (st, _) in p["phases"].items() if k == "P1" or st < lived), key=STAGES.index, default="P1")
+    best = max(pulls, key=lambda p: (STAGES.index(got(p)), -p["pct"]))
+    at_least = lambda k: sum(1 for p in counted if STAGES.index(got(p)) >= STAGES.index(k))
     ex = d["orbs"]["explosions"]
     ex_pre = [e for e in ex if e["before_wipe"]]
     ex_pulls = sorted({e["pull"] for e in ex})
-    gw = [w for w in d["guillotine"]["windows"] if not w["after_wipe"]]
+    # stage one's Guillotines and stage three's Grims sit in different tabs
+    gw_all = [w for w in d["guillotine"]["windows"] if not w["after_wipe"]]
+    gw = [w for w in gw_all if w["kind"] == "Guillotine"]
+    gw3 = [w for w in gw_all if w["kind"] != "Guillotine"]
     g_miss = [w for w in gw if w["missed"]]
-    g_all_miss = [w for w in d["guillotine"]["windows"] if w["missed"]]
+    g_all_miss = [w for w in d["guillotine"]["windows"] if w["missed"] and w["kind"] == "Guillotine"]
     g_soak_deaths = [x for x in d["guillotine"]["deaths"] if x["soaked"]]
-    veil = [w for w in d["veil"]["windows"] if not w["after_wipe"] and not w["open"]]
+    veil_all = [w for w in d["veil"]["windows"] if not w["after_wipe"] and not w["open"]]
+    veil = [w for w in veil_all if w["phase"] == "P2"]
+    veil3 = [w for w in veil_all if w["phase"] == "P3"]
     veil_broken = [w for w in veil if w["broken"]]
     veil_res = [w for w in veil if w["resolved"]]
     times = sorted(w["secs"] for w in veil_broken)
     fd = [x for x in d["frontals"]["deaths"] if x["before_wipe"]]
     fd_tank = [x for x in fd if x["tank"]]
-    adds = [x for x in d["adds"]["adds"] if not x["after_wipe"]]
+    adds_all = [x for x in d["adds"]["adds"] if not x["after_wipe"]]
+    adds = [x for x in adds_all if x["phase"] != "P3"]
+    adds3 = [x for x in adds_all if x["phase"] == "P3"]
     killed = [x for x in adds if x["killed"]]
     ax1, ax2 = d["axes"]["P1"], d["axes"]["P2"]
     duration = sum(p["dur"] for p in pulls)
@@ -116,6 +130,34 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
     )
     closest = max((w for w in veil_res), key=lambda w: w["absorbed"], default=None)
 
+    # stage three; every token has a value even on a night that never got there
+    T3 = d["stage_three"]["pulls"]
+    pre3 = d["stage_three"]["before"]
+    m3 = Counter(x["mechanic"] for x in pre3).most_common()
+    sv3 = [s for r in T3 for s in r["severs"]]
+    rup3 = sum(len(s["rupture_deaths"]) for s in sv3)
+    b3 = min(T3, key=lambda r: (r["z_end"] if r["z_end"] is not None else 101), default=None)
+    p3_tok = {
+        "p3_pulls": len(T3),
+        "p3_secs": f"{med([r['secs'] for r in T3]):.0f}" if T3 else "–",
+        "p3_longest": f"{max(r['secs'] for r in T3):.0f}" if T3 else "–",
+        "p3_z_in": (f"{min(r['z_start'] for r in T3 if r['z_start'] is not None):.0f}&ndash;"
+                    f"{max(r['z_start'] for r in T3 if r['z_start'] is not None):.0f}") if T3 else "–",
+        "p3_m_in": f"{med([r['m_start'] for r in T3 if r['m_start'] is not None]):.0f}" if T3 else "–",
+        "p3_best_pull": b3["pull"] if b3 else "–",
+        "p3_best_z": f"{b3['z_end']:.1f}" if b3 and b3["z_end"] is not None else "–",
+        "p3_best_m": f"{b3['m_end']:.1f}" if b3 and b3["m_end"] is not None else "–",
+        "p3_deaths": len(pre3),
+        "p3_top": m3[0][0] if m3 else "–",
+        "p3_top_n": m3[0][1] if m3 else 0,
+        "p3_orb_deaths": sum(1 for x in pre3 if x["group"] == "Orbs and venom"),
+        "p3_severs": len(sv3),
+        "p3_sever_med": med([s["stacks"] for s in sv3]) if sv3 else "–",
+        "p3_sever_max": max((s["stacks"] for s in sv3), default="–"),
+        "p3_rup_deaths": rup3,
+        "p3_rup_s": S.P3_RUPTURE_DEATH_MS // 1000,
+    }
+
     # what ended each pull
     W = d["wipes"]["wipes"]
     pre = d["wipes"]["before"]
@@ -164,13 +206,12 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "raiders": len({n for fid in a.F for n in a.players[fid]}),
         "boss_minutes": round(duration / 60),
         "best_pull": best["pull"],
-        "best_phase": PHASE_LONG[best["reached"]],
+        "best_phase": PHASE_LONG[got(best)],
         "best_pct": f"{best['pct']:.1f}",
-        "reached_p1": reached["P1"],
-        "reached_p2": reached["P2"] + reached["INT"] + reached["P3"],
-        "reached_p3": reached["P3"],
+        "reached_p2": at_least("P2"),
+        "reached_p3": at_least("P3"),
         "outcome": "the kill" if any(p["kill"] for p in pulls) else f"best {best['pct']:.1f}%",
-        "headline": "the kill" if any(p["kill"] for p in pulls) else f"best pull into {PHASE_LONG[best['reached']]}",
+        "headline": "the kill" if any(p["kill"] for p in pulls) else f"best pull into {PHASE_LONG[got(best)]}",
         # axes
         "ax1_ticks": ax1["ticks"],
         "ax1_bouts": ax1["bouts"],
@@ -211,6 +252,14 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "g_median_soak": sorted(len(w["soakers"]) for w in gw)[len(gw) // 2] if gw else 0,
         "plan_absent": sum(r["absent"] for r in (d["guillotine"]["plan"] or [])),
         "plan_windows": sum(1 for w in gw if w["absent"] is not None),
+        "plan3_absent": sum(r["absent"] for r in (d["guillotine"]["plan_grim"] or [])),
+        "plan3_windows": sum(1 for w in gw3 if w["absent"] is not None),
+        "g3_windows": len(gw3),
+        "g3_misses": sum(1 for w in gw3 if w["missed"]),
+        "g3_off_n": sum(1 for w in gw3 if w["misplaced"]),
+        "g3_off_list": (": " + "; ".join(
+            f"pull {w['pull']}, Grim {w['n']} ({w['off']:.0f} yd, marked {w['target']})"
+            for w in gw3 if w["misplaced"] and w["off"] is not None)) if any(w["misplaced"] for w in gw3) else "",
         "plan_grim": "".join(
             f" From pull {g['from_pull']} the Grim Guillotines went to new groups: {g['about']}, and they are"
             " checked against those."
@@ -229,6 +278,14 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "f_other": len(fd) - len(fd_tank),
         "f_vuln": sum(1 for x in fd_tank if x["had_vuln"]),
         # veil
+        "veils_all": len(veil_all),
+        "veils_broken_all": sum(1 for w in veil_all if w["broken"]),
+        "veil_median_all": (lambda T: f"{T[len(T) // 2]:.1f}" if T else "–")(sorted(w["secs"] for w in veil_all if w["broken"])),
+        "veils3": len(veil3),
+        "veils3_broken": sum(1 for w in veil3 if w["broken"]),
+        "veils3_resolved": sum(1 for w in veil3 if w["resolved"]),
+        "adds3": len(adds3),
+        "adds3_killed": sum(1 for x in adds3 if x["killed"]),
         "veils": len(veil),
         "veils_broken": len(veil_broken),
         "veils_resolved": len(veil_res),
@@ -242,6 +299,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "adds_killed": len(killed),
         "add_ttk": f"{sorted(x['ttk'] for x in killed)[len(killed) // 2]:.0f}" if killed else "–",
         **i_tok,
+        **p3_tok,
         **w_tok,
         **c_tok,
     }

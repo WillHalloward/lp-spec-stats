@@ -1048,9 +1048,11 @@ class Analysis(_Base):
         return f"{'' if L['kind'] == 'Guillotine' else 'Grim '}{L['i'] + 1}"
 
     def guillotine(self) -> dict:
-        plan_rows: dict[str, dict] = defaultdict(
-            lambda: {"soaked": 0, "absent": 0, "dead": 0, "locked": 0, "extra": 0, "absent_at": []}
-        )
+        # one soak-team table per stage: a player's stage-three group need
+        # not be their stage-one team (2 Dec: ranged and melee from pull 8)
+        new_row = lambda: {"soaked": 0, "absent": 0, "dead": 0, "locked": 0, "extra": 0, "absent_at": [],
+                           "teams": []}
+        plan_rows: dict[str, dict[str, dict]] = {"one": defaultdict(new_row), "three": defaultdict(new_row)}
         windows = []
         per_player: dict[str, Counter] = defaultdict(Counter)
         deaths = []
@@ -1070,16 +1072,19 @@ class Analysis(_Base):
             # marked player soaks whoever they are, tanks are extras
             # Grim Guillotines use the same two teams, alternating:
             # 1, 2, then 1 again (its debuff is gone by the third)
-            team = (self.plan or {}).get("guillotine", {}).get(
-                str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
-            )
+            key = str(i + 1) if kind == "Guillotine" else ("1" if i % 2 == 0 else "2")
+            team = (self.plan or {}).get("guillotine", {}).get(key)
+            team_label = f"team {key}"
             # a night can switch its Grim groups partway: the plan's
-            # `grim` entries ({"from_pull": 8, "1": [...], "2": [...]})
-            # replace the stage-one teams for stage three from that pull
+            # `grim` entries ({"from_pull": 8, "1": [...], "2": [...],
+            # "names": {"1": "ranged", ...}}) replace the stage-one teams
+            # for stage three from that pull
             if kind != "Guillotine":
                 for g in sorted((self.plan or {}).get("grim", []), key=lambda g: g["from_pull"]):
                     if g["from_pull"] <= self.num[fid]:
-                        team = g.get("1" if i % 2 == 0 else "2")
+                        team = g.get(key)
+                        team_label = (g.get("names") or {}).get(key, f"group {key}")
+            stage_rows = plan_rows["one" if kind == "Guillotine" else "three"]
             flex = set((self.plan or {}).get("flex", []))
             # an axe that landed away from the night's usual spot for
             # it (or one the plan says was out of position) hit
@@ -1106,7 +1111,9 @@ class Analysis(_Base):
                     for n in team:
                         if n not in self.players[fid]:
                             continue
-                        P = plan_rows[n]
+                        P = stage_rows[n]
+                        if team_label not in P["teams"]:
+                            P["teams"].append(team_label)
                         if n not in alive:
                             P["dead"] += 1
                         elif n in soak:
@@ -1116,10 +1123,10 @@ class Analysis(_Base):
                         else:
                             P["absent"] += 1
                             P["absent_at"].append(
-                                f"{self.num[fid]}" + (" (Grim)" if kind != "Guillotine" else "")
+                                f"{self.num[fid]}" + (f" (Grim {i + 1})" if kind != "Guillotine" else "")
                             )
                     for n in extra:
-                        plan_rows[n]["extra"] += 1
+                        stage_rows[n]["extra"] += 1
             windows.append(
                 {
                     "pull": self.num[fid],
@@ -1158,12 +1165,21 @@ class Analysis(_Base):
         ]
         rows.sort(key=lambda r: -r["total"])
         team_of = {n: k for k, L in ((self.plan or {}).get("guillotine") or {}).items() for n in L}
-        plan = [
-            {"name": n, "team": team_of.get(n), "role": self.role(n), **v}
-            for n, v in plan_rows.items()
-        ]
-        plan.sort(key=lambda r: (r["team"] or "9", -r["absent"], -r["extra"], r["name"]))
-        return {"windows": windows, "players": rows, "deaths": deaths, "plan": plan if self.plan else None,
+
+        def table(rows_by_name: dict[str, dict], stage: str) -> list[dict] | None:
+            if not self.plan:
+                return None
+            out = []
+            for n, v in rows_by_name.items():
+                # stage one: the plan's team; stage three: every group the
+                # player was in, in order ("team 1, then ranged")
+                team = team_of.get(n) if stage == "one" else (", then ".join(v["teams"]) or None)
+                out.append({"name": n, "team": team, "role": self.role(n), **{k: x for k, x in v.items() if k != "teams"}})
+            out.sort(key=lambda r: (r["team"] or "~", -r["absent"], -r["extra"], r["name"]))
+            return out
+
+        return {"windows": windows, "players": rows, "deaths": deaths,
+                "plan": table(plan_rows["one"], "one"), "plan_grim": table(plan_rows["three"], "three"),
                 "map": self._g_map()}
 
     def _g_map(self) -> dict:
@@ -1902,6 +1918,106 @@ class Analysis(_Base):
             )
         return {"wipes": rows, "before": before}
 
+    # ---- stage three -------------------------------------------------------
+
+    def stage_three(self, w: dict, orbs: dict, guillotine: dict, veil: dict, adds: dict) -> dict:
+        """Stage three, pull by pull: both bosses' health through it (Soulbound:
+        they die together or the other enrages), what happened on the way, and
+        the deaths in it before the wipe. A pull counts only if stage three
+        started before its wipe (2 Dec pull 20 was called at 307s and logged
+        a stage three at 333s)."""
+        cause = {r["pull"]: r for r in w["wipes"]}
+        rows = []
+        for fid in self.counted():
+            b = self.phase_bounds(fid)
+            if "P3" not in b:
+                continue
+            s, e = b["P3"]
+            wipe = self.wipe[fid]
+            if wipe is not None and wipe <= s:
+                continue
+            n = self.num[fid]
+            x = self.F[fid]
+            end = wipe if wipe is not None else x["endTime"]
+            t0 = self.rel(fid, s)
+            # both bosses' health, one point a second, from the hit points on
+            # the raid's hits on them (carried forward between hits); the
+            # handover's last regen tick lands on the start, so read 1.5s in
+            z = m = None
+            pts: dict[int, list] = {}
+            for ev in self.stream("done", fid):
+                ts = ev["timestamp"]
+                if ts < s or ts > x["endTime"]:
+                    continue
+                if ev.get("resourceActor") != 2 or not ev.get("maxHitPoints"):
+                    continue
+                who = self.name(ev.get("targetID"))
+                if who not in (S.SERPENT, S.USURPER):
+                    continue
+                v = round(100 * ev["hitPoints"] / ev["maxHitPoints"], 1)
+                if who == S.SERPENT:
+                    z = v
+                else:
+                    m = v
+                pts[int((ts - s) // 1000)] = [z, m]
+            trace = [[k, *v] for k, v in sorted(pts.items())]
+            at = lambda ts: (self.boss_health_at(fid, S.SERPENT, ts), self.boss_health_at(fid, S.USURPER, ts))
+            z0, m0 = at(s + 1500)
+            z1, m1 = at(end)
+            rel3 = lambda t: round(t - t0, 1)
+            deaths = [
+                {"t": rel3(self.rel(fid, d["ts"])), "player": d["player"], "ability": d["ability"] or "no killing blow",
+                 "wipe_start": d["ts"] == wipe}
+                for d in self.deaths[fid]
+                if s <= d["ts"] <= end
+            ]
+            severs = []
+            for sv in orbs["severs"]:
+                if sv["pull"] != n or sv["phase"] != "P3":
+                    continue
+                ts = s + (sv["t"] - t0) * 1000
+                rup = [d["player"] for d in self.deaths[fid]
+                       if d["ability"] == S.RUPTURE and ts <= d["ts"] <= ts + S.P3_RUPTURE_DEATH_MS and d["ts"] < end]
+                severs.append({"t": rel3(sv["t"]), "stacks": sv["stacks"], "rupture_deaths": rup})
+            ex = [{"t": rel3(e["t"]), "how": e["how"], "named": e["named"]}
+                  for e in orbs["explosions"] if e["pull"] == n and e["phase"] == "P3" and e["before_wipe"]]
+            grims = [{"t": rel3(g["t"]), "n": g["n"], "missed": g["missed"], "soakers": len(g["soakers"]),
+                      "misplaced": g["misplaced"]}
+                     for g in guillotine["windows"] if g["pull"] == n and g["kind"] != "Guillotine" and not g["after_wipe"]]
+            shields = [{"t": rel3(v["t"]), "n": v["n"], "broken": v["broken"], "resolved": v["resolved"], "secs": v["secs"]}
+                       for v in veil["windows"] if v["pull"] == n and v["phase"] == "P3" and not v["after_wipe"]]
+            coilers = [{"t": rel3(a["t"]), "killed": a["killed"], "ttk": a.get("ttk")}
+                       for a in adds["adds"] if a["pull"] == n and a["phase"] == "P3" and not a["after_wipe"]]
+            c = cause.get(n) or {}
+            rows.append(
+                {
+                    "pull": n,
+                    "start": round(t0, 1),
+                    "secs": round((end - s) / 1000, 1),
+                    "kill": bool(x["kill"]),
+                    "z_start": round(z0, 1) if z0 is not None else None,
+                    "m_start": round(m0, 1) if m0 is not None else None,
+                    "z_end": round(z1, 1) if z1 is not None else None,
+                    "m_end": round(m1, 1) if m1 is not None else None,
+                    "cause": (f"{c['called_for']} → called reset" if c.get("called_for") else c.get("cause")),
+                    "detail": c.get("detail"),
+                    "trace": trace,
+                    "deaths": deaths,
+                    "severs": severs,
+                    "explosions": ex,
+                    "grims": grims,
+                    "shields": shields,
+                    "coilers": coilers,
+                }
+            )
+        # deaths in stage three before the wipe, by mechanic, with the orbs
+        # split by ability: that is most of them
+        before = [
+            dict(x, mechanic=(f"{x['group']}: {x['cause']}" if x["group"] == "Orbs and venom" and x["cause"] else x["group"]))
+            for x in w["before"] if x["phase"] == "P3"
+        ]
+        return {"pulls": rows, "before": before}
+
     def build(self) -> dict:
         w = self.wipes()
         pulls = self.pulls()
@@ -1910,7 +2026,7 @@ class Analysis(_Base):
         for p in pulls:
             if p["pull"] in by:
                 p["wipe_by"] = by[p["pull"]]
-        return {
+        d = {
             "wipes": w,
             "swaps": self.swaps(),
             "pulls": pulls,
@@ -1924,3 +2040,5 @@ class Analysis(_Base):
             "adds": self.adds(),
             "intermission": self.intermission(),
         }
+        d["stage_three"] = self.stage_three(w, d["orbs"], d["guillotine"], d["veil"], d["adds"])
+        return d

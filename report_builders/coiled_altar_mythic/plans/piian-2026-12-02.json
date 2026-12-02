@@ -51,7 +51,11 @@
         "Taranus",
         "Aeonara",
         "Valanarr"
-      ]
+      ],
+      "names": {
+        "1": "ranged",
+        "2": "melee"
+      }
     }
   ]
 }
