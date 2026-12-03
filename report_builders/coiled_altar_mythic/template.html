@@ -167,11 +167,11 @@ __SHARED_CSS__
   <div class="head"><h2>Gloombomb and the souls</h2>
   <p>Gloombomb marks four players; five seconds later each one explodes on everyone near them. Anyone it hits, and anyone a Soul Sever or Blighted Sever hits, is Gravebound: three souls to collect, each one costing health as it is picked up, and whatever is still out after {{gb_secs}} seconds kills. Stage two, the intermission and stage three together, before the wipe. {{gb_bombs}} Gloombombs went off ({{gb_marks}} marked players). Besides their own targets they hit {{gb_by}} other players ({{gb_by_per}} a Gloombomb; {{gb_by_bombs}} of them hit someone), and {{gb_double}} times a marked player took a second bomb on top of their own, for six souls. The frontals hit {{gb_fr}} players besides the tank.</p></div>
   <h3>Avoidable hits, per player</h3>
-  <p>The marked player can&rsquo;t dodge their own bomb, and the tank can&rsquo;t dodge the frontal; the rest of these could have been. If a frontal hit no tank, whoever it hit first was its target. <b>Second bomb</b> is kept out of the avoidable count: stacking bombs on the Soulcoiler strips its shield, so it may be the plan. Hits are read off Gravebound going on, so a hit that was immuned or absorbed still counts: it still left souls.</p>
-  <div class="tblwrap"><table id="t-gb-p"><thead><tr><th class="l">Player</th><th>Marked</th><th>Bomb, not marked</th><th>Soul Sever, not tank</th><th>Blighted Sever, not tank</th><th>Avoidable</th><th>Pulls</th><th>Per 10 pulls</th><th>Second bomb</th></tr></thead><tbody></tbody></table></div>
+  <p>The marked player can&rsquo;t dodge their own bomb, and the tank can&rsquo;t dodge the frontal; the rest of these could have been. <b>Per 10 casts</b> is against the Gloombombs and frontals cast while the player was alive, so a night that gets further isn&rsquo;t read as worse. If a frontal hit no tank, whoever it hit first was its target. <b>Second bomb</b> is kept out of the avoidable count: stacking bombs on the Soulcoiler strips its shield, so it may be the plan. Hits are read off Gravebound going on, so a hit that was immuned or absorbed still counts: it still left souls.</p>
+  <div class="tblwrap"><table id="t-gb-p"><thead><tr><th class="l">Player</th><th>Marked</th><th>Bomb, not marked</th><th>Soul Sever, not tank</th><th>Blighted Sever, not tank</th><th>Avoidable</th><th>Casts alive for</th><th>Per 10 casts</th><th>Second bomb</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Every Gloombomb</summary><div class="tblwrap"><table id="t-gb"><thead><tr><th class="l">Pull</th><th>Time</th><th>Stage</th><th class="l">Marked</th><th class="l">Also hit</th><th class="l">Second bomb</th></tr></thead><tbody></tbody></table></div></details>
   <h3>The souls</h3>
-  <p>{{gb_sets}} sets of souls before the wipe, {{gb_collected}} collected in full. {{gb_left}} players died to souls left out, and {{gb_left_surv}} more lived through that hit on a cheat death; {{gb_collecting}} died on a pickup, and {{gb_holding}} died to something else with souls still out. <b>Souls</b> is three a hit, six for two at once.</p>
+  <p>{{gb_sets}} sets of souls before the wipe, {{gb_collected}} collected in full. {{gb_left}} players died to souls left out, and {{gb_left_surv}} more lived through that hit on Restitution (the Holy Priest cheat death); {{gb_collecting}} died on a pickup, and {{gb_holding}} died to something else with souls still out. <b>Souls</b> is three a hit, six for two at once.</p>
   <div class="tblwrap"><table id="t-gb-s"><thead><tr><th class="l">Player</th><th>Sets</th><th>Souls</th><th>Collected</th><th>All collected</th><th>Died, souls left</th><th>Lived through it</th><th>Died collecting</th><th>Died holding souls</th></tr></thead><tbody></tbody></table></div>
   <h3>Every set not collected in full</h3>
   <p>Sets cut short by the wipe are left out, as are hits that killed outright. <b>Health</b> on a pickup death is what the player had going into that pickup.</p>
@@ -502,12 +502,13 @@ function heat(id,rows,cols,cell,total){
 /* ---------- gloombomb and the souls ---------- */
 (function(){
   const SO=D.souls;if(!SO)return;
-  const P=SO.players.filter(r=>r.avoidable||r.marked||r['double bomb']).map(r=>Object.assign({},r,{per:r.pulls?10*(r.avoidable||0)/r.pulls:null}));
+  // per ten Gloombombs and frontals cast while the player was alive: a raid that gets further sees more of them
+  const P=SO.players.filter(r=>r.avoidable||r.marked||r['double bomb']).map(r=>{const ex=(r.bombs_alive||0)+(r.frontals_alive||0);return Object.assign({},r,{ex,per:ex?10*(r.avoidable||0)/ex:null});});
   P.sort((a,b)=>(b.per||0)-(a.per||0)||(b.avoidable||0)-(a.avoidable||0));
   const z=v=>v?v:'–';
   body('t-gb-p',P.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${z(r.marked)}</td><td${r.bystander?' class="neg"':''}>${z(r.bystander)}</td>
     <td${r['Soul Sever caught']?' class="neg"':''}>${z(r['Soul Sever caught'])}</td><td${r['Blighted Sever caught']?' class="neg"':''}>${z(r['Blighted Sever caught'])}</td>
-    <td><b>${z(r.avoidable)}</b></td><td>${r.pulls}</td><td>${r.avoidable?f1(r.per):'–'}</td><td class="muted">${z(r['double bomb'])}</td></tr>`).join(''),'Nobody hit.',9);
+    <td><b>${z(r.avoidable)}</b></td><td>${r.ex}</td><td>${r.avoidable?f1(r.per):'–'}</td><td class="muted">${z(r['double bomb'])}</td></tr>`).join(''),'Nobody hit.',9);
   const B=SO.bombs.filter(b=>b.before_wipe);
   const names=L=>L.length?L.map(nm).join(' '):'<span class="muted">–</span>';
   body('t-gb',B.map(b=>`<tr><td class="l">${b.pull}</td><td>${f1(b.t)}s</td><td>${b.phase}</td><td class="l names">${names(b.marked)}</td>
@@ -518,7 +519,7 @@ function heat(id,rows,cols,cell,total){
     <td${neg(r['souls left'])}>${z(r['souls left'])}</td><td>${z(r['souls left, survived'])}</td><td${neg(r['killed collecting'])}>${z(r['killed collecting'])}</td>
     <td>${z(r['died holding souls'])}</td></tr>`).join(''),'Nobody had souls.',9);
   const SRC={marked:'their bomb',bystander:'a bomb, not marked','double bomb':'two bombs','Soul Sever':'Soul Sever','Blighted Sever':'Blighted Sever',other:'other','not in the log':'not in the log'};
-  const HOW={'souls left':'<span class="tag bad">died, souls left</span>','souls left, survived':'<span class="tag">souls left, lived (cheat death)</span>',
+  const HOW={'souls left':'<span class="tag bad">died, souls left</span>','souls left, survived':'<span class="tag">souls left, lived on Restitution</span>',
     'killed collecting':'<span class="tag bad">died collecting</span>','died holding souls':'<span class="tag">died to something else</span>','pull ended':'<span class="muted">pull ended</span>'};
   const X=SO.sets.filter(x=>x.before_wipe&&!['collected','died to the hit','died after the wipe'].includes(x.how));
   body('t-gb-d',X.map(x=>`<tr><td class="l">${x.pull}</td><td>${f1(x.t)}s</td><td>${x.phase}</td><td class="l">${who(x.player)}</td>

@@ -62,7 +62,7 @@ already dead plus the note, on this page and the progress page.
   Avoidable: any other bomb or frontal hit. A second bomb on a marked player
   (six souls) is shown apart, since stacking on the Soulcoiler strips its
   shield. A pickup is `GRAVE_PICKUP`; souls still out 13.0s after the hit are
-  `GRAVE_EXPIRE`, which kills bar a cheat death (Restitution). Deaths to
+  `GRAVE_EXPIRE`, which kills bar Restitution (all nine survivals 19 Nov-3 Dec). Deaths to
   Gravebound before the wipe match the overview's "Souls (Gravebound)" row on
   all seven nights 19 Nov-3 Dec, and non-tank frontal hits match `t-caught`.
 

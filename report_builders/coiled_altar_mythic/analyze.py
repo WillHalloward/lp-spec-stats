@@ -1271,7 +1271,7 @@ class Analysis(_Base):
         after the wipe started. Only hits, sets and deaths before the wipe
         count; reset pulls are left out.
         """
-        hits, sets_out, bombs = [], [], []
+        hits, sets_out, bombs, frontal_casts, bomb_times = [], [], [], [], []
         grave = self.ids_named(S.GRAVE)
         W = S.GRAVE_MATCH_MS
         for fid in self.counted():
@@ -1295,6 +1295,10 @@ class Analysis(_Base):
             fr = [(e["timestamp"], self.name(e.get("targetID")), S.FRONTAL_MARK[e["abilityGameID"]])
                   for e in deb if e.get("abilityGameID") in S.FRONTAL_MARK
                   and e["type"] in ("applydebuff", "applydebuffstack")]
+            fr_ids = self.ids_named("Soul Sever") | self.ids_named("Blighted Sever")
+            fcasts = sorted({e["timestamp"] for e in self.stream("enemy_casts", fid)
+                             if e.get("abilityGameID") in fr_ids and e["type"] == "cast" and pre(e["timestamp"])})
+            frontal_casts.extend((fid, t) for t in fcasts)
             open_set: dict[str, dict] = {}
             fsets = []
             for e in deb:
@@ -1352,6 +1356,8 @@ class Analysis(_Base):
                 lo, hi = self.rel(fid, c["start"]) - 0.2, self.rel(fid, c["end"]) + 0.2
                 hs = [h for h in hits if h["pull"] == self.num[fid] and h["src"] in ("marked", "bystander", "double bomb")
                       and lo <= h["t"] <= hi]
+                if pre(c["start"]):
+                    bomb_times.append((fid, c["start"]))
                 bombs.append({"pull": self.num[fid], "t": round(self.rel(fid, c["start"]), 1),
                               "phase": self.phase_at(fid, c["start"]), "marked": sorted(c["marked"]),
                               "bystanders": sorted(h["player"] for h in hs if h["src"] == "bystander"),
@@ -1423,6 +1429,17 @@ class Analysis(_Base):
         for fid in self.counted():
             for n in self.players[fid]:
                 P[n]["pulls"] += 1
+        # what each player was there for: the Gloombombs and frontals cast
+        # while they were alive, the base for a rate that isn't just how far
+        # the pulls got
+        for fid, t in bomb_times:
+            for n in self.players[fid]:
+                if self.alive(fid, n, t):
+                    P[n]["bombs_alive"] += 1
+        for fid, t in frontal_casts:
+            for n in self.players[fid]:
+                if self.alive(fid, n, t):
+                    P[n]["frontals_alive"] += 1
         for h in hits:
             if h["before_wipe"]:
                 k = h["src"]
@@ -1442,7 +1459,8 @@ class Analysis(_Base):
             for n, c in P.items() if c["sets"] or c["avoidable"]
         ]
         players.sort(key=lambda r: (-r.get("avoidable", 0), r["name"]))
-        return {"hits": hits, "sets": sets_out, "bombs": bombs, "players": players}
+        return {"hits": hits, "sets": sets_out, "bombs": bombs, "players": players,
+                "frontal_casts": len(frontal_casts)}
 
     # ---- the shield burn -------------------------------------------------
 
