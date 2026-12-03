@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>The Coiled Altar Mythic: burst the green orbs or leave them on the floor?</title>
+<meta name="description" content="Ten green orbs down and the boss nearly dead: burst them into a Blighted Sever only if it has more than about 38 seconds left. A calculator for 1-20 orbs and any time to the kill, damage per player through time, how hard each hit lands, and a 1-20 orb table. From six Mythic nights, 19 Nov to 2 Dec: floor orbs hit the raid for 16,859 every 2s each, a Venom Rupture stack for 53,007 six times over 10s.">
+<meta name="theme-color" content="#e0a526">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Low Pressure">
+<meta property="og:title" content="The Coiled Altar Mythic: burst the green orbs or leave them on the floor?">
+<meta property="og:description" content="Ten green orbs down and the boss nearly dead: burst them into a Blighted Sever only if it has more than about 38 seconds left. A calculator for 1-20 orbs and any time to the kill, damage per player through time, how hard each hit lands, and a 1-20 orb table. From six Mythic nights, 19 Nov to 2 Dec: floor orbs hit the raid for 16,859 every 2s each, a Venom Rupture stack for 53,007 six times over 10s.">
+<meta property="og:url" content="https://low-pressure-stats.halloward.com/reports/the-coiled-altar-mythic-orbs-burst-or-leave">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Coiled Altar Mythic: burst the green orbs or leave them on the floor?">
+<meta name="twitter:description" content="Ten green orbs down and the boss nearly dead: burst them into a Blighted Sever only if it has more than about 38 seconds left. A calculator for 1-20 orbs and any time to the kill, damage per player through time, how hard each hit lands, and a 1-20 orb table. From six Mythic nights, 19 Nov to 2 Dec: floor orbs hit the raid for 16,859 every 2s each, a Venom Rupture stack for 53,007 six times over 10s.">
+<link rel="canonical" href="https://low-pressure-stats.halloward.com/reports/the-coiled-altar-mythic-orbs-burst-or-leave">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a raid-leader's working sheet: plain, exact, quick to read between pulls.
+   IDEA: the orb puddle against the frontal: one calculator, the answer large.
+   PICTURE: damage per player through time, floor (venom green) against burst (orange), the kill marked.
+   COLOUR and TYPE: deep venom ground at night, pale mint by day; Barlow Condensed titles, Barlow text.
+   LAYOUT: controls and verdict beside the main chart, then the hit profile, break-even, the table, the caveats. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f7f4,#101613);--card:light-dark(#ffffff,#18201c);--ink:light-dark(#14201a,#e6efe9);
+  --mute:light-dark(#55665c,#9aaba1);--line:light-dark(#d7e2db,#2a3631);--grid:light-dark(#e6eee9,#222c27);
+  --floor:light-dark(#0f9b6c,#1fae7b);--burst:light-dark(#e0590f,#e76624);--band:light-dark(#0f3d2c,#0b2a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#e9f5ee;padding-bottom:clamp(20px,3vw,36px)}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+header p{max-width:70ch;margin:12px 0 0;color:#bcd7c8}
+p{max-width:70ch}
+.calc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+label{display:block;font-weight:600;margin-top:14px}
+label:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;height:44px;accent-color:var(--floor)}
+output{font:600 20px "Barlow Condensed",sans-serif;min-width:3.2em;text-align:right;white-space:nowrap}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--burst);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.verdict{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.verdict .big{font:700 clamp(28px,4vw,40px)/1.05 "Barlow Condensed",sans-serif}
+.verdict .big.b{color:var(--burst)}.verdict .big.f{color:var(--floor)}
+.nums{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin-top:10px;font-size:15px}
+.nums span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.short{min-height:260px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 8px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;box-shadow:0 4px 14px #0003;display:none;white-space:nowrap;z-index:2}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:light-dark(#e3f4ec,#1d2e26)}
+.scroll{overflow-x:auto}
+ul{padding-left:20px;max-width:75ch}li{margin:6px 0}
+.small{font-size:14px;color:var(--mute)}
+svg text{font:12px Barlow,sans-serif;fill:var(--mute)}
+svg .lab{font-weight:600;font-size:13px}
+@media(prefers-reduced-motion:no-preference){.verdict .big{transition:color .2s}}
+</style>
+<style>
+/* Strip tying the report back to the site it is served from. */
+.report-nav{display:flex;gap:18px;align-items:center;justify-content:center;
+  background:#070912;color:#8b95ad;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;
+  padding:10px 16px;border-bottom:1px solid #1c2438}
+.report-nav a{color:#8b95ad;text-decoration:none}
+.report-nav a:hover{color:#e0a526}
+.report-nav span{color:#e0a526;letter-spacing:.12em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<nav class="report-nav">
+  <a href="/reports">&larr; Reports</a>
+  <span>Low Pressure</span>
+  <a href="https://www.warcraftlogs.com/reports/bLKWDkTFqM13dazm">Warcraft Logs</a>
+</nav>
+<header class="band"><div class="wrap">
+<h1>Ten orbs on the floor and the boss nearly dead: burst them only if it has more than 38 seconds left</h1>
+<p>Every orb lying on the floor hits the whole raid for 16,859 every 2 seconds. Every orb burst into a Blighted Sever adds a Venom Rupture stack that hits for 53,007 six times over 10 seconds: 318,044 in total. One burst orb costs as much as about 19 floor ticks, or 38 seconds of lying there. The orb count doesn't move that line.</p>
+</div></header>
+
+<section class="band"><div class="wrap calc">
+<div class="panel" id="controls">
+  <label for="n">Green orbs on the floor</label>
+  <div class="row"><input type="range" id="n" min="1" max="20" value="10"><output id="nv">10</output></div>
+  <label for="t">Seconds until the boss dies</label>
+  <div class="row"><input type="range" id="t" min="0" max="120" step="2" value="60"><output id="tv">60s</output></div>
+  <label for="s">Rupture stacks already on the raid</label>
+  <div class="row"><input type="range" id="s" min="0" max="10" value="0"><output id="sv">0</output></div>
+  <p class="hint">A new stack resets the 10s timer on the stacks already there. Assumes those stacks were about to fall off, which is the worst case.</p>
+  <label id="phl">Stage</label>
+  <div class="seg" role="group" aria-labelledby="phl">
+    <button type="button" id="p13" aria-pressed="true">One or three</button>
+    <button type="button" id="p2" aria-pressed="false">Two (+5%)</button>
+  </div>
+  <div class="verdict" aria-live="polite">
+    <div class="big" id="vbig"></div>
+    <div class="nums" id="vnums"></div>
+  </div>
+</div>
+<div class="panel">
+  <h2>Damage per player, from now until the kill</h2>
+  <div class="legend"><span><i class="sw" style="background:var(--floor)"></i>Leave them on the floor</span><span><i class="sw" style="background:var(--burst)"></i>Burst them now</span></div>
+  <div class="fig" id="f1"><svg id="s1" role="img" aria-label="Cumulative damage per player over time, leaving the orbs against bursting them"></svg><div class="tip" id="tip1"></div></div>
+  <p class="small">Unmitigated per player. The dashed line is the kill. Before it, the lower line is the cheaper choice.</p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+<div class="panel">
+  <h2>How hard each hit lands</h2>
+  <p class="small" style="margin:0 0 8px">Every 2 seconds per player. Bursting puts all the damage into the first 10 seconds, which is what kills a player on low health.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--floor)"></i>Floor tick</span><span><i class="sw" style="background:var(--burst)"></i>Rupture tick</span></div>
+  <div class="fig short" id="f2"><svg id="s2" role="img" aria-label="Damage per 2-second tick, floor against burst"></svg><div class="tip" id="tip2"></div></div>
+</div>
+<div class="panel">
+  <h2>One orb, either way</h2>
+  <p class="small" style="margin:0 0 8px">Total damage per player from a single orb by the time the boss dies. The lines cross at 38s whatever the orb count, because both costs grow with each orb.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--floor)"></i>Left on the floor</span><span><i class="sw" style="background:var(--burst)"></i>Burst</span></div>
+  <div class="fig short" id="f3"><svg id="s3" role="img" aria-label="Damage from one orb against seconds until the kill"></svg><div class="tip" id="tip3"></div></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="panel">
+<h2>1 to 20 orbs</h2>
+<p class="small" style="margin:0 0 10px">Per player, unmitigated, stages one and three (stage two is 5% more across the board). Burst costs from zero stacks.</p>
+<div class="scroll"><table id="tbl"><thead><tr><th>Orbs</th><th>Burst: each Rupture tick</th><th>Burst: total over 10s</th><th>Floor: each tick</th><th>Floor: 10s</th><th>Floor: 30s</th><th>Floor: 60s</th><th>Floor: 90s</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>What the numbers leave out</h2>
+<ul>
+<li><b>This is green orbs only.</b> A purple left on the floor goes off at the next Toxic Deluge for 20 stacks, about 1.06M a tick, and wipes the raid. Purples always have to go.</li>
+<li><b>You can only burst into a Blighted Sever.</b> The frontal sets off the orbs in its cone and nothing else. If the next Sever is 15s away, the orbs tick on the floor until then, so add that time to "leave" before you compare.</li>
+<li><b>Bursting is one big spike, leaving is a slow bleed.</b> Ten orbs burst means 530k on everyone every 2s for 10s. Left down, it's 169k every 2s. Even when bursting is cheaper overall, you need the raid topped up and a healing cooldown for it.</li>
+<li><b>Orbs left down get in the way.</b> Every stage-three purple explosion we logged was a carried purple touching an orb on the floor. A floor full of greens makes purple runs harder.</li>
+<li><b>Measured break-even is 34-38s.</b> The fit gives 1.1 floor ticks per orb every 2s rather than exactly 1, which would make the floor slightly worse and pull the line to about 34s. The page uses 1.0.</li>
+<li>All numbers are unmitigated. What players take after armour and damage reduction is lower, but by the same share for both choices, so the comparison still holds.</li>
+</ul>
+<p class="small">Source: Piian's Mid-Pressure, 6 Mythic Coiled Altar nights, 19 Nov to 2 Dec. Venom Rupture per stack from 843 stage-one Severs; 10s duration and 6 hits (on application, then every 2s) from about 5,800 clean applications; floor tick from roughly a million Coalesced Venom hits, regressed on the replayed orb count.</p>
+</div></section>
+
+<script>
+{
+const ORB=16859, RUP=53007.35, HITS=6;
+const $=id=>document.getElementById(id);
+const st={n:10,t:60,s:0,m:1};
+const fmt=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString('en-GB');
+const full=v=>Math.round(v).toLocaleString('en-GB');
+const leave=(n,t)=>n*ORB*st.m*Math.floor(t/2);
+const burst=(n,s,t)=>t<0?0:n*RUP*st.m*Math.min(HITS,Math.floor(t/2)+1)+s*RUP*st.m*Math.min(5,Math.floor(t/2));
+const ns='http://www.w3.org/2000/svg';
+function axes(W,H,P,xmax,ymax,xstep,ylab){
+  let g='';const yt=nice(ymax);
+  for(const v of yt.ticks){const y=P.t+(H-P.t-P.b)*(1-v/yt.max);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`}
+  const narrow=W<520;
+  for(let x=0;x<=xmax;x+=xstep*(narrow?2:1)){const px=P.l+(W-P.l-P.r)*x/xmax;g+=`<text x="${px}" y="${H-P.b+16}" text-anchor="middle">${x}s</text>`}
+  g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${H-P.b}" y2="${H-P.b}" stroke="var(--line)"/>`;
+  return {g,ymax:yt.max};
+}
+function nice(m){m=Math.max(m,1);const e=10**Math.floor(Math.log10(m/4));const st_=[1,2,2.5,5,10].map(k=>k*e).find(s=>m/s<=5);const max=Math.ceil(m/st_)*st_;const ticks=[];for(let v=0;v<=max+1e-9;v+=st_)ticks.push(v);return{max,ticks}}
+function stepPath(fn,xmax,X,Y){let d='',prev=null;for(let t=0;t<=xmax;t+=0.5){const v=fn(t);if(prev===null)d+=`M${X(t)},${Y(v)}`;else if(v!==prev)d+=`L${X(t)},${Y(prev)}L${X(t)},${Y(v)}`;prev=v}return d+`L${X(xmax)},${Y(prev)}`}
+function hover(svg,tip,W,P,xmax,snap,html){
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left-P.l)/(W-P.l-P.r)*xmax;if(x<0||x>xmax){tip.style.display='none';return}
+    const t=snap(x);tip.innerHTML=html(t);tip.style.display='block';const px=e.clientX-r.left;tip.style.left=Math.min(px+14,r.width-tip.offsetWidth-4)+'px';tip.style.top='8px';
+    const c=svg.querySelector('.cross');if(c){const cx=P.l+(W-P.l-P.r)*t/xmax;c.setAttribute('x1',cx);c.setAttribute('x2',cx);c.style.display=''}};
+  svg.onpointerleave=()=>{tip.style.display='none';const c=svg.querySelector('.cross');if(c)c.style.display='none'};
+}
+function draw1(){
+  const s=$('s1'),W=s.clientWidth,H=s.clientHeight,P={l:54,r:16,t:14,b:26};
+  const xmax=Math.max(30,Math.ceil((st.t+20)/10)*10);
+  const ym=Math.max(leave(st.n,xmax),burst(st.n,st.s,xmax))*1.05;
+  const a=axes(W,H,P,xmax,ym,10);
+  const X=t=>P.l+(W-P.l-P.r)*t/xmax,Y=v=>P.t+(H-P.t-P.b)*(1-v/a.ymax);
+  const kx=X(st.t);
+  s.innerHTML=a.g+`<line x1="${kx}" x2="${kx}" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink)" stroke-dasharray="4 4"/>
+  <text x="${Math.min(kx+6,W-60)}" y="${P.t+12}" class="lab" style="fill:var(--ink)">kill</text>
+  <path d="${stepPath(t=>leave(st.n,t),xmax,X,Y)}" fill="none" stroke="var(--floor)" stroke-width="2"/>
+  <path d="${stepPath(t=>burst(st.n,st.s,t),xmax,X,Y)}" fill="none" stroke="var(--burst)" stroke-width="2"/>
+  <circle cx="${kx}" cy="${Y(leave(st.n,st.t))}" r="5" fill="var(--floor)" stroke="var(--card)" stroke-width="2"/>
+  <circle cx="${kx}" cy="${Y(burst(st.n,st.s,st.t))}" r="5" fill="var(--burst)" stroke="var(--card)" stroke-width="2"/>
+  <line class="cross" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" style="display:none"/>`;
+  hover(s,$('tip1'),W,P,xmax,x=>Math.round(x),t=>`<b>${t}s</b><br><i class="sw" style="background:var(--floor)"></i>Floor ${full(leave(st.n,t))}<br><i class="sw" style="background:var(--burst)"></i>Burst ${full(burst(st.n,st.s,t))}`);
+}
+function draw2(){
+  const s=$('s2'),W=s.clientWidth,H=s.clientHeight,P={l:54,r:10,t:10,b:26};
+  const xmax=20,ticks=[];for(let t=0;t<=xmax;t+=2)ticks.push(t);
+  const fT=t=>t>0&&t<=st.t?st.n*ORB*st.m:0;
+  const bT=t=>t<=10&&t<=st.t?st.n*RUP*st.m+(t>0?st.s*RUP*st.m:0):0;
+  const a=axes(W,H,P,xmax,Math.max(st.n*RUP*st.m+st.s*RUP*st.m,1)*1.05,4);
+  const X=t=>P.l+(W-P.l-P.r)*t/xmax,Y=v=>P.t+(H-P.t-P.b)*(1-v/a.ymax);
+  const bw=Math.max(3,(W-P.l-P.r)/(ticks.length)/2-3);let g='';
+  for(const t of ticks){const cx=X(t);const f=fT(t),b=bT(t);
+    if(f)g+=`<path d="M${cx-bw-1},${H-P.b}V${Y(f)+3}q0,-3 3,-3h${bw-6}q3,0 3,3V${H-P.b}Z" fill="var(--floor)"/>`;
+    if(b)g+=`<path d="M${cx+1},${H-P.b}V${Y(b)+3}q0,-3 3,-3h${bw-6}q3,0 3,3V${H-P.b}Z" fill="var(--burst)"/>`;}
+  s.innerHTML=a.g+g;
+  hover(s,$('tip2'),W,P,xmax,x=>Math.max(0,Math.min(xmax,Math.round(x/2)*2)),t=>`<b>${t}s</b><br>Floor ${full(fT(t))}<br>Rupture ${full(bT(t))}`);
+}
+function draw3(){
+  const s=$('s3'),W=s.clientWidth,H=s.clientHeight,P={l:54,r:10,t:10,b:26};
+  const xmax=90,ym=ORB*st.m*45*1.05;const a=axes(W,H,P,xmax,ym,15);
+  const X=t=>P.l+(W-P.l-P.r)*t/xmax,Y=v=>P.t+(H-P.t-P.b)*(1-v/a.ymax);
+  const be=38;
+  s.innerHTML=a.g+`<path d="${stepPath(t=>leave(1,t),xmax,X,Y)}" fill="none" stroke="var(--floor)" stroke-width="2"/>
+  <path d="${stepPath(t=>burst(1,0,t),xmax,X,Y)}" fill="none" stroke="var(--burst)" stroke-width="2"/>
+  <line x1="${X(be)}" x2="${X(be)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--ink)" stroke-dasharray="4 4"/>
+  <text x="${X(be)+6}" y="${P.t+12}" class="lab" style="fill:var(--ink)">38s: same cost</text>
+  <line class="cross" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" style="display:none"/>`;
+  hover(s,$('tip3'),W,P,xmax,x=>Math.round(x/2)*2,t=>`<b>Kill in ${t}s</b><br>Floor ${full(leave(1,t))}<br>Burst ${full(burst(1,0,t))}`);
+}
+function verdict(){
+  const L=leave(st.n,st.t),B=burst(st.n,st.s,st.t),d=Math.abs(L-B);
+  const big=$('vbig');
+  if(st.t===0){big.textContent='Already dead: nothing to do';big.className='big'}
+  else if(B<L){big.textContent='Burst them';big.className='big b'}
+  else if(L<B){big.textContent='Leave them';big.className='big f'}
+  else{big.textContent='Same either way';big.className='big'}
+  $('vnums').innerHTML=`<span><i class="sw" style="background:var(--floor)"></i>Leave, by the kill</span><span>${full(L)}</span>
+  <span><i class="sw" style="background:var(--burst)"></i>Burst, by the kill</span><span>${full(B)}</span>
+  <span>Saved per player</span><span>${full(d)}</span>
+  <span>Biggest single hit, burst</span><span>${full(st.n*RUP*st.m+st.s*RUP*st.m)}</span>
+  <span>Biggest single hit, floor</span><span>${full(st.n*ORB*st.m)}</span>`;
+}
+function table(){
+  const rows=[];for(let n=1;n<=20;n++){rows.push(`<tr class="${n===st.n?'sel':''}"><td>${n}</td><td>${full(n*RUP)}</td><td>${full(n*RUP*HITS)}</td><td>${full(n*ORB)}</td><td>${full(n*ORB*5)}</td><td>${full(n*ORB*15)}</td><td>${full(n*ORB*30)}</td><td>${full(n*ORB*45)}</td></tr>`)}
+  $('tbl').tBodies[0].innerHTML=rows.join('');
+}
+function all(){$('nv').textContent=st.n;$('tv').textContent=st.t+'s';$('sv').textContent=st.s;verdict();draw1();draw2();draw3();table()}
+for(const k of ['n','t','s'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;all()});
+$('p13').onclick=()=>{st.m=1;$('p13').setAttribute('aria-pressed','true');$('p2').setAttribute('aria-pressed','false');all()};
+$('p2').onclick=()=>{st.m=55680/53007.35;$('p2').setAttribute('aria-pressed','true');$('p13').setAttribute('aria-pressed','false');all()};
+const ro=new ResizeObserver(()=>{draw1();draw2();draw3()});
+for(const id of ['s1','s2','s3'])ro.observe($(id));
+all();
+}
+</script>
+</body>
+</html>
