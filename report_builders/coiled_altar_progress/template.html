@@ -14,6 +14,7 @@ __SHARED_CSS__
 #pl-pick button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);padding:4px 9px;border-radius:3px;cursor:pointer}
 #pl-pick button.on{border-color:var(--accent);color:var(--ink);background:var(--surface-2)}
 .tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:0 5px;border-radius:2px;border:1px solid var(--rule)}
+#t-pl tfoot td{border-top:2px solid var(--muted)}
 </style>
 <div class="wrap">
 <header>
@@ -76,7 +77,7 @@ __SHARED_CSS__
   <p>One mechanic at a time, player by player, night by night. A blank is a night they were not in, or had nothing to count. Hover a cell for the raw numbers.</p></div>
   <div class="legend" id="pl-pick" style="gap:6px"></div>
   <p class="muted" id="pl-note" style="font-size:13px;margin:4px 0 8px"></p>
-  <div class="tblwrap"><table class="hm" id="t-pl"><thead></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table class="hm" id="t-pl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
 <footer>Built from the Warcraft Logs v2 API &middot; {{codes}}.</footer>
@@ -299,6 +300,12 @@ const heat=(v,max,good)=>{if(v==null||!max)return '';const a=Math.min(1,v/max);
       return `<tr><td><span style="color:${ccol(k)}">${esc(k)}</span></td>`+N.map((n,i)=>{const p=n.players[k],v=V[i];if(v==null)return '<td></td>';
         const sh=cur.bad?heat(v,mx):heat(mx>mn?(v-mn)/(mx-mn):0,1,true);
         return `<td${sh} title="${esc(cur.tip(p))}">${cur.show(v)}</td>`;}).join('')+`<td>${tr}</td></tr>`;}).join('');
+    // night average: the mean of that night's cells above, so it reads as the average player that night
+    const AV=N.map((n,i)=>{const L=has.map(k=>vals(k)[i]).filter(v=>v!=null);return L.length?{v:L.reduce((a,b)=>a+b,0)/L.length,n:L.length}:null;});
+    const AL=AV.filter(Boolean).map(a=>a.v);
+    let atr='';if(AL.length>=2){const d=AL[AL.length-1]-AL[0];if(Math.abs(d)>1e-9){const good=cur.bad?d<0:d>0;atr=`<span class="${good?'pos':'neg'}">${d>0?'▲':'▼'}</span>`;}}
+    document.querySelector('#t-pl tfoot').innerHTML=`<tr class="avg"><td><b>Night average</b></td>`+AV.map(a=>a==null?'<td></td>':
+      `<td title="mean of the ${a.n} players with a value that night"><b>${cur.show(a.v)}</b></td>`).join('')+`<td>${atr}</td></tr>`;
     document.querySelectorAll('#pl-pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur.key));
   }
   document.getElementById('pl-pick').innerHTML=METRICS.map(m=>`<button data-k="${m.key}">${esc(m.lab)}</button>`).join('');
