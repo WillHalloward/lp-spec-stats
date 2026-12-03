@@ -265,8 +265,10 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
             f"pull {w['pull']}, Grim {w['n']} ({w['off']:.0f} yd, marked {w['target']})"
             for w in gw3 if w["misplaced"] and w["off"] is not None)) if any(w["misplaced"] for w in gw3) else "",
         "plan_grim": "".join(
-            f" From pull {g['from_pull']} the Grim Guillotines went to new groups: {g['about']}, and they are"
-            " checked against those."
+            (f" From pull {g['from_pull']} the Grim Guillotines went to new groups: {g['about']}, and they are"
+             " checked against those." if g["from_pull"] > 1 else
+             f" The Grim Guillotines have their own groups all night: {g['about']}, and they are"
+             " checked against those.")
             for g in sorted((a.plan or {}).get("grim", []), key=lambda g: g["from_pull"])
         ),
         "g_spot_min": S.G_SPOT_MIN_SOAKERS,
