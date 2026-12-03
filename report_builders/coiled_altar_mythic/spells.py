@@ -120,6 +120,27 @@ FRONTAL_DOTS = {1312630}
 # Rupture stacks from a frontal land this soon after its cast.
 FRONTAL_GRACE_MS = 1500
 
+# --- Gloombomb and the souls ----------------------------------------------
+# Gloombomb marks four players (debuff GLOOM_MARK); 5s later each explodes
+# (GLOOM_BLAST) on everyone near them. Everyone it hits, and everyone a Soul
+# Sever or Blighted Sever hits, gets Gravebound: three souls to collect, one
+# stack each. A player hit twice at once gets six. Each soul collected is a
+# GRAVE_PICKUP hit (a stack removed); 13.0s after the first hit any souls
+# still out are GRAVE_EXPIRE, which kills (3 Dec: every one, bar Restitution).
+GLOOM = "Gloombomb"
+GLOOM_MARK = 1310881
+GLOOM_BLAST = 1310883
+GLOOM_FUSE_MS = (4500, 5500)
+GRAVE = "Gravebound"
+GRAVE_PICKUP = 1308330
+GRAVE_EXPIRE = 1297906
+GRAVE_SOULS = 3
+GRAVE_EXPIRE_S = 13.0
+# the frontal debuffs that come with a Soul Sever / Blighted Sever hit
+FRONTAL_MARK = {1307959: "Soul Sever", 1307403: "Blighted Sever"}
+# a Gravebound hit lines up with its bomb or frontal inside this
+GRAVE_MATCH_MS = 150
+
 # --- Guillotine -------------------------------------------------------------
 GUILLOTINES = ("Guillotine", "Grim Guillotine")
 EXECUTIONS = {"Guillotine": "Execution", "Grim Guillotine": "Grim Execution"}

@@ -1250,6 +1250,200 @@ class Analysis(_Base):
         hit_rows.sort(key=lambda r: -r["total"])
         return {"deaths": rows, "caught": hit_rows}
 
+    # ---- Gloombomb and the souls ---------------------------------------
+
+    def souls(self) -> dict:
+        """Every Gravebound hit with its source, and how each set of souls ended.
+
+        A hit is one Gravebound application or stack-add, matched to the bomb
+        or frontal that gave it. The marked player's own bomb and the frontal
+        on its tank can't be dodged; a bomb on anyone else and a frontal on
+        anyone but the tank could have been (if the frontal hit no tank, its
+        first victim was the target). A second bomb on a marked player (six
+        souls) is kept apart from the avoidable count. Counted only from
+        debuff events: an immune or absorbed hit logs 0 damage and still
+        binds souls.
+
+        A set ends one of these ways: collected; killed on a pickup (each soul
+        costs health); souls left (the expiry hit kills, bar a cheat death);
+        dead to something else with souls still out; dead to the hit that
+        gave them (a frontal on a tank still carrying the last one); or dead
+        after the wipe started. Only hits, sets and deaths before the wipe
+        count; reset pulls are left out.
+        """
+        hits, sets_out, bombs = [], [], []
+        grave = self.ids_named(S.GRAVE)
+        W = S.GRAVE_MATCH_MS
+        for fid in self.counted():
+            w = self.wipe[fid]
+            pre = lambda ts: w is None or ts < w
+            deb = sorted(self.stream("debuffs", fid), key=lambda e: e["timestamp"])
+            taken = self.stream("taken", fid)
+            causes = self._death_causes(fid)
+            # the bombs: a mark removed one fuse after it went on
+            marked_at, booms = {}, []
+            for e in deb:
+                if e.get("abilityGameID") != S.GLOOM_MARK:
+                    continue
+                n = self.name(e.get("targetID"))
+                if e["type"] == "applydebuff":
+                    marked_at[n] = e["timestamp"]
+                elif e["type"] == "removedebuff" and n in marked_at:
+                    lo, hi = S.GLOOM_FUSE_MS
+                    if lo <= e["timestamp"] - marked_at.pop(n) <= hi:
+                        booms.append((e["timestamp"], n))
+            fr = [(e["timestamp"], self.name(e.get("targetID")), S.FRONTAL_MARK[e["abilityGameID"]])
+                  for e in deb if e.get("abilityGameID") in S.FRONTAL_MARK
+                  and e["type"] in ("applydebuff", "applydebuffstack")]
+            open_set: dict[str, dict] = {}
+            fsets = []
+            for e in deb:
+                if e.get("abilityGameID") not in grave:
+                    continue
+                n, ts, typ = self.name(e.get("targetID")), e["timestamp"], e["type"]
+                if typ in ("applydebuff", "applydebuffstack"):
+                    if typ == "applydebuffstack" and (e.get("stack") or 0) < S.GRAVE_SOULS:
+                        continue
+                    b = [m for t, m in booms if abs(t - ts) <= W]
+                    f = [k for t, who, k in fr if who == n and abs(t - ts) <= W]
+                    cur = open_set.get(n)
+                    if b and n in b:
+                        # the first bomb on a marked player is their own
+                        own = cur is None or cur["t"] < ts - W or not any(h["src"] == "marked" for h in cur["hits"])
+                        # a second bomb on a marked player is apart: stacking
+                        # bombs on the Soulcoiler strips its shield, so it may
+                        # be the plan rather than a mistake
+                        src, avoid = ("marked", False) if own else ("double bomb", False)
+                    elif b:
+                        src, avoid = "bystander", True
+                    elif f:
+                        tanks = {who for t, who, k in fr if abs(t - ts) <= W and self.role(who) == "Tank"}
+                        first = min((who for t, who, k in fr if abs(t - ts) <= W), default=n)
+                        target = n in tanks or (not tanks and n == first)
+                        src, avoid = f[0], not target
+                    else:
+                        # neither a bomb nor a frontal (19 Nov pull 28: +3 just
+                        # after Dreadmarch took the player); shown, not judged
+                        src, avoid = "other", False
+                    h = {"pull": self.num[fid], "t": round(self.rel(fid, ts), 1), "phase": self.phase_at(fid, ts),
+                         "player": n, "src": src, "avoidable": avoid, "before_wipe": pre(ts)}
+                    hits.append(h)
+                    if typ == "applydebuff" or cur is None:
+                        cur = open_set[n] = {"fid": fid, "t": ts, "player": n, "hits": [], "picks": 0, "end": None}
+                        fsets.append(cur)
+                    cur["hits"].append(h)
+                elif n in open_set:
+                    cur = open_set[n]
+                    if typ == "removedebuffstack":
+                        cur["picks"] += 1
+                    elif typ == "removedebuff":
+                        cur["end"] = ts
+                        open_set.pop(n)
+            # the casts: a cast's four explosions land a few ms apart, so
+            # group them, then who each cast hit besides its own targets
+            casts = []
+            for t, m in sorted(booms):
+                if casts and t - casts[-1]["end"] <= 1000:
+                    casts[-1]["end"] = t
+                    casts[-1]["marked"].add(m)
+                else:
+                    casts.append({"start": t, "end": t, "marked": {m}})
+            for c in casts:
+                lo, hi = self.rel(fid, c["start"]) - 0.2, self.rel(fid, c["end"]) + 0.2
+                hs = [h for h in hits if h["pull"] == self.num[fid] and h["src"] in ("marked", "bystander", "double bomb")
+                      and lo <= h["t"] <= hi]
+                bombs.append({"pull": self.num[fid], "t": round(self.rel(fid, c["start"]), 1),
+                              "phase": self.phase_at(fid, c["start"]), "marked": sorted(c["marked"]),
+                              "bystanders": sorted(h["player"] for h in hs if h["src"] == "bystander"),
+                              "double": sorted(h["player"] for h in hs if h["src"] == "double bomb"),
+                              "before_wipe": pre(c["start"])})
+            for st in fsets:
+                n, t0, end = st["player"], st["t"], st["end"]
+                last = (end or self.F[fid]["endTime"]) + 300
+                d = next((c for c in causes if c["player"] == n and t0 - 50 <= c["ts"] <= last), None)
+                at = lambda ts, ids: [e for e in taken if self.name(e.get("targetID")) == n
+                                      and e.get("abilityGameID") in ids and abs(e["timestamp"] - ts) <= 300]
+                expired = end is not None and bool(at(end, {S.GRAVE_EXPIRE}))
+                owed = S.GRAVE_SOULS * len(st["hits"])
+                got = st["picks"] + (1 if end is not None and not expired and (d is None or d["ts"] > end + 300) else 0)
+                hp = None
+                if d is not None and not pre(d["ts"]):
+                    how = "died after the wipe"
+                elif d is not None and d["ts"] - t0 <= W:
+                    how = "died to the hit"
+                elif d is not None and d["ability"] == S.GRAVE and at(d["ts"], {S.GRAVE_EXPIRE}):
+                    how = "souls left"
+                elif d is not None and d["ability"] == S.GRAVE:
+                    how = "killed collecting"
+                    k = at(d["ts"], {S.GRAVE_PICKUP})
+                    if k and k[-1].get("maxHitPoints"):
+                        x = k[-1]
+                        # the amount stops at the health they had; overkill is on top
+                        hp = round(100 * (x.get("amount") or 0) / x["maxHitPoints"])
+                elif expired:
+                    how = "souls left, survived"
+                elif d is not None:
+                    how = "died holding souls"
+                elif end is None:
+                    how = "pull ended"
+                else:
+                    how = "collected"
+                if how == "souls left":
+                    got = st["picks"]
+                sets_out.append({
+                    "pull": self.num[fid], "t": round(self.rel(fid, t0), 1), "phase": self.phase_at(fid, t0),
+                    "player": n, "src": st["hits"][0]["src"], "srcs": [h["src"] for h in st["hits"]],
+                    "owed": owed, "got": min(got, owed), "how": how,
+                    "secs": round((end - t0) / 1000, 1) if end else None,
+                    "death_t": round(self.rel(fid, d["ts"]), 1) if d else None,
+                    "death_cause": d["cause"] if d else None,
+                    "death_before_wipe": bool(d) and pre(d["ts"]),
+                    "hp_before": hp,
+                    "before_wipe": pre(t0),
+                    "_death": d["ts"] if d else None,
+                })
+            # an expiry kill whose Gravebound the log never shows going on
+            # (29 Nov pull 7): still a death to souls left
+            seen = {(x["player"], x.pop("_death")) for x in sets_out if "_death" in x}
+            for c in causes:
+                if c["ability"] != S.GRAVE or (c["player"], c["ts"]) in seen or not pre(c["ts"]):
+                    continue
+                n = c["player"]
+                if any(e.get("abilityGameID") == S.GRAVE_EXPIRE and self.name(e.get("targetID")) == n
+                       and abs(e["timestamp"] - c["ts"]) <= 300 for e in taken):
+                    sets_out.append({
+                        "pull": self.num[fid], "t": round(self.rel(fid, c["ts"]), 1), "phase": self.phase_at(fid, c["ts"]),
+                        "player": n, "src": "not in the log", "srcs": [], "owed": S.GRAVE_SOULS, "got": None,
+                        "how": "souls left", "secs": None, "death_t": round(self.rel(fid, c["ts"]), 1),
+                        "death_cause": c["cause"], "death_before_wipe": True, "hp_before": None, "before_wipe": True,
+                    })
+        # per player, before the wipe
+        roster = self.roster()
+        P = defaultdict(lambda: Counter())
+        for fid in self.counted():
+            for n in self.players[fid]:
+                P[n]["pulls"] += 1
+        for h in hits:
+            if h["before_wipe"]:
+                k = h["src"]
+                if k in ("Soul Sever", "Blighted Sever"):
+                    k += " caught" if h["avoidable"] else " tank"
+                P[h["player"]][k] += 1
+                P[h["player"]]["avoidable"] += h["avoidable"]
+        for s_ in sets_out:
+            if s_["before_wipe"] and s_["how"] not in ("died to the hit", "died after the wipe"):
+                c = P[s_["player"]]
+                c["sets"] += 1
+                c["owed"] += s_["owed"]
+                c["got"] += s_["got"] or 0
+                c[s_["how"]] += 1
+        players = [
+            {"name": n, "role": self.role(n), "cls": (roster.get(n) or {}).get("class", ""), **dict(c)}
+            for n, c in P.items() if c["sets"] or c["avoidable"]
+        ]
+        players.sort(key=lambda r: (-r.get("avoidable", 0), r["name"]))
+        return {"hits": hits, "sets": sets_out, "bombs": bombs, "players": players}
+
     # ---- the shield burn -------------------------------------------------
 
     def veil(self) -> dict:
@@ -2039,6 +2233,7 @@ class Analysis(_Base):
             "veil": self.veil(),
             "adds": self.adds(),
             "intermission": self.intermission(),
+            "souls": self.souls(),
         }
         d["stage_three"] = self.stage_three(w, d["orbs"], d["guillotine"], d["veil"], d["adds"])
         return d

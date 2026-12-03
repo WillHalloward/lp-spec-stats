@@ -103,7 +103,8 @@ def night(code: str, date: str, plan: str | None) -> dict:
     players = defaultdict(lambda: {"pulls": 0, "deaths": 0, "groups": Counter(), "ax1": None, "ax2": None,
                                    "g_absent": 0, "g_expected": 0, "veil_per": None, "add_per": None,
                                    "int_dps": None, "int_avg": None, "named_clear": 0, "named_shared": 0, "purples": 0, "greens": 0,
-                                   "axe_killed": 0, "axe_with": 0, "pool_dmg": 0, "pool_all": 0, "pool_pulls": 0})
+                                   "axe_killed": 0, "axe_with": 0, "pool_dmg": 0, "pool_all": 0, "pool_pulls": 0,
+                                   "gb_avoid": 0, "gb_by": 0, "gb_fr": 0, "gb_sets": 0, "gb_left": 0, "gb_collecting": 0})
     for p in pulls:
         for name in a.players.get(next(f for f, k in a.num.items() if k == p["pull"]), []):
             players[name]["pulls"] += 1
@@ -157,6 +158,19 @@ def night(code: str, date: str, plan: str | None) -> dict:
     for r in d["orbs"]["carriers"]:
         players[r["name"]]["purples"] = r["purple"]
         players[r["name"]]["greens"] = r["green"]
+    # Gloombomb and the souls, before the wipe (the night page's own counts)
+    SO = d["souls"]
+    gh = [h for h in SO["hits"] if h["before_wipe"]]
+    gbombs = [b for b in SO["bombs"] if b["before_wipe"]]
+    gsets = [x for x in SO["sets"] if x["before_wipe"] and x["how"] not in ("died to the hit", "died after the wipe")]
+    for r in SO["players"]:
+        v = players[r["name"]]
+        v["gb_avoid"] = r.get("avoidable", 0)
+        v["gb_by"] = r.get("bystander", 0)
+        v["gb_fr"] = r.get("Soul Sever caught", 0) + r.get("Blighted Sever caught", 0)
+        v["gb_sets"] = r.get("sets", 0)
+        v["gb_left"] = r.get("souls left", 0)
+        v["gb_collecting"] = r.get("killed collecting", 0)
     roster = a.roster()
 
     return {
@@ -220,6 +234,12 @@ def night(code: str, date: str, plan: str | None) -> dict:
         "funnel": funnel,
         "contact_of": len(touched),
         "contact_named": sum(1 for e in touched if e["named"]),
+        "gb_bombs": len(gbombs),
+        "gb_by": sum(1 for h in gh if h["src"] == "bystander"),
+        "gb_fr": sum(1 for h in gh if h["src"] in ("Soul Sever", "Blighted Sever") and h["avoidable"]),
+        "gb_sets": len(gsets),
+        "gb_left": sum(1 for x in gsets if x["how"] == "souls left"),
+        "gb_collecting": sum(1 for x in gsets if x["how"] == "killed collecting"),
         "players": {
             k: {"pulls": v["pulls"], "deaths": v["deaths"], "groups": dict(v["groups"]),
                 "ax1": v["ax1"], "ax2": v["ax2"],
@@ -227,6 +247,8 @@ def night(code: str, date: str, plan: str | None) -> dict:
                 "veil_per": v["veil_per"], "add_per": v["add_per"], "int_dps": v["int_dps"], "int_avg": v["int_avg"],
                 "axe_killed": v["axe_killed"], "axe_with": v["axe_with"],
                 "pool_dmg": v["pool_dmg"], "pool_all": v["pool_all"], "pool_pulls": v["pool_pulls"],
+                "gb_avoid": v["gb_avoid"], "gb_by": v["gb_by"], "gb_fr": v["gb_fr"], "gb_sets": v["gb_sets"],
+                "gb_left": v["gb_left"], "gb_collecting": v["gb_collecting"],
                 "named_clear": v["named_clear"], "named_shared": v["named_shared"], "purples": v["purples"], "greens": v["greens"],
                 "cls": (roster.get(k) or {}).get("class", ""), "role": (roster.get(k) or {}).get("role", "")}
             for k, v in players.items() if v["pulls"]

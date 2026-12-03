@@ -196,6 +196,30 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "pre_top_n": pc[0][1] if pc else 0,
         "pre_top_pulls": len({x["pull"] for x in pre if pc and x["group"] == pc[0][0]}),
     }
+    # Gloombomb and the souls, before the wipe
+    SO = d["souls"]
+    gh = [h for h in SO["hits"] if h["before_wipe"]]
+    gbombs = [b for b in SO["bombs"] if b["before_wipe"]]
+    gsets = [x for x in SO["sets"] if x["before_wipe"] and x["how"] not in ("died to the hit", "died after the wipe")]
+    how = Counter(x["how"] for x in gsets)
+    gb_by = sum(1 for h in gh if h["src"] == "bystander")
+    w_tok.update({
+        "gb_bombs": len(gbombs),
+        "gb_marks": sum(len(b["marked"]) for b in gbombs),
+        "gb_by": gb_by,
+        "gb_by_per": f"{gb_by / len(gbombs):.1f}" if gbombs else "–",
+        "gb_by_bombs": sum(1 for b in gbombs if b["bystanders"]),
+        "gb_double": sum(1 for h in gh if h["src"] == "double bomb"),
+        "gb_fr": sum(1 for h in gh if h["src"] in ("Soul Sever", "Blighted Sever") and h["avoidable"]),
+        "gb_avoid": sum(1 for h in gh if h["avoidable"]),
+        "gb_sets": len(gsets),
+        "gb_collected": how["collected"],
+        "gb_left": how["souls left"],
+        "gb_left_surv": how["souls left, survived"],
+        "gb_collecting": how["killed collecting"],
+        "gb_holding": how["died holding souls"],
+        "gb_secs": f"{S.GRAVE_EXPIRE_S:g}",
+    })
 
     return {
         "report": a.code,
@@ -324,4 +348,11 @@ def render(d: dict, tok: dict) -> str:
         return str(tok[key])
 
     out = re.sub(r"\{\{(\w+)\}\}", sub, src)
+    # the page draws the souls from the players, the bombs and the sets that
+    # went wrong; every hit and every clean set only feed the prose tokens
+    if "souls" in d:
+        so = d["souls"]
+        keep = lambda x: x["before_wipe"] and x["how"] not in ("collected", "died to the hit", "died after the wipe")
+        d = {**d, "souls": {"players": so["players"], "bombs": [b for b in so["bombs"] if b["before_wipe"]],
+                            "sets": [x for x in so["sets"] if keep(x)]}}
     return out.replace("__PAYLOAD__", json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))

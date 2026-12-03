@@ -16,7 +16,9 @@ Sections, one tab each (the hash names the tab, `#stage-three`, so a link
 opens it; a stage no pull reached has no tab): **the night** (the pulls, what
 ended them, every death before the wipe by mechanic); **stage one** (axes, the
 pool, orb runners and explosions, orbs per Sever, Guillotine soaks, Sever
-deaths); **stage two** (axes, the Veil burn, the Soulcoiler, Soul Sever deaths);
+deaths); **stage two** (axes, the Veil burn, the Soulcoiler, Soul Sever deaths,
+and `souls()`: Gloombomb and frontal hits that could have been dodged and how
+each set of Gravebound souls ended, stage two to three);
 **the intermission** (Zul'jan's health through it, fragments blocked and missed,
 damage into Zul'jan per player); **stage three** (`stage_three()`: both bosses'
 health through it per pull with its Severs, Grims, shields, Soulcoilers and
@@ -51,6 +53,18 @@ a purple): its cause is a called reset, with the reason from whoever was
 already dead plus the note, on this page and the progress page.
 
 ## Rules worth knowing
+
+- **Souls**: every Gravebound application or stack-add is one hit, matched to
+  its bomb (the mark's removal one fuse after it went on) or frontal (its
+  debuff going on) within 150ms. Read from debuffs, not damage: an immuned
+  hit logs 0 and still binds souls. Not avoidable: the marked player's own
+  bomb, the frontal on its tank (or its first victim when it hit no tank).
+  Avoidable: any other bomb or frontal hit. A second bomb on a marked player
+  (six souls) is shown apart, since stacking on the Soulcoiler strips its
+  shield. A pickup is `GRAVE_PICKUP`; souls still out 13.0s after the hit are
+  `GRAVE_EXPIRE`, which kills bar a cheat death (Restitution). Deaths to
+  Gravebound before the wipe match the overview's "Souls (Gravebound)" row on
+  all seven nights 19 Nov-3 Dec, and non-tank frontal hits match `t-caught`.
 
 - **Wipe**: first death of the first run of 4 deaths in 8s (Twin Fangs rule) that
   the raid never recovers from: no 20s gap without a death until the pull ends.

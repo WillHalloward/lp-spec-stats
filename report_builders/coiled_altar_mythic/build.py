@@ -57,6 +57,7 @@ def main() -> None:
         + f"{tok['pulls']} {tok['difficulty']} pulls on {tok['boss']}: spinning axes eaten per player and "
         "across the night, stage one and two apart, who ran the green and purple orbs and every purple "
         "explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, "
+        "Gloombombs and frontals that could have been dodged and every death to the souls, "
         "the intermission: Zul'jan's health into stage three and the fragments blocked and missed, "
         "and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines."
     )
