@@ -172,6 +172,11 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "touch_yd": f"{S.ORB_TOUCH_YD:g}",
         "fresh_s": f"{S.ORB_FRESH_MS / 1000:g}",
         "contact_of": len(touched),
+        "contact_line": (
+            f"{sum(1 for e in touched if e['named'])} of {len(touched)} touched explosions before a wipe name "
+            "someone; the rest had no fresh contact the log can place."
+            if touched else "No touched explosion came before a wipe tonight."
+        ),
         "contact_named": sum(1 for e in touched if e["named"]),
         "false_pct": f"{100 * S.CONTACT_FALSE_RATE:.0f}",
         "w_bled": S.BLED_OUT_DEAD,
