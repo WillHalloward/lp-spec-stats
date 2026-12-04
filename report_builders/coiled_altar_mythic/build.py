@@ -73,8 +73,12 @@ def main() -> None:
         index_path = REPORTS / "index.json"
         rows = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
         row = {"slug": slug, "title": row_title, "date": date, "kind": "prog night", "summary": row_summary,
-               "source": f"https://www.warcraftlogs.com/reports/{args.report}"}
-        rows = [r for r in rows if r.get("slug") != slug] + [row]
+               "source": f"https://www.warcraftlogs.com/reports/{args.report}",
+               "boss": tok["boss"], "difficulty": tok["difficulty"], "pulls": tok["pulls"],
+               **({"team": args.team} if args.team else {}),
+               **({"killed": True} if tok["outcome"] == "the kill" else {})}
+        old = next((r for r in rows if r.get("slug") == slug), {})
+        rows = [r for r in rows if r.get("slug") != slug] + [{**old, **row}]
         rows.sort(key=lambda r: r.get("date", ""), reverse=True)
         index_path.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {path} ({len(doc):,} bytes) and updated {index_path.name}")

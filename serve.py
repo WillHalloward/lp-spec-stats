@@ -298,7 +298,8 @@ def reports_index() -> HTMLResponse:
 
 @app.get("/reports/{slug}", response_class=HTMLResponse)
 def report(slug: str) -> HTMLResponse:
-    """Serve a report page verbatim. Each one is a frozen, self-contained file."""
+    """Serve a report page. Each one is a frozen, self-contained file; the only
+    addition is the related-reports strip under its nav bar."""
     path = reports_mod.report_file(slug)
     if path is None:
         return HTMLResponse(
@@ -306,7 +307,7 @@ def report(slug: str) -> HTMLResponse:
             '<a href="/reports">All reports</a></p>',
             status_code=404,
         )
-    return HTMLResponse(path.read_text(encoding="utf-8"))
+    return HTMLResponse(reports_mod.report_page(slug, path))
 
 
 @app.get("/health", response_class=PlainTextResponse)

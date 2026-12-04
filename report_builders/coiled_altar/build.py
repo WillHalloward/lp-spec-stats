@@ -102,8 +102,9 @@ def main() -> None:
             ),
             "source": f"https://www.warcraftlogs.com/reports/{args.report}",
         }
+        old = next((r for r in rows if r.get("slug") == slug), {})
         rows = [r for r in rows if r.get("slug") != slug]
-        rows.append(row)
+        rows.append({**old, **row})
         rows.sort(key=lambda r: r.get("date", ""), reverse=True)
         index_path.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {path} ({len(doc):,} bytes) and updated {index_path.name}")

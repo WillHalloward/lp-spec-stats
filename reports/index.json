@@ -5,7 +5,11 @@
     "date": "2026-12-03",
     "kind": "analysis",
     "summary": "Ten green orbs down and the boss nearly dead: burst them into a Blighted Sever only if it has more than about 38 seconds left. A calculator for 1-20 orbs and any time to the kill, damage per player through time, how hard each hit lands, and a 1-20 orb table. From six Mythic nights, 19 Nov to 2 Dec: floor orbs hit the raid for 16,859 every 2s each, a Venom Rupture stack for 53,007 six times over 10s.",
-    "source": "https://www.warcraftlogs.com/reports/bLKWDkTFqM13dazm"
+    "source": "https://www.warcraftlogs.com/reports/bLKWDkTFqM13dazm",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "label": "Green orbs: burst them or leave them"
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-12-03",
@@ -13,7 +17,11 @@
     "date": "2026-12-03",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 23 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/8WPJNVxkQMgjXBF3"
+    "source": "https://www.warcraftlogs.com/reports/8WPJNVxkQMgjXBF3",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 23
   },
   {
     "slug": "the-coiled-altar-mythic-progress",
@@ -21,7 +29,11 @@
     "date": "2026-12-03",
     "kind": "progress",
     "summary": "Piian's Mid-Pressure, 7 Mythic nights on The Coiled Altar (19 Nov to 3 Dec, 175 pulls) side by side: how far each pull got, what ended them, deaths before the wipe by mechanic, purple explosions, Guillotines, axes, the shield, the Soulcoiler, the intermission, and each player.",
-    "source": "https://www.warcraftlogs.com/reports/8WPJNVxkQMgjXBF3"
+    "source": "https://www.warcraftlogs.com/reports/8WPJNVxkQMgjXBF3",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "label": "Progress, night by night"
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-12-02",
@@ -29,7 +41,11 @@
     "date": "2026-12-02",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 22 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/bLKWDkTFqM13dazm"
+    "source": "https://www.warcraftlogs.com/reports/bLKWDkTFqM13dazm",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 22
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-11-29",
@@ -37,7 +53,11 @@
     "date": "2026-11-29",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 23 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/A8kqQdrjzKaZTD9b"
+    "source": "https://www.warcraftlogs.com/reports/A8kqQdrjzKaZTD9b",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 23
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-11-26",
@@ -45,7 +65,11 @@
     "date": "2026-11-26",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 35 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/dYabKR146k8JMmwj"
+    "source": "https://www.warcraftlogs.com/reports/dYabKR146k8JMmwj",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 35
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-11-25",
@@ -53,7 +77,11 @@
     "date": "2026-11-25",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 18 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/g1bHWKZqRJVGPyfv"
+    "source": "https://www.warcraftlogs.com/reports/g1bHWKZqRJVGPyfv",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 18
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-11-22",
@@ -61,7 +89,11 @@
     "date": "2026-11-22",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 25 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/aGAv7c8CfZY9LphP"
+    "source": "https://www.warcraftlogs.com/reports/aGAv7c8CfZY9LphP",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 25
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-11-19",
@@ -69,7 +101,11 @@
     "date": "2026-11-19",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 35 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
-    "source": "https://www.warcraftlogs.com/reports/3aw7TmPX2t6Zfr4g"
+    "source": "https://www.warcraftlogs.com/reports/3aw7TmPX2t6Zfr4g",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 35
   },
   {
     "slug": "twin-fangs-mythic-piian-2026-11-15",
@@ -77,7 +113,12 @@
     "date": "2026-11-15",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 20 Mythic pulls on The Twin Fangs ending in the kill: every pull on one clock, the kick plan and why each Broodling went off, globule soaks and the dead players' globules, Eternal Venom stacks, the Feast founts, the snakes, and the deaths before each wipe.",
-    "source": "https://www.warcraftlogs.com/reports/Hc4qxyCjVP6g2ZaN"
+    "source": "https://www.warcraftlogs.com/reports/Hc4qxyCjVP6g2ZaN",
+    "boss": "The Twin Fangs",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 20,
+    "killed": true
   },
   {
     "slug": "twin-fangs-mythic-piian-2026-11-12",
@@ -85,7 +126,11 @@
     "date": "2026-11-12",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 32 Mythic pulls on The Twin Fangs: every pull on one clock, which kick group let each Broodling go off and why (no kick, late, kicked before the cast, out of kicks), the deaths to double globule soaks, globule soaks and Eternal Venom stacks, the Feast founts, the snakes, and the deaths before each wipe.",
-    "source": "https://www.warcraftlogs.com/reports/pBbGfX6nFzwcJZDk"
+    "source": "https://www.warcraftlogs.com/reports/pBbGfX6nFzwcJZDk",
+    "boss": "The Twin Fangs",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 32
   },
   {
     "slug": "twin-fangs-mythic-piian-2026-11-08",
@@ -93,7 +138,11 @@
     "date": "2026-11-08",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 26 Mythic pulls on The Twin Fangs: every pull on one clock, who kicked which Broodling and who had a kick ready when one went off, globule soaks and where the Eternal Venom stacks came from, the Feast founts, the snakes, and the deaths before each wipe.",
-    "source": "https://www.warcraftlogs.com/reports/nDcGQPVXq7fMHb3w"
+    "source": "https://www.warcraftlogs.com/reports/nDcGQPVXq7fMHb3w",
+    "boss": "The Twin Fangs",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 26
   },
   {
     "slug": "twin-fangs-rouse-spawns",
@@ -101,7 +150,10 @@
     "date": "2026-11-07",
     "kind": "infographic",
     "summary": "Where the ten Broodlings surface in each Rouse the Brood, from 80 Mythic kills (480 Rouses) and Piian's night: sides always alternate, the first Rouse in each place uses every spot once, the second reuses spots, and which Broodling it is that comes back.",
-    "source": "https://www.warcraftlogs.com/reports/gfvXpCWVRj43anTH"
+    "source": "https://www.warcraftlogs.com/reports/gfvXpCWVRj43anTH",
+    "boss": "The Twin Fangs",
+    "difficulty": "Mythic",
+    "label": "Rouse spawn pattern"
   },
   {
     "slug": "twin-fangs-mythic-piian-2026-11-05",
@@ -109,7 +161,11 @@
     "date": "2026-11-05",
     "kind": "prog night",
     "summary": "20 pulls at mythic Twin Fangs: every pull on one clock, who kicked which Broodling and who had a kick ready when one went off, globule soaks and where the Eternal Venom stacks came from, the Feast founts, the snakes, and the deaths before each wipe.",
-    "source": "https://www.warcraftlogs.com/reports/gfvXpCWVRj43anTH"
+    "source": "https://www.warcraftlogs.com/reports/gfvXpCWVRj43anTH",
+    "boss": "The Twin Fangs",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 20
   },
   {
     "slug": "sszorak-mythic-piian-2026-11-01",
@@ -117,7 +173,11 @@
     "date": "2026-11-01",
     "kind": "prog night",
     "summary": "38 pulls at mythic Sszorak: what got better over the night — tornado hits, phase-one cyst pops, the intermission cysts, Crosswinds launches and the Serpent's Fury clock — and what still ends pulls.",
-    "source": "https://www.warcraftlogs.com/reports/JzYT4kyLPfcRDXWA"
+    "source": "https://www.warcraftlogs.com/reports/JzYT4kyLPfcRDXWA",
+    "boss": "Sszorak",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 38
   },
   {
     "slug": "entombed-sentinels-mythic-prog-2026-10-04",
@@ -125,7 +185,10 @@
     "date": "2026-10-04",
     "kind": "prog night",
     "summary": "34 pulls at mythic Entombed Sentinels: the intermissions against the berserk, the health Stasis handed back and which team's boss it went to, the puzzle, droplets and Protovenom, the deaths, and the night measured against six public kills.",
-    "source": "https://www.warcraftlogs.com/reports/bPn4fjq6Tkg7wKCy"
+    "source": "https://www.warcraftlogs.com/reports/bPn4fjq6Tkg7wKCy",
+    "boss": "Entombed Sentinels",
+    "difficulty": "Mythic",
+    "pulls": 34
   },
   {
     "slug": "ulatek-hc-piian-2026-09-20",
@@ -133,7 +196,12 @@
     "date": "2026-09-20",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 12 pulls at heroic Ula'tek ending in the kill: the three heart windows and what each one was worth, Caustic Waves read as the two patterns they are, the two split-phase teams side by side, defensive cooldowns through the heavy damage, and where the healthstones went.",
-    "source": "https://www.warcraftlogs.com/reports/KYz31BFhQH8ydV6A"
+    "source": "https://www.warcraftlogs.com/reports/KYz31BFhQH8ydV6A",
+    "boss": "Ula'tek",
+    "difficulty": "Heroic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 12,
+    "killed": true
   },
   {
     "slug": "nek-zali-the-soulcoiler-mythic-well-2026-09-14",
@@ -141,7 +209,10 @@
     "date": "2026-09-14",
     "kind": "prog night",
     "summary": "15 pulls at mythic Nek'zali the Soulcoiler: why two well teams cannot cover a forty-second Echo, the pulls where the rotation broke, the Soul Exhaustion hits that killed the divers, and the same night measured against the four earliest public kills.",
-    "source": "https://www.warcraftlogs.com/reports/nVtMWTA7rCXag2h6"
+    "source": "https://www.warcraftlogs.com/reports/nVtMWTA7rCXag2h6",
+    "boss": "Nek'zali the Soulcoiler",
+    "difficulty": "Mythic",
+    "pulls": 15
   },
   {
     "slug": "ulatek-hc-ragz-2026-09-13",
@@ -149,7 +220,11 @@
     "date": "2026-09-13",
     "kind": "prog night",
     "summary": "Ragz Raiders, 16 pulls at heroic Ula'tek: burn-window damage on the Venomous Heart and the boss beside it, the two split-phase teams side by side, who ate waves, defensive cooldowns through the heavy damage, and where the healthstones went.",
-    "source": "https://www.warcraftlogs.com/reports/Bdan1hTvKGNp6YDQ"
+    "source": "https://www.warcraftlogs.com/reports/Bdan1hTvKGNp6YDQ",
+    "boss": "Ula'tek",
+    "difficulty": "Heroic",
+    "team": "Ragz Raiders",
+    "pulls": 16
   },
   {
     "slug": "ulatek-hc-piian-2026-09-13",
@@ -157,7 +232,11 @@
     "date": "2026-09-13",
     "kind": "prog night",
     "summary": "Piian's Mid-Pressure, 25 pulls at heroic Ula'tek: burn-window damage on the Venomous Heart and the boss beside it, the two split-phase teams side by side, who ate waves, defensive cooldowns through the heavy damage, and where the healthstones went.",
-    "source": "https://www.warcraftlogs.com/reports/pGFQH28M3dnbPjhW"
+    "source": "https://www.warcraftlogs.com/reports/pGFQH28M3dnbPjhW",
+    "boss": "Ula'tek",
+    "difficulty": "Heroic",
+    "team": "Piian's Mid-Pressure",
+    "pulls": 25
   },
   {
     "slug": "the-coiled-altar-heroic-prog-2026-09-12",
@@ -165,7 +244,10 @@
     "date": "2026-09-12",
     "kind": "prog night",
     "summary": "20 pulls at heroic The Coiled Altar: the orb rotation and what it costs, the flat absorb behind the fifteen-second shield, the ghosts that decide how much of the serpent comes back, and the falls that were half the night's deaths.",
-    "source": "https://www.warcraftlogs.com/reports/37LT6jAbWXFKqv8x"
+    "source": "https://www.warcraftlogs.com/reports/37LT6jAbWXFKqv8x",
+    "boss": "The Coiled Altar",
+    "difficulty": "Heroic",
+    "pulls": 20
   },
   {
     "slug": "ulatek-hc-prog-2026-09-10",
@@ -173,6 +255,10 @@
     "date": "2026-09-10",
     "kind": "prog night",
     "summary": "Ragz Raiders, 21 pulls at heroic Ula'tek: burn-window damage on the Venomous Heart and the boss beside it, the two split-phase teams side by side, who ate waves, defensive cooldowns through the heavy damage, and where the healthstones went.",
-    "source": "https://www.warcraftlogs.com/reports/8Tt6dBX3GkZwNC4Y"
+    "source": "https://www.warcraftlogs.com/reports/8Tt6dBX3GkZwNC4Y",
+    "boss": "Ula'tek",
+    "difficulty": "Heroic",
+    "team": "Ragz Raiders",
+    "pulls": 21
   }
 ]
