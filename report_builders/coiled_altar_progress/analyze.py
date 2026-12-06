@@ -183,6 +183,7 @@ def night(code: str, date: str, plan: str | None) -> dict:
         "resets": len(d["pulls"]) - n,
         "minutes": round(sum(p["dur"] for p in d["pulls"]) / 60),
         "best": {"pull": best["pull"], "reached": best["reached"], "pct": best["pct"]},
+        "kill": next((p["pull"] for p in pulls if p["kill"]), None),
         "reached": {k: reached.get(k, 0) for k in STAGES},
         "at_least": {k: at_least(k) for k in STAGES},
         "lived_med": _med(lived),

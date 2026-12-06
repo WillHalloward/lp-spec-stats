@@ -1,5 +1,30 @@
 [
   {
+    "slug": "the-coiled-altar-mythic-piian-2026-12-06",
+    "title": "The Coiled Altar Mythic — Piian's Mid-Pressure — the night it died",
+    "date": "2026-12-06",
+    "kind": "prog night",
+    "summary": "Piian's Mid-Pressure, 9 Mythic pulls on The Coiled Altar: spinning axes eaten per player and across the night, stage one and two apart, who ran the green and purple orbs and every purple explosion, the Guillotine soaks and misses, frontal deaths, the shield burn, the Soulcoiler, Gloombombs and frontals that could have been dodged and every death to the souls, the intermission: Zul'jan's health into stage three and the fragments blocked and missed, and stage three: both bosses' health, the deaths, orbs per Blighted Sever and the Grim Guillotines.",
+    "source": "https://www.warcraftlogs.com/reports/1pDLaMCjFfr3dVYZ",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "pulls": 9,
+    "team": "Piian's Mid-Pressure",
+    "killed": true
+  },
+  {
+    "slug": "the-coiled-altar-mythic-progress",
+    "title": "The Coiled Altar Mythic — Piian's Mid-Pressure — progress, night by night",
+    "date": "2026-12-06",
+    "kind": "progress",
+    "summary": "Piian's Mid-Pressure, 8 Mythic nights on The Coiled Altar (19 Nov to 6 Dec, 184 pulls) side by side: how far each pull got, what ended them, deaths before the wipe by mechanic, purple explosions, Guillotines, axes, the shield, the Soulcoiler, the intermission, and each player.",
+    "source": "https://www.warcraftlogs.com/reports/1pDLaMCjFfr3dVYZ",
+    "boss": "The Coiled Altar",
+    "difficulty": "Mythic",
+    "team": "Piian's Mid-Pressure",
+    "label": "Progress, night by night"
+  },
+  {
     "slug": "the-coiled-altar-mythic-orbs-burst-or-leave",
     "title": "The Coiled Altar Mythic — green orbs: burst them or leave them on the floor",
     "date": "2026-12-03",
@@ -22,18 +47,6 @@
     "difficulty": "Mythic",
     "team": "Piian's Mid-Pressure",
     "pulls": 23
-  },
-  {
-    "slug": "the-coiled-altar-mythic-progress",
-    "title": "The Coiled Altar Mythic — Piian's Mid-Pressure — progress, night by night",
-    "date": "2026-12-03",
-    "kind": "progress",
-    "summary": "Piian's Mid-Pressure, 7 Mythic nights on The Coiled Altar (19 Nov to 3 Dec, 175 pulls) side by side: how far each pull got, what ended them, deaths before the wipe by mechanic, purple explosions, Guillotines, axes, the shield, the Soulcoiler, the intermission, and each player.",
-    "source": "https://www.warcraftlogs.com/reports/8WPJNVxkQMgjXBF3",
-    "boss": "The Coiled Altar",
-    "difficulty": "Mythic",
-    "team": "Piian's Mid-Pressure",
-    "label": "Progress, night by night"
   },
   {
     "slug": "the-coiled-altar-mythic-piian-2026-12-02",

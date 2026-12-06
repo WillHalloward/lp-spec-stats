@@ -31,13 +31,13 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <p>Spinning axes, the orb runners, the Guillotine soaks, the frontals, the shield burn, the Soulcoiler, the intermission and stage three, pull by pull, one stage to a tab. {{night_title}}, {{date_long}}.</p>
   <div class="meta">
     <span>{{zone}} &middot; {{difficulty}}</span><span>{{raiders}} raiders</span>
-    <span>best: pull {{best_pull}}, into {{best_phase}}, {{best_pct}}%</span><span>{{boss_minutes}} minutes on the boss</span>
+    <span>{{best_meta}}</span><span>{{boss_minutes}} minutes on the boss</span>
     <span><a href="https://www.warcraftlogs.com/reports/{{report}}">open the log</a></span>
   </div>
 </header>
 
 <div class="tiles">
-  <div class="tile"><span class="lab">Best pull</span><span class="n">#{{best_pull}}<small> {{best_pct}}%</small></span><span class="muted">reached {{best_phase}}</span></div>
+  <div class="tile">{{best_tile}}</div>
   <div class="tile"><span class="lab">Pulls that reached stage two</span><span class="n">{{reached_p2}}<small> / {{counted}}</small></span><span class="muted">{{reached_p3}} into stage three; {{resets}} quick resets left out</span></div>
   <div class="tile"><span class="lab">Purple orb explosions</span><span class="n">{{explosions}}<small> in {{explosion_pulls}} pulls</small></span><span class="muted">{{explosions_touched}} touched, {{explosions_left}} left at a Deluge, before the wipe</span></div>
   <div class="tile"><span class="lab">Shields broken</span><span class="n">{{veils_broken_all}}<small> / {{veils_all}}</small></span><span class="muted">stages two and three; median {{veil_median_all}}s to break</span></div>
@@ -332,7 +332,7 @@ const pulls=D.pulls.filter(p=>!p.reset).map(p=>p.pull);
       hook(r,`<b>Pull ${p.pull}</b>${p.reset?' (reset)':''}<br>${PHN[k]}: ${f1(a)}s – ${f1(b)}s<br>ended ${p.pct}%`+(p.wipe!=null?`<br>wipe started ${f1(p.wipe)}s by ${esc(p.wipe_by||'a fall')}`:''));});
     if(p.wipe!=null){mk(s,'line',{x1:X(p.wipe),x2:X(p.wipe),y1:y,y2:y+rh,stroke:'var(--ink)','stroke-width':2});
       txt(s,X(p.dur)+6,y+10,`${p.reset?'× ':''}${p.wipe_by||'fall'}`,{anchor:'start',size:9});}
-    else txt(s,X(p.dur)+6,y+10,p.reset?'× reset':'',{anchor:'start',size:9});
+    else txt(s,X(p.dur)+6,y+10,p.kill?'Kill':p.reset?'× reset':'',{anchor:'start',size:9,...(p.kill?{fill:'var(--accent)',attr:{'font-weight':700}}:{})});
   });
   for(let t=0;t<=mx;t+=60){mk(s,'line',{x1:X(t),x2:X(t),y1:T,y2:T+D.pulls.length*rh,stroke:'var(--grid)'});txt(s,X(t),T+D.pulls.length*rh+12,`${t/60}m`,{size:9.5});}
   s.setAttribute('viewBox',`0 0 ${W} ${T+D.pulls.length*rh+18}`);
@@ -649,9 +649,14 @@ function heat(id,rows,cols,cell,total){
     r.shields.forEach(v=>{const b=mk(s,'rect',{x:X(v.t),y:T0,width:Math.max(2,X(v.t+v.secs)-X(v.t)),height:H-T0-B,
       fill:v.broken?'var(--s3)':'var(--crit)',opacity:.12});
       hook(b,`<b>Shield ${v.n}</b> at ${f1(v.t)}s<br>${v.broken?'broken in '+f1(v.secs)+'s':v.resolved?'Nightfall went off':'pull ended'}`);});
+    // end labels: when both bosses finish within a line of each other (a
+    // kill puts both on 0%), Malacrass's goes above and Zul'jan's below
+    const ends=[1,2].map(i=>{const q=pts.filter(p=>p[i]!=null);return q.length?Y(q[q.length-1][i]):null;});
+    const close=ends[0]!=null&&ends[1]!=null&&Math.abs(ends[0]-ends[1])<12;
     const line=(i,c,name)=>{const q=pts.filter(p=>p[i]!=null);if(!q.length)return;
       const pl=mk(s,'polyline',{points:q.map(p=>`${X(p[0])},${Y(p[i])}`).join(' '),fill:'none',stroke:c,'stroke-width':2.5});
-      const last=q[q.length-1];txt(s,X(last[0])+6,Y(last[i])+4,`${name} ${f1(last[i])}%`,{anchor:'start',fill:c,size:10.5});
+      const last=q[q.length-1],dy=close?(i===2?-6:7)*(ends[1]<=ends[0]?1:-1):0;
+      txt(s,X(last[0])+6,Y(last[i])+4+dy,`${name} ${f1(last[i])}%`,{anchor:'start',fill:c,size:10.5});
       hook(pl,`<b>${name}</b><br>${f1(q[0][i])}% into stage three, ${f1(last[i])}% at the end`);};
     line(1,ZC,'Zul’jan');line(2,MC,'Malacrass');
     if(!r.kill&&r.secs!=null){mk(s,'line',{x1:X(r.secs),x2:X(r.secs),y1:T0-4,y2:H-B,stroke:'var(--ink)','stroke-width':2});

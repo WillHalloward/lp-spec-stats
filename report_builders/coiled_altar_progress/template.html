@@ -28,7 +28,7 @@ __SHARED_CSS__
 </header>
 
 <div class="tiles">
-  <div class="tile"><span class="lab">Best pull, latest night</span><span class="n">{{last_best_pct}}%<small> {{last_best_phase}}</small></span><span class="muted">{{first_label}}: {{first_best_pct}}% in {{first_best_phase}}</span></div>
+  <div class="tile">{{last_tile}}</div>
   <div class="tile"><span class="lab">Pulls into stage three</span><span class="n">{{last_p3_share}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_p3_share}}</span></div>
   <div class="tile"><span class="lab">Wipes to a purple explosion</span><span class="n">{{last_boom_share}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_boom_share}}</span></div>
   <div class="tile"><span class="lab">Deaths before the wipe, per pull</span><span class="n">{{last_pre_pp}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_pre_pp}}</span></div>
@@ -119,8 +119,10 @@ const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</
     txt(s,L-10,y0+rowH/2+13,`${n.pulls} pulls`,{anchor:'end',size:9});
     mk(s,'line',{x1:L,x2:W-R,y1:y0+rowH,y2:y0+rowH,stroke:'var(--rule)'});
     [120,240,360,480].filter(t=>t<mx).forEach(t=>mk(s,'line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:'var(--grid)','stroke-dasharray':'2 3'}));
-    n.pull_rows.forEach((p,j)=>{const r=mk(s,'rect',{x:L+j*bw+1,y:Y(p.lived),width:Math.max(1,bw-2),height:y0+rowH-Y(p.lived),fill:PH[p.reached],opacity:.9});
-      hook(r,`<b>${esc(n.label)}, pull ${p.pull}</b><br>${PHN[p.reached]}, ended ${f1(p.pct)}%<br>${Math.floor(p.lived/60)}:${String(Math.round(p.lived%60)).padStart(2,'0')} before the wipe<br>${esc(p.cause||(p.kill?'kill':'–'))}`);});
+    n.pull_rows.forEach((p,j)=>{const r=mk(s,'rect',{x:L+j*bw+1,y:Y(p.lived),width:Math.max(1,bw-2),height:y0+rowH-Y(p.lived),fill:PH[p.reached],opacity:.9,
+        ...(p.kill?{stroke:'var(--accent)','stroke-width':2.5}:{})});
+      if(p.kill)txt(s,L+j*bw+bw/2,Y(p.lived)-4,'kill',{size:9.5,fill:'var(--accent)',attr:{'font-weight':700}});
+      hook(r,`<b>${esc(n.label)}, pull ${p.pull}</b><br>${PHN[p.reached]}, ended ${f1(p.pct)}%<br>${Math.floor(p.lived/60)}:${String(Math.round(p.lived%60)).padStart(2,'0')}${p.kill?', the kill':` before the wipe<br>${esc(p.cause||'–')}`}`);});
   });
   const H=T+N.length*(rowH+gap);
   txt(s,L,H+2,'grid lines every 2 minutes',{anchor:'start',size:9});
@@ -137,7 +139,7 @@ const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</
     G('The pulls'),
     ['Pulls (quick resets left out)',n=>`${n.pulls}${n.resets?` <span class="sm">+${n.resets} resets</span>`:''}`,n=>n.pulls,0],
     ['Minutes on the boss',n=>n.minutes,n=>n.minutes,0],
-    ['Best pull',n=>`${f1(n.best.pct)}% <span class="sm">${n.best.reached}, #${n.best.pull}</span>`,n=>['P1','P2','INT','P3'].indexOf(n.best.reached)*100+100-n.best.pct,1],
+    ['Best pull',n=>n.kill?`<b style="color:var(--accent)">kill</b> <span class="sm">#${n.kill}</span>`:`${f1(n.best.pct)}% <span class="sm">${n.best.reached}, #${n.best.pull}</span>`,n=>n.kill?500:['P1','P2','INT','P3'].indexOf(n.best.reached)*100+100-n.best.pct,1],
     ['Reached stage two',n=>pc(n.at_least.P2,n.pulls),n=>n.at_least.P2/n.pulls,1],
     ['Reached the intermission',n=>pc(n.at_least.INT,n.pulls),n=>n.at_least.INT/n.pulls,1],
     ['Reached stage three',n=>pc(n.at_least.P3,n.pulls),n=>n.at_least.P3/n.pulls,1],
@@ -238,12 +240,15 @@ const heat=(v,max,good)=>{if(v==null||!max)return '';const a=Math.min(1,v/max);
   const X=i=>L+(W-L-R)*i/(labs.length-1),Y=v=>T+H*(1-v);
   [0,.25,.5,.75,1].forEach(v=>{mk(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});txt(s,L-6,Y(v)+4,Math.round(v*100)+'%',{anchor:'end',size:9.5});});
   labs.forEach((l,i)=>{const words=l.replace(/ \(/,'\n(').split('\n');words.forEach((w,k)=>txt(s,X(i),T+H+16+k*12,w,{size:9.5}));});
-  N.forEach((n,k)=>{const pts=n.funnel.map((f,i)=>[X(i),Y(f.n/n.pulls)]);
-    mk(s,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:C[k%C.length],'stroke-width':2.5});
-    pts.forEach((p,i)=>{const c=mk(s,'circle',{cx:p[0],cy:p[1],r:4,fill:C[k%C.length]});
+  // the latest night in the accent, drawn last and thicker; the older ones
+  // faded, since six colours cannot tell eight nights apart on their own
+  const last=N.length-1,col=k=>k===last?'var(--accent)':C[k%C.length];
+  N.forEach((n,k)=>{const pts=n.funnel.map((f,i)=>[X(i),Y(f.n/n.pulls)]);const g=mk(s,'g',{opacity:k===last?1:.5});
+    mk(g,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col(k),'stroke-width':k===last?3.5:2});
+    pts.forEach((p,i)=>{const c=mk(g,'circle',{cx:p[0],cy:p[1],r:k===last?4.5:3.5,fill:col(k)});
       hook(c,`<b>${esc(n.label)}</b><br>${esc(labs[i])}<br>${n.funnel[i].n} of ${n.pulls} pulls (${pc(n.funnel[i].n,n.pulls)})`);});});
   s.setAttribute('viewBox',`0 0 ${W} ${T+H+B}`);
-  document.getElementById('lg-fun').innerHTML=N.map((n,k)=>`<span><i style="background:${C[k%C.length]}"></i>${esc(n.label)}</span>`).join('');
+  document.getElementById('lg-fun').innerHTML=N.map((n,k)=>`<span${k===last?'':' style="opacity:.6"'}><i style="background:${col(k)}"></i>${esc(n.label)}</span>`).join('');
   document.querySelector('#t-fun thead').innerHTML=`<tr><th>Checkpoint</th>${nightHead()}</tr>`;
   document.querySelector('#t-fun tbody').innerHTML=labs.map((l,i)=>`<tr><td>${esc(l)}</td>`+N.map(n=>{const f=n.funnel[i],prev=i?n.funnel[i-1].n:n.pulls;
     const lost=prev-f.n;return `<td title="${lost} of ${prev} lost here">${pc(f.n,n.pulls)} <span class="sm">${f.n}${lost?' −'+lost:''}</span></td>`;}).join('')+'</tr>').join('');

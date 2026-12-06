@@ -51,6 +51,13 @@ def tokens(nights: list[dict], team: str) -> dict:
         "first_best_phase": PHASE_LONG[f["best"]["reached"]],
         "last_best_pct": f"{l['best']['pct']:.1f}",
         "last_best_phase": PHASE_LONG[l["best"]["reached"]],
+        "last_tile": (
+            f'<span class="lab">Killed, latest night</span><span class="n">pull {l["kill"]}<small> {l["label"]}</small></span>'
+            f'<span class="muted">after {sum(n["pulls"] for n in nights)} pulls over {len(nights)} nights; {f["label"]}: best {f["best"]["pct"]:.1f}% in {PHASE_LONG[f["best"]["reached"]]}</span>'
+            if l["kill"] else
+            f'<span class="lab">Best pull, latest night</span><span class="n">{l["best"]["pct"]:.1f}%<small> {PHASE_LONG[l["best"]["reached"]]}</small></span>'
+            f'<span class="muted">{f["label"]}: {f["best"]["pct"]:.1f}% in {PHASE_LONG[f["best"]["reached"]]}</span>'
+        ),
         "first_p3_share": _pct(f["at_least"]["P3"], f["pulls"]),
         "last_p3_share": _pct(l["at_least"]["P3"], l["pulls"]),
         "first_boom_share": boom(f),

@@ -52,7 +52,18 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
     def got(p):
         lived = p["wipe"] if p["wipe"] is not None else p["dur"]
         return max((k for k, (st, _) in p["phases"].items() if k == "P1" or st < lived), key=STAGES.index, default="P1")
-    best = max(pulls, key=lambda p: (STAGES.index(got(p)), -p["pct"]))
+    kill = next((p for p in pulls if p["kill"]), None)
+    # on a kill night "best" is the best wipe; the kill gets its own tile
+    best = max([p for p in pulls if not p["kill"]] or pulls, key=lambda p: (STAGES.index(got(p)), -p["pct"]))
+    mmss = lambda sec: f"{int(sec // 60)}:{int(sec % 60):02d}"
+    if kill:
+        best_meta = f"killed on pull {kill['pull']} ({mmss(kill['dur'])})"
+        best_tile = (f'<span class="lab">Kill</span><span class="n">pull {kill["pull"]}</span>'
+                     f'<span class="muted">{mmss(kill["dur"])}; best wipe {best["pct"]:.1f}%, pull {best["pull"]}</span>')
+    else:
+        best_meta = f"best: pull {best['pull']}, into {PHASE_LONG[got(best)]}, {best['pct']:.1f}%"
+        best_tile = (f'<span class="lab">Best pull</span><span class="n">#{best["pull"]}<small> {best["pct"]:.1f}%</small></span>'
+                     f'<span class="muted">reached {PHASE_LONG[got(best)]}</span>')
     at_least = lambda k: sum(1 for p in counted if STAGES.index(got(p)) >= STAGES.index(k))
     ex = d["orbs"]["explosions"]
     ex_pre = [e for e in ex if e["before_wipe"]]
@@ -241,10 +252,12 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "best_pull": best["pull"],
         "best_phase": PHASE_LONG[got(best)],
         "best_pct": f"{best['pct']:.1f}",
+        "best_meta": best_meta,
+        "best_tile": best_tile,
         "reached_p2": at_least("P2"),
         "reached_p3": at_least("P3"),
-        "outcome": "the kill" if any(p["kill"] for p in pulls) else f"best {best['pct']:.1f}%",
-        "headline": "the kill" if any(p["kill"] for p in pulls) else f"best pull into {PHASE_LONG[got(best)]}",
+        "outcome": "the kill" if kill else f"best {best['pct']:.1f}%",
+        "headline": f"the kill on pull {kill['pull']}" if kill else f"best pull into {PHASE_LONG[got(best)]}",
         # axes
         "ax1_ticks": ax1["ticks"],
         "ax1_bouts": ax1["bouts"],

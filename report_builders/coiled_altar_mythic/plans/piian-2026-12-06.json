@@ -1,0 +1,62 @@
+{
+  "_note": "Guillotine soak teams for Piian's Mid-Pressure, 6 Dec (the kill, pull 9). As 3 Dec, with Sylphiee out and Wuschle (Holy Priest) in on team 1 (9 of 9 on the first Guillotine in the log), and Angryde out with Huibalast back on team 2 (8 of 9 on the second). Team 1 takes the first Guillotine of stage one (48s), team 2 the second (133s). Tanks take one when free and are never counted as missing. The stage-three Grim Guillotines use 3 Dec's groups from pull 1: the first and third to the ranged DPS, the second to the melee plus Aeonara and Valanarr; Huibalast joins the ranged as on 2 Dec, and Wuschle soaked every first Grim with them. Morphinetime soaks a Grim only when marked.",
+  "guillotine": {
+    "1": [
+      "Aelyssar",
+      "Alfi",
+      "Mattiseppo",
+      "Morphinetime",
+      "Niydra",
+      "Piiaan",
+      "Twilightnil",
+      "Wuschle",
+      "Шамшыммыч"
+    ],
+    "2": [
+      "Aeonara",
+      "Atheniás",
+      "Backtospawn",
+      "Huibalast",
+      "Indris",
+      "Iylenvur",
+      "Preng",
+      "Taranus",
+      "Valanarr"
+    ]
+  },
+  "flex": [
+    "Laradendusk",
+    "Vesemirr"
+  ],
+  "grim": [
+    {
+      "from_pull": 1,
+      "about": "the first and third to the eight ranged DPS with Wuschle, the second to the six melee with Aeonara and Valanarr (Morphinetime soaks only when marked)",
+      "1": [
+        "Atheniás",
+        "Huibalast",
+        "Iylenvur",
+        "Niydra",
+        "Piiaan",
+        "Preng",
+        "Twilightnil",
+        "Wuschle",
+        "Шамшыммыч"
+      ],
+      "2": [
+        "Aelyssar",
+        "Alfi",
+        "Backtospawn",
+        "Indris",
+        "Mattiseppo",
+        "Taranus",
+        "Aeonara",
+        "Valanarr"
+      ],
+      "names": {
+        "1": "ranged",
+        "2": "melee"
+      }
+    }
+  ]
+}
