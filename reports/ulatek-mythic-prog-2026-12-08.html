@@ -160,6 +160,7 @@ td.cellwrap{white-space:normal;min-width:220px}
 .chips .lab{font-size:12px;color:var(--muted);align-self:center;margin-right:4px;text-transform:uppercase;letter-spacing:.06em}
 .maptip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:4px;
   padding:6px 8px;font-size:13px;color:var(--ink);white-space:nowrap;display:none;z-index:3}
+#mapplayer{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink)}
 .map-legend{font-size:13px;color:var(--muted)}
 .panel{display:none;flex-direction:column;gap:44px}.panel.on{display:flex}
 .phase-h{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;letter-spacing:.02em;
@@ -274,6 +275,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
   <div class="chips" id="mapwhen"><span class="lab">When</span>
     <button data-w="all">All</button><button data-w="1">First set, she&rsquo;s north</button><button data-w="2R">Second set, she went east</button><button data-w="2L">Second set, she went west</button></div>
   <div class="chips" id="maplayers"><span class="lab">Show</span></div>
+  <div class="chips"><span class="lab">Player</span><select id="mapplayer"></select></div>
   <div class="mapwrap">
     <div class="mapbox"><svg id="arena" viewBox="-62 -62 124 124" role="img" aria-label="Arena map of where eggs broke"></svg><div class="maptip" id="maptip"></div></div>
     <div class="tblwrap"><table id="mapzones"></table></div>
@@ -414,7 +416,13 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
     {k:'soaked',name:'Soaked (good)',col:'var(--muted)',shape:'ring',on:0},
     {k:'death',name:'Every death',col:'var(--muted)',shape:'x',on:0}];
   const on={}; LAY.forEach(l=>on[l.k]=!!l.on);
-  let when='all';
+  let when='all', who='';
+  const sel=document.getElementById('mapplayer');
+  const bad=new Set(['wave','collision','pool','died']);
+  const per={};M.points.filter(p=>p.bw).forEach(p=>{per[p.p]=per[p.p]||0;if(bad.has(p.k))per[p.p]++;});
+  sel.innerHTML='<option value="">Everyone</option>'+Object.keys(per).sort((a,b)=>a.localeCompare(b))
+    .map(p=>`<option value="${p}">${p} (${per[p]} bad egg${per[p]===1?'':'s'})</option>`).join('');
+  sel.onchange=()=>{who=sel.value;draw();};
   const ZN=['N','NE','E','SE','S','SW','W','NW'];
   const zone=p=>{const r=oct(p.x,p.y); if(r>A+0.5)return 'Off the platform'; if(r<12)return 'Middle';
     const ang=(Math.atan2(p.y,p.x)*180/Math.PI+360)%360; // 0 = east, counter-clockwise
@@ -437,7 +445,7 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
   const inWhen=p=>when==='all'||(when==='1'?p.set===1:p.set===2&&p.side===when[1]);
   function draw(){
     document.querySelectorAll('#mapwhen button').forEach(b=>b.classList.toggle('on',b.dataset.w===when));
-    const pts=M.points.filter(p=>p.bw&&inWhen(p));
+    const pts=M.points.filter(p=>p.bw&&inWhen(p)&&(!who||p.p===who));
     chips.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',on[b.dataset.k]);
       b.querySelector('.n').textContent=pts.filter(p=>p.k===b.dataset.k).length;});
     const shown=pts.filter(p=>on[p.k]);
