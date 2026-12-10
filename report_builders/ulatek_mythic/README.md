@@ -40,7 +40,9 @@ on a missing one.
   440,038 at 8. Slam times come from each pull's Spectral Coil casts (they
   drift by up to 0.7s). Verdicts use Soul Constrictor; the plan's groups say who
   is far/near on the second Coils (carriers included), flipped by the relocation
-  side. Tanks aren't scored on either Coils.
+  side. Tanks aren't scored on either Coils. From 10 Dec the second Coils is
+  carriers/non-carriers like the first (carriers slam 3, west; the rest slam 4):
+  set `"coils2": "carriers"` in the plan, and groups are then only a record.
 - **Bubbles**: a Fester Burst hit (not a tick) = outside the bubble. `flex`
   players (the tail tank) aren't counted.
 - **Egg map** (Phase 1 → Egg map): positions in yards from the platform

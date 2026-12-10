@@ -26,6 +26,9 @@ class Analysis(Heroic):
         self.plan = plan or {}
         self.group = {p: int(g) for g, ps in self.plan.get("groups", {}).items() for p in ps}
         self.flex = set(self.plan.get("flex", []))
+        # second Coils: "groups" (1/3 far, 2/4 near, the 8 Dec plan) or "carriers"
+        # (like the first Coils: carriers slam 3, everyone else slam 4)
+        self.coils2_mode = "carriers" if self.plan.get("coils2") == "carriers" else "groups"
         npc = lambda n: {a["id"] for a in self.actors.values() if a["type"] != "Player" and a["name"] == n}
         self.spawn_ids, self.wretch_ids = npc(S.SPAWN), npc(S.WRETCH)
         self.viper_ids, self.rawling_ids = npc(S.VIPER), npc(S.RAWLING)
@@ -354,6 +357,9 @@ class Analysis(Heroic):
                     car = carrying(fid, p, sec)
                     if coils_no == 1:
                         want, other = (got[1], got[2]) if car else (got[2], got[1])
+                        rule = "carrier: first slam" if car else "first slam is the carriers'"
+                    elif self.coils2_mode == "carriers":
+                        want, other = (got[3], got[4]) if car else (got[4], got[3])
                         rule = "carrier: first slam" if car else "first slam is the carriers'"
                     elif p in self.group:
                         g = self.group[p]

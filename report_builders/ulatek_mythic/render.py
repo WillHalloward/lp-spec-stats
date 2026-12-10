@@ -205,17 +205,23 @@ def tables(a: Analysis, d: dict) -> dict:
     for p in order:
         if p in a.flex:
             continue
-        r = [_who(a, p), a.group.get(p) or "–"]
+        by_groups = a.coils2_mode == "groups"
+        r = [_who(a, p)] + ([a.group.get(p) or "–"] if by_groups else [])
         for k in (1, 2):
             c = Counter(v["verdict"] for v in ver if v["player"] == p and v["coils"] == k)
             r += [c["right"] or "·", c["wrong"] or "·", c["missed"] or "·"]
-        c2 = [v for v in ver if v["player"] == p and v["coils"] == 2 and not v["carrier"]]
-        by_side = {sd: Counter(v["verdict"] for v in c2 if v["side"] == sd) for sd in ("L", "R")}
-        r.append(" · ".join(f"{'left' if sd == 'L' else 'right'} {by_side[sd]['right']}/{sum(by_side[sd].values())}"
-                            for sd in ("L", "R") if by_side[sd]))
+        if by_groups:
+            c2 = [v for v in ver if v["player"] == p and v["coils"] == 2 and not v["carrier"]]
+            by_side = {sd: Counter(v["verdict"] for v in c2 if v["side"] == sd) for sd in ("L", "R")}
+            r.append(" · ".join(f"{'left' if sd == 'L' else 'right'} {by_side[sd]['right']}/{sum(by_side[sd].values())}"
+                                for sd in ("L", "R") if by_side[sd]))
         rows.append(r)
-    T["soak_players"] = {"cols": ["Player", "Group", "Coils 1: right", "wrong", "missed", "Coils 2: right", "wrong", "missed",
-                                  "Coils 2 non-carrier, by relocation side"], "rows": rows}
+    if a.coils2_mode == "groups":
+        cols = ["Player", "Group", "Coils 1: right", "wrong", "missed", "Coils 2: right", "wrong", "missed",
+                "Coils 2 non-carrier, by relocation side"]
+    else:
+        cols = ["Player", "Coils 1: right", "wrong", "missed", "Coils 2: right", "wrong", "missed"]
+    T["soak_players"] = {"cols": cols, "rows": rows}
     # first Coils: non-carriers caught in slam 1
     c1 = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"] and v["verdict"] == "wrong")
     c1n = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"])
@@ -327,6 +333,13 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "waves": len(d["waves"]),
         "slam2_floor": sum(s["soakers"] >= 8 for s in s2), "slam2_n": len(s2),
         "slam2_med": _med([s["soakers"] for s in s2]),
+        "soak_plan": (
+            "The plan: on the first Coils the egg carriers take the first slam and everyone else the second; "
+            + ("on the second Coils groups 1 and 3 take the soak further from Ula&rsquo;tek, groups 2 and 4 the closer one, "
+               "carriers included. The second Coils lands west then east every pull; which one is far depends on where "
+               "she relocated at 77s."
+               if a.coils2_mode == "groups" else
+               "the second Coils is the same, carriers in the first slam (west) and everyone else the second (east).")),
         "c1_wrong": sum(v["verdict"] == "wrong" for v in v1), "c1_n": len(v1),
         "c2_right": sum(v["verdict"] == "right" for v in v2), "c2_wrong": sum(v["verdict"] == "wrong" for v in v2),
         "c2_missed": sum(v["verdict"] == "missed" for v in v2), "c2_pulls": len({v["pull"] for v in v2}),
