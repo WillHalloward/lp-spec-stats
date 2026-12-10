@@ -55,3 +55,11 @@ BAD_FATES = {"wave", "pool", "collision", "died, egg hatched", "hatched, cause n
 CASCADE_N = 4
 CASCADE_S = 8.0
 RECOVER_S = 20.0  # ... and no 20s without a death from there to the end
+
+# who killed whom, grouped for the deaths table
+DEATH_SOURCE = {"Ula'tek": "Ula'tek", "Gore Rattle": "Tail (Gore Rattle)", "Spectral Coil": "Spectral Coils",
+                "Blightscale Viper": "Vipers", "Blightscale Wretch": "Wretch", "Blightscale Rawling": "Rawlings",
+                "Environment": "Environment"}
+EGG_DEATHS = {"Noxious Shell", "Noxious Splash", "Putrid Membrane"}
+VIPER_FROM = {"wave": "hit by a wave", "collision": "cracked by two carriers touching", "pool": "cracked in the venom pool",
+              "died, egg hatched": "dropped by a carrier who died", "no carrier drop logged": "with no carrier event in the log"}

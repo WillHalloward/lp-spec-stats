@@ -233,7 +233,7 @@ class Analysis(Heroic):
         bad = [c for c in self.carries if c["fate"] in S.BAD_FATES]
         used: set[int] = set()
         out = []
-        for (fid, _, _), sec in sorted(first.items(), key=lambda kv: (kv[0][0], kv[1])):
+        for (fid, tid, inst), sec in sorted(first.items(), key=lambda kv: (kv[0][0], kv[1])):
             if sec > S.STAGE_ONE_END:
                 continue
             eset = 2 if sec >= S.EGG_SET2 + 10 else 1
@@ -245,7 +245,7 @@ class Analysis(Heroic):
                 cause, who = bad[i]["fate"], bad[i]["player"]
             else:
                 cause, who = "no carrier drop logged", None
-            out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset,
+            out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset, "tid": tid, "inst": inst,
                         "cause": cause, "player": who,
                         "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid]})
         return out
@@ -464,15 +464,7 @@ class Analysis(Heroic):
         for (n, sec), who in sorted(wrath.items()):
             if not wrath_rows or wrath_rows[-1]["pull"] != n or sec - wrath_rows[-1]["t"] > 5:
                 wrath_rows.append({"pull": n, "t": sec, "hit": len(who)})
-        deaths = []
-        for fid in self.ids:
-            for d in self.deaths(fid):
-                p = self.player_of(d.get("targetID"))
-                sec = self.rel(fid, d["timestamp"])
-                if p and sec < self.cut(fid):
-                    ab = d.get("killingAbilityGameID")
-                    deaths.append({"pull": self.pull_no[fid], "player": p, "t": round(sec, 1),
-                                   "by": self.ability.get(ab, "no killing blow" if not ab else str(ab))})
+        deaths = self.death_causes
         # Rawlings left alive long enough to enrage, per pull (stage one)
         raw = defaultdict(set)
         for e in self.all("rawling_enrage", "Buffs", hostility="Enemies", ability=S.RAWLING_ENRAGE):
@@ -486,6 +478,51 @@ class Analysis(Heroic):
                     expel[self.pull_no[fid]] += 1
         return {"toxic_burn": dict(burn), "wrath_fails": wrath_rows, "deaths": deaths,
                 "rawlings_enraged": {n: len(v) for n, v in raw.items()}, "expulsions": dict(expel)}
+
+    @cached_property
+    def death_causes(self) -> list[dict]:
+        """Every death before the wipe, sorted into who killed them and, for
+        melee, what went wrong: an add that hatched from a bad egg, a Wretch no
+        tank had picked up, a tail swing on someone who wasn't the tank."""
+        name = lambda i: self.actors.get(i, {}).get("name", "")
+        vip = {(v["fid"], v["tid"], v["inst"]): v for v in self.vipers}
+        melee = defaultdict(list)  # (fid, source id, instance) -> [(sec, player)]
+        for e in self.all("melee", "DamageTaken", ability=1):
+            if e.get("type") == "damage":
+                melee[(e["fight"], e.get("sourceID"), e.get("sourceInstance", 0))].append((self.t(e), self.player_of(e.get("targetID"))))
+        tank = lambda p: self.role.get(p) == "tank"
+        out = []
+        for fid in self.ids:
+            for d in self.deaths(fid):
+                p = self.player_of(d.get("targetID"))
+                sec = self.rel(fid, d["timestamp"])
+                if not p or sec >= self.cut(fid):
+                    continue
+                ab = d.get("killingAbilityGameID")
+                by = self.ability.get(ab, "no killing blow" if not ab else str(ab))
+                k, ki = d.get("killerID"), d.get("killerInstance", 0)
+                src = S.DEATH_SOURCE.get(name(k), name(k) or "unknown")
+                if src == "Ula'tek" and by in S.EGG_DEATHS:
+                    src = "Carrying eggs"
+                note = ""
+                if by == "Melee":
+                    hist = sorted(melee.get((fid, k, ki), []))
+                    if src == "Vipers":
+                        v = vip.get((fid, k, ki))
+                        note = "egg " + S.VIPER_FROM.get(v["cause"], v["cause"]) if v else "Viper not matched to an egg"
+                    elif tank(p):
+                        note = "on the tank"
+                    else:
+                        tanked = [t for t, q in hist if tank(q) and t < sec]
+                        if not tanked:
+                            note = "no tank had picked it up"
+                        elif sec - tanked[-1] <= 10:
+                            note = "turned on a non-tank when the tank left it"
+                        else:
+                            note = "reached a non-tank before the tank"
+                out.append({"pull": self.pull_no[fid], "player": p, "t": round(sec, 1), "by": by,
+                            "src": src, "note": note})
+        return out
 
     # ---- everything for the page ----
 

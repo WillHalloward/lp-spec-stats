@@ -73,13 +73,23 @@ def tables(a: Analysis, d: dict) -> dict:
     T["pulls"] = {"cols": ["Pull", "Fight", "Length", "Boss", "Reached", "Wipe from", "Relocated", "Vipers, eggs 1",
                            "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows}
 
+    deaths = d["extras"]["deaths"]
+    who = lambda v: ", ".join(f"{p} {n}" for p, n in Counter(x["player"] for x in v).most_common())
+    bysrc = defaultdict(list)
+    for x in deaths:
+        bysrc[x["src"]].append(x)
+    src_order = sorted(bysrc, key=lambda k: -len(bysrc[k]))
+    T["death_src"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls"],
+                      "rows": [[k, len(bysrc[k]), f"{len(bysrc[k]) / len(deaths):.0%}", len({x["pull"] for x in bysrc[k]})]
+                               for k in src_order],
+                      "total": ["All", len(deaths), "100%", len({x["pull"] for x in deaths})]}
     ded = defaultdict(list)
-    for x in d["extras"]["deaths"]:
-        ded[x["by"]].append(x)
-    T["deaths"] = {"cols": ["Killed by", "Deaths", "Pulls", "Who (times)"],
-                   "rows": [[k, len(v), len({x["pull"] for x in v}),
-                             ", ".join(f"{p} {n}" for p, n in Counter(x["player"] for x in v).most_common())]
-                            for k, v in sorted(ded.items(), key=lambda kv: -len(kv[1]))]}
+    for x in deaths:
+        ded[(x["src"], x["by"], x["note"])].append(x)
+    T["deaths"] = {"cols": ["Source", "Ability", "What happened", "Deaths", "Pulls", "Who (times)"],
+                   "rows": [[k[0], k[1], k[2] or "–", len(v), ", ".join(str(n) for n in sorted({x["pull"] for x in v})), who(v)]
+                            for k, v in sorted(ded.items(), key=lambda kv: (src_order.index(kv[0][0]), -len(kv[1])))],
+                   "wrapcols": [5]}
 
     # ---------- eggs ----------
     car = d["carries"]
