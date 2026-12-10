@@ -144,6 +144,9 @@ td.cellwrap{white-space:normal;min-width:220px}
   padding:6px 16px 4px;border:1px solid var(--rule);border-bottom:none;border-radius:4px 4px 0 0;
   background:var(--surface);color:var(--ink-2);cursor:pointer}
 .tabs button.on{background:var(--accent);color:var(--ground);border-color:var(--accent)}
+.tabs.sub{position:static;border-bottom-width:2px;margin:0 0 6px}
+.tabs.sub button{font-size:17px;padding:4px 12px 3px}
+.group{display:none;flex-direction:column}.group.on{display:flex}
 .panel{display:none;flex-direction:column;gap:44px}.panel.on{display:flex}
 .phase-h{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;letter-spacing:.02em;
   border-bottom:3px solid var(--accent);padding-bottom:6px;margin-top:10px}
@@ -191,10 +194,14 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
   <div class="tile"><span class="lab">Best amp</span><span class="n">12.0%</span><span class="muted">pull 38, boss to 70.6%</span></div>
 </div>
 
+<!-- Top tabs are the night plus one per phase; a phase holds its own row of
+     section tabs. To add a phase: a top button data-g="p2", a div.group
+     id="grp-p2" with its own nav.tabs.sub and panels (panel ids stay unique). -->
 <nav class="tabs" id="tabs">
-  <button data-t="night">The night</button><button data-t="eggs">Eggs</button><button data-t="waves">Waves</button><button data-t="soaks">Coils soaks</button><button data-t="wretch">The Wretch</button><button data-t="heart">Heart burn</button><button data-t="more">More</button>
+  <button data-g="night">The night</button><button data-g="p1">Phase 1</button>
 </nav>
 
+<div class="group" id="grp-night">
 <div class="panel" id="tab-night">
 <section>
   <div class="head"><h2>The pulls</h2>
@@ -208,7 +215,12 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
   <div class="tblwrap"><table data-t="deaths"></table></div>
 </section>
 </div>
+</div>
 
+<div class="group" id="grp-p1">
+<nav class="tabs sub">
+  <button data-t="eggs">Eggs</button><button data-t="waves">Waves</button><button data-t="soaks">Coils soaks</button><button data-t="wretch">The Wretch</button><button data-t="heart">Heart burn</button><button data-t="more">More</button>
+</nav>
 <div class="panel" id="tab-eggs">
 <h2 class="phase-h">The eggs</h2>
 <section>
@@ -318,6 +330,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
   <div class="tblwrap"><table data-t="rawlings"></table></div>
 </section>
 </div>
+</div>
 
 <footer>Built from Warcraft Logs report m8CMQpJnrWBZh3xV. Research and the hotfix history behind these rules: report_builders/ulatek/MYTHIC.md.</footer>
 </div>
@@ -352,15 +365,26 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
   if(!t.rows.length)h+=`<tr><td class="l muted" colspan="${t.cols.length}">nothing this night</td></tr>`;
   tb.innerHTML=h+'</tbody>';
 });
-const tabs=[...document.querySelectorAll('#tabs button')];
-function show(k,scroll){
-  if(!tabs.some(b=>b.dataset.t===k))k=tabs[0].dataset.t;
-  tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===k));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='tab-'+k));
+// Hash is "group/section" (#p1/eggs), or a bare group or section name.
+const groups=[...document.querySelectorAll('#tabs button')].map(b=>b.dataset.g);
+const subs=g=>[...document.querySelectorAll(`#grp-${g} .tabs.sub button`)].map(b=>b.dataset.t);
+const last={};
+function show(h,scroll){
+  let [g,t]=h.split('/');
+  if(!groups.includes(g)){ t=g; g=groups.find(x=>subs(x).includes(t))||groups[0]; }
+  const ss=subs(g);
+  if(ss.length){ if(!ss.includes(t))t=last[g]||ss[0]; last[g]=t; } else t=g;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  document.querySelectorAll('.group').forEach(x=>x.classList.toggle('on',x.id==='grp-'+g));
+  document.querySelectorAll(`#grp-${g} .tabs.sub button`).forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll(`#grp-${g} .panel`).forEach(p=>p.classList.toggle('on',p.id==='tab-'+t));
   if(scroll)document.getElementById('tabs').scrollIntoView();
+  return ss.length?g+'/'+t:g;
 }
-tabs.forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t);}));
-show(location.hash.slice(1));
+const go=h=>history.replaceState(null,'','#'+show(h));
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.g)));
+document.querySelectorAll('.tabs.sub button').forEach(b=>b.addEventListener('click',()=>go(b.closest('.group').id.slice(4)+'/'+b.dataset.t)));
+show(decodeURIComponent(location.hash.slice(1)));
 })();
 </script>
 
