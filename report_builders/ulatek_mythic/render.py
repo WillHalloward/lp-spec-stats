@@ -1,0 +1,342 @@
+"""Turn the analysis into the page: every table is built here as rows, and
+the page's script only draws them. Every number the prose says is a token."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from . import spells as S
+from .analyze import Analysis
+
+TEMPLATE = Path(__file__).parent / "template.html"
+CSS = Path(__file__).parents[1] / "twin_fangs" / "template.html"
+
+FATE_LABEL = {
+    "soaked": "Broken in a Coils soak",
+    "wave": "Hatched: wave",
+    "pool": "Hatched: venom pool",
+    "collision": "Hatched: touched a carrier",
+    "died, egg hatched": "Carrier died, egg hatched",
+    "died": "Carrier died, no hatch",
+    "hatched, cause not logged": "Hatched, cause not logged",
+    "pull ended": "Still carried at the end",
+    "other": "Came off, no cause logged",
+}
+
+
+def _big(x: float) -> str:
+    return f"{x / 1e6:.1f}M" if x >= 1e6 else f"{round(x / 1e3)}k" if x >= 1e3 else f"{round(x)}"
+
+
+def _pct(a, b) -> str:
+    return f"{round(100 * a / b)}%" if b else "–"
+
+
+def _med(xs):
+    xs = sorted(x for x in xs if x is not None)
+    return xs[len(xs) // 2] if xs else None
+
+
+def _who(a: Analysis, p: str) -> dict:
+    """A player cell: name, class colour, role."""
+    a_ = a.actors[a.players[p]["id"]]
+    return {"p": p, "cls": a_.get("subType", ""), "role": a.role.get(p, "")}
+
+
+def _heat(v, hi, kind="bad"):
+    """A grid cell: the value and how strongly to shade it (0..1)."""
+    if v in (None, 0):
+        return {"v": "" if v is None else "·", "h": 0, "k": kind}
+    return {"v": v, "h": round(min(1.0, v / hi), 2) if hi else 0, "k": kind}
+
+
+def tables(a: Analysis, d: dict) -> dict:
+    T: dict = {}
+    pulls = d["pulls"]
+    fight_of = {p["pull"]: p["fid"] for p in pulls}
+    plist = [p["pull"] for p in pulls]
+    order = sorted(a.players, key=lambda p: ({"tank": 0, "healer": 1}.get(a.role.get(p), 2), p))
+    heart = {h["pull"]: h for h in d["heart"]["pulls"]}
+
+    # ---------- the night ----------
+    rows = []
+    for p in pulls:
+        h = heart.get(p["pull"])
+        reach = "stage two" if p["s2_clean"] else ("amp" if h else "stage one")
+        rows.append([p["pull"], p["fid"], f"{p['dur']:.0f}s", f"{p['pct']:.1f}%", reach,
+                     f"{p['wipe']:.0f}s" if p["wipe"] is not None else "–", "right" if p["side"] == "R" else "left",
+                     p["vipers1"], p["vipers2"],
+                     f"{h['pre']}% → {h['post']}%" if h and h["pre"] and h["post"] else "–"])
+    T["pulls"] = {"cols": ["Pull", "Fight", "Length", "Boss", "Reached", "Wipe from", "Relocated", "Vipers, eggs 1",
+                           "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows}
+
+    ded = defaultdict(list)
+    for x in d["extras"]["deaths"]:
+        ded[x["by"]].append(x)
+    T["deaths"] = {"cols": ["Killed by", "Deaths", "Pulls", "Who (times)"],
+                   "rows": [[k, len(v), len({x["pull"] for x in v}),
+                             ", ".join(f"{p} {n}" for p, n in Counter(x["player"] for x in v).most_common())]
+                            for k, v in sorted(ded.items(), key=lambda kv: -len(kv[1]))]}
+
+    # ---------- eggs ----------
+    car = d["carries"]
+    fates = [f for f in S.FATES if any(c["fate"] == f for c in car)]
+    per = defaultdict(Counter)
+    for c in car:
+        per[c["player"]][c["fate"]] += 1
+    rows = []
+    for p in sorted(per, key=lambda p: -sum(per[p].values())):
+        n = sum(per[p].values())
+        bad = sum(per[p][f] for f in S.BAD_FATES)
+        rows.append([_who(a, p), n, *[per[p][f] or "·" for f in fates], _pct(per[p]["soaked"], n - per[p]["pull ended"]), bad])
+    tot = Counter(c["fate"] for c in car)
+    rows.append([{"p": "All", "cls": "", "role": ""}, len(car), *[tot[f] for f in fates],
+                 _pct(tot["soaked"], len(car) - tot["pull ended"]), sum(tot[f] for f in S.BAD_FATES)])
+    T["eggs_players"] = {"cols": ["Player", "Eggs carried", *[FATE_LABEL[f] for f in fates], "Broken in a soak", "Hatched by the carrier"],
+                         "rows": rows, "total": True}
+
+    rows = []
+    for n in plist:
+        cs = [c for c in car if c["pull"] == n]
+        if not cs:
+            continue
+        row = [n]
+        for st in (1, 2):
+            x = [c for c in cs if c["set"] == st]
+            cnt = Counter(c["fate"] for c in x)
+            row += [len(x) or "·", cnt["soaked"] or "·", sum(cnt[f] for f in S.BAD_FATES) or "·",
+                    ", ".join(f"{c['player']} ({c['fate'].replace('died, egg hatched', 'died')})" for c in x if c["fate"] in S.BAD_FATES) or ""]
+        rows.append(row)
+    T["eggs_pulls"] = {"cols": ["Pull", "Eggs 1: carried", "soaked", "hatched", "who", "Eggs 2: carried", "soaked", "hatched", "who"],
+                       "rows": rows, "wrapcols": [4, 8]}
+
+    # second egg set: when they were picked up against the 113s wave
+    rows = []
+    pick2 = defaultdict(list)
+    for n in plist:
+        x = sorted(c["on"] for c in car if c["pull"] == n and c["set"] == 2)
+        if not x:
+            continue
+        p = next(q for q in pulls if q["pull"] == n)
+        rows.append([n, len(x), sum(t < 105 for t in x), sum(105 <= t < 116 for t in x), sum(t >= 116 for t in x),
+                     f"{x[-1]:.1f}s", p["vipers2"]])
+        for c in car:
+            if c["pull"] == n and c["set"] == 2:
+                pick2[c["player"]].append(c["on"])
+    T["pick2"] = {"cols": ["Pull", "Eggs picked up", "before 105s", "105–116s (the wave lands 113s)", "after 116s",
+                           "Last pickup", "Vipers from eggs 2"], "rows": rows}
+    T["pick2_players"] = {"cols": ["Player", "Second-set eggs", "Median pickup", "Picked up 105–116s"],
+                          "rows": [[_who(a, p), len(v), f"{_med(v):.1f}s", sum(105 <= t < 116 for t in v)]
+                                   for p, v in sorted(pick2.items(), key=lambda kv: _med(kv[1]))]}
+
+    vc = Counter(v["cause"] for v in d["vipers"])
+    T["vipers"] = {"cols": ["What hatched it", "Vipers", "In eggs 1", "In eggs 2"],
+                   "rows": [[k if k == "no carrier drop logged" else FATE_LABEL.get(k, k), n,
+                             sum(1 for v in d["vipers"] if v["cause"] == k and v["set"] == 1),
+                             sum(1 for v in d["vipers"] if v["cause"] == k and v["set"] == 2)] for k, n in vc.most_common()]}
+
+    sh = d["shells"]
+    rows = []
+    for st in (1, 2):
+        xs = [x for x in sh["sets"] if x["set"] == st and x["opened"]]
+        if xs:
+            rows.append([f"Eggs {st}", len(xs), f"{_med([x['first'] for x in xs])}s", f"{_med([x['median'] for x in xs])}s",
+                         f"{_med([x['last'] for x in xs])}s" if any(x["last"] for x in xs) else "–",
+                         f"{min(x['last'] for x in xs if x['last'])}s" if any(x["last"] for x in xs) else "–"])
+    T["shell_sets"] = {"cols": ["Set", "Pulls", "First shell open (median)", "Half open (median)", "All 8 open (median)", "All 8 open, fastest"],
+                       "rows": rows}
+    sp = sh["players"]
+    tot_shell = sum(v["shell"] for v in sp.values()) or 1
+    T["shell_players"] = {"cols": ["Player", "Into the shells", "Share", "Into eggs after the shell broke"],
+                          "rows": [[_who(a, p), _big(v["shell"]), _pct(v["shell"], tot_shell), _big(v["after"])]
+                                   for p, v in sorted(sp.items(), key=lambda kv: -kv[1]["shell"])]}
+
+    # ---------- waves ----------
+    wv = d["waves"]
+    wc = Counter(w["player"] for w in wv)
+    wp = defaultdict(Counter)
+    for w in wv:
+        wp[w["player"]][w["pull"]] += 1
+    mins = d["minutes"]
+    rows = []
+    for p in sorted(a.players, key=lambda p: -wc[p] / max(mins.get(p, 0), 0.1)):
+        rows.append([_who(a, p), wc[p], f"{mins.get(p, 0):.0f}", f"{wc[p] / max(mins.get(p, 0), 0.1):.2f}",
+                     len(wp[p])])
+    T["waves_players"] = {"cols": ["Player", "Waves hit by", "Minutes alive (stage one)", "Per minute alive", "Pulls hit"], "rows": rows}
+    hi = max((v for c in wp.values() for v in c.values()), default=1)
+    T["waves_grid"] = {"cols": ["Player", *plist], "grid": True,
+                       "rows": [[_who(a, p), *[_heat(wp[p][n], hi) for n in plist]] for p in order]}
+    bins = Counter(int(w["t"] // 10) * 10 for w in wv)
+    T["waves_time"] = {"cols": ["Fight time", "Wave hits", "What's going on"],
+                       "rows": [[f"{b}–{b + 10}s", bins[b], WAVE_CONTEXT.get(b, "")] for b in sorted(bins)]}
+
+    # ---------- Coils soaks ----------
+    sl = d["soaks"]["slams"]
+    rows = []
+    for n in plist:
+        x = {s["slam"]: s for s in sl if s["pull"] == n}
+        if not x:
+            continue
+        cell = lambda k: (f"{x[k]['soakers'] if x[k]['soakers'] < 8 else '8+'} · {_big(x[k]['hit'])}"
+                          + ("" if x[k]["before_wipe"] else " ✝")) if k in x else "–"
+        rows.append([n, *[cell(k) for k in (1, 2, 3, 4)], "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left"])
+    T["slams"] = {"cols": ["Pull", "Slam 1 (~40s)", "Slam 2 (~44s)", "Slam 3 (~134s, west)", "Slam 4 (~138s, east)", "Relocated"],
+                  "rows": rows}
+    ver = [v for v in d["soaks"]["verdicts"] if v["before_wipe"]]
+    rows = []
+    for p in order:
+        if p in a.flex:
+            continue
+        r = [_who(a, p), a.group.get(p) or "–"]
+        for k in (1, 2):
+            c = Counter(v["verdict"] for v in ver if v["player"] == p and v["coils"] == k)
+            r += [c["right"] or "·", c["wrong"] or "·", c["missed"] or "·"]
+        c2 = [v for v in ver if v["player"] == p and v["coils"] == 2 and not v["carrier"]]
+        by_side = {sd: Counter(v["verdict"] for v in c2 if v["side"] == sd) for sd in ("L", "R")}
+        r.append(" · ".join(f"{'left' if sd == 'L' else 'right'} {by_side[sd]['right']}/{sum(by_side[sd].values())}"
+                            for sd in ("L", "R") if by_side[sd]))
+        rows.append(r)
+    T["soak_players"] = {"cols": ["Player", "Group", "Coils 1: right", "wrong", "missed", "Coils 2: right", "wrong", "missed",
+                                  "Coils 2 non-carrier, by relocation side"], "rows": rows}
+    # first Coils: non-carriers caught in slam 1
+    c1 = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"] and v["verdict"] == "wrong")
+    c1n = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"])
+    T["soak1_wrong"] = {"cols": ["Player", "In slam 1 (the carriers')", "Of pulls"],
+                        "rows": [[_who(a, p), n, c1n[p]] for p, n in c1.most_common()]}
+
+    # ---------- the Wretch ----------
+    bh = d["bubbles"]["hits"]
+    bc = Counter(h["player"] for h in bh)
+    bd = Counter(h["player"] for h in bh if h["died"])
+    T["bubble_players"] = {"cols": ["Player", "Outside the bubble", "Died within 3s", "Per minute alive"],
+                           "rows": [[_who(a, p), n, bd[p] or "·", f"{n / max(mins.get(p, 0), 0.1):.2f}"] for p, n in bc.most_common()]}
+    T["bubble_casts"] = {"cols": ["Pull", "Fester Burst at", "Outside", "Who"],
+                         "rows": [[c["pull"], f"{c['t']:.0f}s", len(c["missed"]) or "·", ", ".join(c["missed"])]
+                                  for c in d["bubbles"]["casts"] if c["missed"]], "wrapcols": [3]}
+    wr = d["wretches"]["rows"]
+    rows = []
+    for k, (lo, hi_) in ((1, (0, 40)), (2, (60, 100))):
+        x = [w for w in wr if lo <= w["first"] < hi_]
+        if not x:
+            continue
+        killed = [w for w in x if w["killed"]]
+        rows.append([f"Wretch {k} (lands {'3s' if k == 1 else '72s'})", len(x), len(killed),
+                     f"{_med([w['last'] - w['first'] for w in killed]):.0f}s" if killed else "–",
+                     sum(1 for w in x if w["enraged"] is not None and (not w["killed"] or w["last"] > w["enraged"])),
+                     f"{_med([w['bursts'] for w in x])}"])
+    T["wretch_rows"] = {"cols": ["Add", "Pulls", "Killed", "Median life when killed", "Lived to enrage", "Median bursts cast"], "rows": rows}
+    wd = d["wretches"]["players"]
+    totw = sum(wd.values()) or 1
+    T["wretch_players"] = {"cols": ["Player", "Damage to Wretches", "Share"],
+                           "rows": [[_who(a, p), _big(v), _pct(v, totw)] for p, v in sorted(wd.items(), key=lambda kv: -kv[1]) if v > 0]}
+
+    # ---------- the heart ----------
+    hp = d["heart"]["pulls"]
+    T["heart_pulls"] = {"cols": ["Pull", "Up at 145s", "Window", "Damage", "On the heart", "On the body", "Boss before", "Boss after", "Amp did"],
+                        "rows": [[h["pull"], h["alive"], f"{h['dur']:.0f}s", _big(h["dmg"]), _big(h["heart"]), _big(h["boss"]),
+                                  f"{h['pre']}%" if h["pre"] else "–", f"{h['post']}%" if h["post"] else "–",
+                                  f"{h['pre'] - h['post']:.1f}%" if h["pre"] and h["post"] else "–"]
+                                 for h in sorted(hp, key=lambda h: h["pull"])]}
+    pp = d["heart"]["per_pull"]
+    full = [h["pull"] for h in hp if h["alive"] >= 16]
+    stats = {}
+    for p in a.players:
+        vals = [(sum(pp[str(n)][p]) if str(n) in pp else sum(pp[n][p])) for n in full
+                if (pp.get(str(n)) or pp.get(n) or {}).get(p)]
+        if vals:
+            stats[p] = vals
+    T["heart_players"] = {"cols": ["Player", "Windows (16+ up)", "Median", "Best", "On the heart, share of own"],
+                          "rows": []}
+    for p, v in sorted(stats.items(), key=lambda kv: -_med(kv[1])):
+        hh = sum((pp.get(str(n)) or pp.get(n))[p][0] for n in full if (pp.get(str(n)) or pp.get(n) or {}).get(p))
+        T["heart_players"]["rows"].append([_who(a, p), len(v), _big(_med(v)), _big(max(v)), _pct(hh, sum(v))])
+    hi = max((sum(x) for n in full for x in (pp.get(str(n)) or pp.get(n)).values()), default=1)
+    T["heart_grid"] = {"cols": ["Player", *full], "grid": True,
+                       "rows": [[_who(a, p), *[{"v": _big(sum((pp.get(str(n)) or pp.get(n))[p])), "h": round(sum((pp.get(str(n)) or pp.get(n))[p]) / hi, 2), "k": "good"}
+                                               if (pp.get(str(n)) or pp.get(n) or {}).get(p) else {"v": "", "h": 0, "k": "good"} for n in full]]
+                                for p in order if p in stats]}
+
+    # ---------- the rest ----------
+    tb = d["extras"]["toxic_burn"]
+    T["toxic_burn"] = {"cols": ["Player", "Toxic Burn stacks taken"], "rows": [[_who(a, p), n] for p, n in sorted(tb.items(), key=lambda kv: -kv[1])]}
+    T["wrath"] = {"cols": ["Pull", "At", "Players hit"], "rows": [[w["pull"], f"{w['t']}s", w["hit"]] for w in d["extras"]["wrath_fails"]]}
+    re_ = d["extras"]["rawlings_enraged"]
+    T["rawlings"] = {"cols": ["Pull", "Rawlings that enraged", "Acidic Expulsions cast"],
+                     "rows": [[n, re_.get(n) or re_.get(str(n)) or "·", d["extras"]["expulsions"].get(n) or d["extras"]["expulsions"].get(str(n)) or "·"]
+                              for n in plist if (re_.get(n) or re_.get(str(n)))]}
+    return T
+
+
+WAVE_CONTEXT = {
+    30: "tail waves 35s",
+    50: "big wave cast lands 56s",
+    60: "tail waves",
+    110: "big wave lands 113s, tail waves 113–116s",
+    120: "tail waves 123s, Coils 127s",
+    130: "tail waves 129s, slams 134/138s",
+    140: "tail waves 141s, amp",
+    150: "tail waves 154s",
+}
+
+
+def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -> dict:
+    pulls = d["pulls"]
+    car = d["carries"]
+    fate = Counter(c["fate"] for c in car)
+    ended = len(car) - fate["pull ended"]
+    best = min(pulls, key=lambda p: p["pct"])
+    heart = d["heart"]["pulls"]
+    sl = [s for s in d["soaks"]["slams"]]
+    s2 = [s for s in sl if s["slam"] == 2]
+    ver = [v for v in d["soaks"]["verdicts"] if v["before_wipe"]]
+    v2 = [v for v in ver if v["coils"] == 2 and not v["carrier"]]
+    v1 = [v for v in ver if v["coils"] == 1 and not v["carrier"]]
+    hp = [h for h in heart if h["pre"] and h["post"]]
+    bestamp = max(hp, key=lambda h: h["pre"] - h["post"]) if hp else None
+    p2 = [p for p in pulls if p["vipers2"] == 0 and any(c["pull"] == p["pull"] and c["set"] == 2 for c in car)]
+    return {
+        "report": a.code, "night_title": night_title, "date_long": date_long, "pulls": len(pulls),
+        "zone": a.meta["zone"]["name"], "raiders": len(a.players),
+        "best_pull": best["pull"], "best_fight": best["fid"], "best_pct": f"{best['pct']:.1f}",
+        "s2_pulls": sum(p["s2_clean"] for p in pulls),
+        "minutes": round(sum(p["dur"] for p in pulls) / 60),
+        "eggs": len(car), "eggs_soaked": fate["soaked"], "eggs_soaked_pct": _pct(fate["soaked"], ended),
+        "eggs_bad": sum(fate[f] for f in S.BAD_FATES), "eggs_wave": fate["wave"], "eggs_pool": fate["pool"],
+        "eggs_coll": fate["collision"], "eggs_died": fate["died"] + fate["died, egg hatched"],
+        "eggs_died_hatch": fate["died, egg hatched"],
+        "vipers": len(d["vipers"]), "vipers_nolog": sum(v["cause"] == "no carrier drop logged" for v in d["vipers"]),
+        "vipers2_zero": ", ".join(str(p["pull"]) for p in p2) or "none",
+        "waves": len(d["waves"]),
+        "slam2_floor": sum(s["soakers"] >= 8 for s in s2), "slam2_n": len(s2),
+        "slam2_med": _med([s["soakers"] for s in s2]),
+        "c1_wrong": sum(v["verdict"] == "wrong" for v in v1), "c1_n": len(v1),
+        "c2_right": sum(v["verdict"] == "right" for v in v2), "c2_wrong": sum(v["verdict"] == "wrong" for v in v2),
+        "c2_missed": sum(v["verdict"] == "missed" for v in v2), "c2_pulls": len({v["pull"] for v in v2}),
+        "bubbles": len(d["bubbles"]["hits"]), "bubble_casts": len(d["bubbles"]["casts"]),
+        "flex": ", ".join(sorted(a.flex)) or "nobody",
+        "amp_best": f"{bestamp['pre'] - bestamp['post']:.1f}" if bestamp else "–",
+        "amp_best_pull": bestamp["pull"] if bestamp else "–",
+        "amp_best_post": bestamp["post"] if bestamp else "–",
+        "heart_pulls": len(heart), "heart_full": sum(h["alive"] >= 16 for h in heart),
+        "wrath_fails": len(d["extras"]["wrath_fails"]),
+        "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),
+    }
+
+
+def render(T: dict, roster_cls: dict, tok: dict) -> str:
+    src = TEMPLATE.read_text(encoding="utf-8")
+    css_src = CSS.read_text(encoding="utf-8")
+    src = src.replace("__SHARED_CSS__", css_src[css_src.index('<link rel="stylesheet"'): css_src.index("</style>")])
+
+    def sub(m):
+        key = m.group(1)
+        if key not in tok:
+            raise KeyError(f"template token {{{{{key}}}}} has no value")
+        return str(tok[key])
+
+    out = re.sub(r"\{\{(\w+)\}\}", sub, src)
+    blob = json.dumps({"T": T}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return out.replace("__PAYLOAD__", blob)

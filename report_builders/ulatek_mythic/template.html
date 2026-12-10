@@ -1,0 +1,209 @@
+<title>Ula'tek Mythic</title>
+__SHARED_CSS__
+.tabs{display:flex;flex-wrap:wrap;gap:2px;position:sticky;top:0;z-index:5;background:var(--ground);
+  border-bottom:3px solid var(--accent);margin:0 0 6px;padding-top:6px}
+.tabs button{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;letter-spacing:.02em;
+  padding:6px 16px 4px;border:1px solid var(--rule);border-bottom:none;border-radius:4px 4px 0 0;
+  background:var(--surface);color:var(--ink-2);cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--ground);border-color:var(--accent)}
+.panel{display:none;flex-direction:column;gap:44px}.panel.on{display:flex}
+.phase-h{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;letter-spacing:.02em;
+  border-bottom:3px solid var(--accent);padding-bottom:6px;margin-top:10px}
+table.grid td{min-width:28px}
+td.wrap{white-space:normal;min-width:200px;text-align:left}
+tr.total td{font-weight:600;border-top:2px solid var(--rule)}
+details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px}
+</style>
+<div class="wrap">
+<header>
+  <div class="lab">Warcraft Logs {{report}} &middot; Mythic</div>
+  <h1>Ula&rsquo;tek, {{pulls}} pulls,<br>stage one under the microscope</h1>
+  <div class="rule"></div>
+  <p>The eggs, the waves, the Spectral Coils soaks, the Wretch&rsquo;s bubbles, the heart burn and the rest, pull by pull and player by player. {{night_title}}, {{date_long}}.</p>
+  <div class="meta">
+    <span>{{zone}} &middot; Mythic</span><span>{{raiders}} raiders</span>
+    <span>best: pull {{best_pull}}, {{best_pct}}%</span><span>{{minutes}} minutes on the boss</span>
+    <span><a href="https://www.warcraftlogs.com/reports/{{report}}">open the log</a></span>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="lab">Best pull</span><span class="n">#{{best_pull}}<small> {{best_pct}}%</small></span><span class="muted">log fight {{best_fight}}; {{s2_pulls}} pulls reached stage two</span></div>
+  <div class="tile"><span class="lab">Eggs broken in a soak</span><span class="n">{{eggs_soaked}}<small> / {{eggs}}</small></span><span class="muted">{{eggs_bad}} hatched by their carrier</span></div>
+  <div class="tile"><span class="lab">Vipers in stage one</span><span class="n">{{vipers}}</span><span class="muted">{{vipers_nolog}} with no carrier drop logged</span></div>
+  <div class="tile"><span class="lab">Second slam fully soaked</span><span class="n">{{slam2_floor}}<small> / {{slam2_n}}</small></span><span class="muted">median {{slam2_med}} soakers; 8 is the floor</span></div>
+  <div class="tile"><span class="lab">Waves taken</span><span class="n">{{waves}}</span><span class="muted">stage one, before the wipe</span></div>
+  <div class="tile"><span class="lab">Best amp</span><span class="n">{{amp_best}}%</span><span class="muted">pull {{amp_best_pull}}, boss to {{amp_best_post}}%</span></div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-t="night">The night</button><button data-t="eggs">Eggs</button><button data-t="waves">Waves</button><button data-t="soaks">Coils soaks</button><button data-t="wretch">The Wretch</button><button data-t="heart">Heart burn</button><button data-t="more">More</button>
+</nav>
+
+<div class="panel" id="tab-night">
+<section>
+  <div class="head"><h2>The pulls</h2>
+  <p>Pull numbers count pulls on this boss; <b>Fight</b> is the log&rsquo;s own number. <b>Wipe from</b> is the first death of the first run of four deaths inside eight seconds that the raid never recovered from (no twenty seconds without a death afterwards); everything on this page stops counting there unless a table says otherwise. <b>Relocated</b> is where Ula&rsquo;tek moved at 77s. <b>Reached</b>: amp means the heart opened at 145s; stage two only counts if it started before the wipe.</p></div>
+  <div class="tblwrap"><table data-t="pulls"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Deaths before the wipe</h2>
+  <p>Every death before its pull&rsquo;s wipe started, by the killing blow.</p></div>
+  <div class="tblwrap"><table data-t="deaths"></table></div>
+</section>
+</div>
+
+<div class="panel" id="tab-eggs">
+<h2 class="phase-h">The eggs</h2>
+<section>
+  <div class="head"><h2>Every egg carried, and how it ended</h2>
+  <p>An egg is carried from Noxious Shell going on to it coming off. How it ended is read off what hit the carrier at that instant: <b>broken in a soak</b> is a Spectral Coils slam (Soul Constrictor lands with it), which is the job; <b>wave</b> is a Caustic Waves hit; <b>venom pool</b> is Deadly Venom, the poison around the platform (inferred from where it hits: a median 50 yards out); <b>touched a carrier</b> is Noxious Splash, two carriers within 3 yards. Every one of those hatches a Viper. A carrier who died drops the egg; whether it hatched is read off Putrid Membrane going on the raid at that moment. {{eggs}} eggs carried; {{eggs_soaked}} broken in a soak ({{eggs_soaked_pct}}), {{eggs_wave}} hatched by a wave, {{eggs_coll}} by two carriers touching, {{eggs_pool}} in the pool, and {{eggs_died}} dropped by a carrier who died ({{eggs_died_hatch}} of them hatched).</p></div>
+  <div class="tblwrap"><table data-t="eggs_players"></table></div>
+  <details class="lgwrap"><summary>Per pull</summary><div class="tblwrap"><table data-t="eggs_pulls"></table></div></details>
+</section>
+<section>
+  <div class="head"><h2>The second set against the 113s wave</h2>
+  <p>The second eggs land at about 80s. The big Caustic Waves cast lands at 113.0s, and tail waves follow at 113&ndash;116s. Eggs still being picked up then are carried straight into waves. Pulls with no Viper from the second set: {{vipers2_zero}}.</p></div>
+  <div class="tblwrap"><table data-t="pick2"></table></div>
+  <details class="lgwrap"><summary>Per player, second set</summary><div class="tblwrap"><table data-t="pick2_players"></table></div></details>
+</section>
+<section>
+  <div class="head"><h2>Vipers</h2>
+  <p>Every Viper in stage one, matched one to one to the latest carried egg that came off badly in the four seconds before it. {{vipers_nolog}} of {{vipers}} hatched with no carrier event at all: an egg still on the floor caught by a wave is the likely case, but the log doesn&rsquo;t show it, so no cause is named for those.</p></div>
+  <div class="tblwrap"><table data-t="vipers"></table></div>
+</section>
+<section>
+  <div class="head"><h2>The shells</h2>
+  <p>Each egg lands with Hardened, a 4,618,191 absorb, and can&rsquo;t be picked up until it&rsquo;s gone. Times are from the eggs landing (about 10s and 80s). Damage into the eggs after the shell broke does nothing useful.</p></div>
+  <div class="tblwrap"><table data-t="shell_sets"></table></div>
+  <div class="tblwrap"><table data-t="shell_players"></table></div>
+</section>
+</div>
+
+<div class="panel" id="tab-waves">
+<h2 class="phase-h">Caustic Waves</h2>
+<section>
+  <div class="head"><h2>Waves taken</h2>
+  <p>One wave is one Caustic Waves hit (the DoT ticks after it aren&rsquo;t counted), on a living player, in stage one, before the wipe. Per minute alive, so a player who died early isn&rsquo;t flattered. {{waves}} waves taken.</p></div>
+  <div class="tblwrap"><table data-t="waves_players"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Per pull</h2></div>
+  <div class="tblwrap"><table data-t="waves_grid"></table></div>
+</section>
+<section>
+  <div class="head"><h2>When they hit</h2></div>
+  <div class="tblwrap"><table data-t="waves_time"></table></div>
+</section>
+</div>
+
+<div class="panel" id="tab-soaks">
+<h2 class="phase-h">Spectral Coils soaks</h2>
+<section>
+  <div class="head"><h2>Soakers per slam</h2>
+  <p>Every slam hits the whole raid for 733,397 less 5% per soaker, down to 440,038 at eight. The hit size therefore gives the soaker count exactly. Each cell is soakers &middot; the hit (8+ is fully soaked). &#x271D; = after the wipe had started. The second slam of the first Coils was fully soaked {{slam2_floor}} times in {{slam2_n}}.</p></div>
+  <div class="tblwrap"><table data-t="slams"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Who soaked what</h2>
+  <p>The plan: on the first Coils the egg carriers take the first slam and everyone else the second; on the second Coils groups 1 and 3 take the soak further from Ula&rsquo;tek, groups 2 and 4 the closer one, carriers included. The second Coils lands west then east every pull; which one is far depends on where she relocated at 77s. Soaking is read off Soul Constrictor. <b>Wrong</b> is the other soak, <b>missed</b> is neither. Tanks aren&rsquo;t scored. Before the wipe only.</p>
+  <p>First Coils: non-carriers in the carriers&rsquo; slam {{c1_wrong}} times out of {{c1_n}}; each one can&rsquo;t count for the second slam. Second Coils (non-carriers, {{c2_pulls}} pulls): {{c2_right}} right, {{c2_wrong}} in the wrong soak, {{c2_missed}} in neither.</p></div>
+  <div class="tblwrap"><table data-t="soak_players"></table></div>
+  <details class="lgwrap"><summary>First Coils: non-carriers caught in slam 1</summary><div class="tblwrap"><table data-t="soak1_wrong"></table></div></details>
+</section>
+</div>
+
+<div class="panel" id="tab-wretch">
+<h2 class="phase-h">The Wretch</h2>
+<section>
+  <div class="head"><h2>Bubbles missed</h2>
+  <p>Fester Burst hits everyone more than 10 yards from the Wretch. A hit (not a tick of the DoT after it) is a player outside the bubble. {{bubbles}} hits over {{bubble_casts}} bursts, stage one, before the wipe; {{flex}} on the tail isn&rsquo;t counted.</p></div>
+  <div class="tblwrap"><table data-t="bubble_players"></table></div>
+  <details class="lgwrap"><summary>Every burst somebody missed</summary><div class="tblwrap"><table data-t="bubble_casts"></table></div></details>
+</section>
+<section>
+  <div class="head"><h2>The Wretches</h2>
+  <p>A Wretch wakes 20s after it lands and enrages with Boiling Venom 50s after it lands (twice the damage, its Fester Burst included). Killed means a killing blow is logged.</p></div>
+  <div class="tblwrap"><table data-t="wretch_rows"></table></div>
+  <div class="tblwrap"><table data-t="wretch_players"></table></div>
+</section>
+</div>
+
+<div class="panel" id="tab-heart">
+<h2 class="phase-h">The heart burn</h2>
+<section>
+  <div class="head"><h2>The amp, pull by pull</h2>
+  <p>Rage of the Shackled opens the Venomous Heart at 145.5s for 20s; it shares health with Ula&rsquo;tek and takes double damage. The window is found as in the heroic page, from the damage landing on the heart. {{heart_pulls}} pulls reached it, {{heart_full}} with 16 or more players up. The best amp took {{amp_best}}% off on pull {{amp_best_pull}}.</p></div>
+  <div class="tblwrap"><table data-t="heart_pulls"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Who burns the window</h2>
+  <p>Damage inside the window, onto the heart and the body together (pets in their owner&rsquo;s total), on the pulls with 16 or more up.</p></div>
+  <div class="tblwrap"><table data-t="heart_players"></table></div>
+  <div class="tblwrap"><table data-t="heart_grid"></table></div>
+</section>
+</div>
+
+<div class="panel" id="tab-more">
+<h2 class="phase-h">The rest</h2>
+<section>
+  <div class="head"><h2>Toxic Incubation</h2>
+  <p>A spectral Ula&rsquo;tek streams venom at the Wretch at 15s and 84s; a player standing in it blocks it and stacks Toxic Burn. Stacks taken in stage one.</p></div>
+  <div class="tblwrap"><table data-t="toxic_burn"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Mother&rsquo;s Wrath missed</h2>
+  <p>The tank has to be back in the red pool when it lands (27s and 97s); otherwise it hits the whole raid. {{wrath_fails}} misses.</p></div>
+  <div class="tblwrap"><table data-t="wrath"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Rawlings left to enrage</h2>
+  <p>Breaking a carried egg in a soak makes a Rawling. They enrage after 25s and can then cast Acidic Expulsion on the raid. {{rawlings_enraged}} enraged over the night.</p></div>
+  <div class="tblwrap"><table data-t="rawlings"></table></div>
+</section>
+</div>
+
+<footer>Built from Warcraft Logs report {{report}}. Research and the hotfix history behind these rules: report_builders/ulatek/MYTHIC.md.</footer>
+</div>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('payload').textContent);
+function cellHTML(c){
+  if(c&&typeof c==='object'&&'p' in c){
+    const col=c.cls?`var(--cls-${c.cls})`:'var(--ink)';
+    const r=c.role?`<span class="role">${c.role==='healer'?'H':c.role==='tank'?'T':'D'}</span>`:'';
+    return `${r}<span style="color:${col}">${c.p}</span>`;
+  }
+  return c===null||c===undefined?'':String(c);
+}
+document.querySelectorAll('table[data-t]').forEach(tb=>{
+  const t=D.T[tb.dataset.t]; if(!t)return;
+  if(t.grid)tb.classList.add('grid');
+  const wrap=new Set(t.wrapcols||[]);
+  let h='<thead><tr>'+t.cols.map((c,i)=>`<th class="${i===0?'l':''}">${c}</th>`).join('')+'</tr></thead><tbody>';
+  t.rows.forEach((r,ri)=>{
+    const tot=t.total&&ri===t.rows.length-1;
+    h+=`<tr class="${tot?'total':''}">`+r.map((c,i)=>{
+      if(c&&typeof c==='object'&&'h' in c){
+        const col=c.k==='good'?'var(--s3)':'var(--crit)';
+        const bg=c.h?`background:color-mix(in srgb,${col} ${Math.round(12+c.h*55)}%,var(--surface))`:'';
+        return `<td style="${bg}">${c.v}</td>`;
+      }
+      return `<td class="${i===0?'l':''}${wrap.has(i)?' wrap':''}">${cellHTML(c)}</td>`;
+    }).join('')+'</tr>';
+  });
+  if(!t.rows.length)h+=`<tr><td class="l muted" colspan="${t.cols.length}">nothing this night</td></tr>`;
+  tb.innerHTML=h+'</tbody>';
+});
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(k,scroll){
+  if(!tabs.some(b=>b.dataset.t===k))k=tabs[0].dataset.t;
+  tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===k));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='tab-'+k));
+  if(scroll)document.getElementById('tabs').scrollIntoView();
+}
+tabs.forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t);}));
+show(location.hash.slice(1));
+})();
+</script>

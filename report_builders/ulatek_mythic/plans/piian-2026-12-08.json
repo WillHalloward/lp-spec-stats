@@ -1,0 +1,90 @@
+{
+  "_note": "Raid groups for Piian's Mid-Pressure, Ula'tek Mythic, 8 Dec (from the raid-frame screenshot; columns are groups 1-4). Spectral Coils plan: first Coils, egg carriers take the first slam (40.3s) and everyone else the second (43.9s). Second Coils, groups 1 and 3 take the soak further from Ula'tek, groups 2 and 4 the closer one. The second-Coils slams land west (134.3s) then east (137.9s) every pull; Ula'tek sits east after a Submerge pull and west otherwise, so which slam is far flips with her side. Tanks: Vesemirr (G1), Laradendusk (G2, on the tail, never soaks; flex). Carrier ranges are pull numbers on this boss (log fights 20-21 were not Ula'tek, so fight 22 is pull 20 and fight 40 is pull 38).",
+  "groups": {
+    "1": [
+      "Vesemirr",
+      "Aelyssar",
+      "Niydra",
+      "Piiaan",
+      "Wuschle"
+    ],
+    "2": [
+      "Laradendusk",
+      "Huibalast",
+      "Indris",
+      "Monkeydgarp",
+      "Valanarr"
+    ],
+    "3": [
+      "Alfi",
+      "Angiê",
+      "Mattiseppo",
+      "Шамшыммыч",
+      "Morphinetime"
+    ],
+    "4": [
+      "Angryde",
+      "Backtospawn",
+      "Iylenvur",
+      "Taranus",
+      "Aeonara"
+    ]
+  },
+  "flex": [
+    "Laradendusk"
+  ],
+  "coils2": {
+    "far": [
+      1,
+      3
+    ],
+    "near": [
+      2,
+      4
+    ]
+  },
+  "carriers": [
+    {
+      "pulls": "1-17",
+      "players": [
+        "Aeonara",
+        "Alfi",
+        "Huibalast",
+        "Iylenvur",
+        "Mattiseppo",
+        "Niydra",
+        "Piiaan",
+        "Шамшыммыч"
+      ],
+      "about": "pulls 2-3 mixed; Indris in for Niydra on 12"
+    },
+    {
+      "pulls": "18-31",
+      "players": [
+        "Aeonara",
+        "Alfi",
+        "Huibalast",
+        "Iylenvur",
+        "Mattiseppo",
+        "Morphinetime",
+        "Piiaan",
+        "Шамшыммыч"
+      ],
+      "about": "Niydra swapped off; Aelyssar on 18-19, Morphinetime (Evoker) from 20"
+    },
+    {
+      "pulls": "32-38",
+      "players": [
+        "Alfi",
+        "Angryde",
+        "Huibalast",
+        "Iylenvur",
+        "Mattiseppo",
+        "Piiaan",
+        "Taranus",
+        "Шамшыммыч"
+      ],
+      "about": "Aeonara and Morphinetime swapped off, Angryde and Taranus on"
+    }
+  ]
+}

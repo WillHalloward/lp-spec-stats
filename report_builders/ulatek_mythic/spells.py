@@ -1,0 +1,57 @@
+"""Ids and constants the Mythic analysis keys off.
+
+Ability ids are the ones this encounter logs on Mythic (8 Dec 2026). Several
+names are shared by more than one id (four Caustic Waves, three Spectral
+Coils), so the id is the key here, not the name. See ../ulatek/MYTHIC.md.
+"""
+
+# NPC names (resolved to actor ids from the report).
+SPAWN = "Blightscale Spawn"  # the eggs
+WRETCH = "Blightscale Wretch"
+VIPER = "Blightscale Viper"
+RAWLING = "Blightscale Rawling"
+
+# Abilities
+NOXIOUS_SHELL = 1307612  # debuff: carrying an egg
+NOXIOUS_SPLASH = 1307635  # two carriers within 3 yd
+SOUL_CONSTRICTOR = 1300685  # soaked a Spectral Coils slam
+COILS_DMG = 1287265  # the slam's raid-wide hit
+CAUSTIC_WAVES = 1292403  # the wave's hit (and its DoT, as ticks)
+DEADLY_VENOM = 1297338  # the venom pool around the platform (inferred from where it hits)
+PUTRID_MEMBRANE = 1301268  # raid-wide DoT each time a Viper hatches
+FESTER_BURST = 1310763  # Wretch bubble; a hit (not a tick) = outside it
+FESTER_CAST = 1310763
+HARDENED = 1299650  # the egg's shell, a buff on the egg
+TOXIC_BURN = 1302842  # stood in Toxic Incubation
+MOTHERS_WRATH_FAIL = 1301122  # nobody in the pool: raid-wide
+WRETCH_AWAKE = 1315342  # Wretch buff 20s after it lands
+WRETCH_ENRAGE = 1315343  # Boiling Venom on the Wretch, 50s after it lands
+RAWLING_ENRAGE = 1313757  # Boiling Venom on a Rawling, 25s after it spawns
+ACIDIC_EXPULSION = 1313531  # an enraged add's raid DoT
+SUBMERGE = 1292566  # logged only when she relocates to the +x side
+RAGE_OF_THE_SHACKLED = 1286860
+HATCHING_DOOM = 1306862  # stage two's first cast
+
+# The fixed stage-one clock (seconds from pull).
+SLAMS = [(1, 40.3), (2, 43.9), (3, 134.3), (4, 137.9)]  # Spectral Coils slams
+SLAM_TOL = 0.6
+SLAM_MIN_ALIVE = 12  # a slam with fewer up is the raid already gone
+COIL_SLAM = 1299010  # Spectral Coil's cast: one per slam, gives each pull's own slam time
+EGGS_PER_SET = 8
+COILS_MAX = 733_397  # a slam's hit with nobody soaking
+COILS_STEP = 0.05  # each soaker takes 5% off
+COILS_FLOOR_SOAKERS = 8  # 440,038, the floor
+EGG_SET2 = 70.0  # eggs from the second Call of the Serpent land after this
+STAGE_ONE_END = 166.0  # the heart window closes; stage two follows
+SLAM3_WEST = True  # slam 3 lands west (x<0), slam 4 east, every pull
+
+# How a carried egg ended, read off what hit the carrier at the moment it came off.
+FATE_TOL = 0.35  # seconds either side of the Shell's removal
+FATES = ["soaked", "wave", "pool", "collision", "died, egg hatched", "died", "hatched, cause not logged", "pull ended", "other"]
+BAD_FATES = {"wave", "pool", "collision", "died, egg hatched", "hatched, cause not logged"}
+
+# Wipe: the first death of the first run of 4 deaths inside 8s that the raid
+# never recovers from (Coiled Altar Mythic rule).
+CASCADE_N = 4
+CASCADE_S = 8.0
+RECOVER_S = 20.0  # ... and no 20s without a death from there to the end

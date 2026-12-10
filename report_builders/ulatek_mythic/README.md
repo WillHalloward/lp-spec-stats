@@ -1,0 +1,45 @@
+# Ula'tek Mythic prog-night report builder
+
+```bash
+export WCL_CLIENT_ID=... WCL_CLIENT_SECRET=...
+python -m report_builders.ulatek_mythic.build --report m8CMQpJnrWBZh3xV --date 2026-12-08 \
+    --night "Piian's Mid-Pressure progression night" --team "Piian's Mid-Pressure" \
+    --plan report_builders/ulatek_mythic/plans/piian-2026-12-08.json --out /tmp/preview.html
+python -m report_builders.ulatek_mythic.build ... --publish
+```
+
+Subclasses the heroic `ulatek` Analysis (fetcher, roster, heart windows via
+`burn()`, `downs()`), sharing its cache under `ulatek/cache/` (Mythic keys are
+prefixed `my_`). Research, ids and the hotfix history: `../ulatek/MYTHIC.md`.
+Stage one only for now: stage two is counted as reached, nothing more.
+
+Tabs: the night (pulls, deaths before the wipe), eggs (every carry and how it
+ended, the second set against the 113s wave, Vipers, the shells), waves, Coils
+soaks, the Wretch (bubbles, lifetimes, damage), heart burn, more (Toxic
+Incubation, Mother's Wrath misses, Rawlings that enraged).
+
+`render.tables()` builds every table as rows; the template's script only draws
+them. Prose numbers are `{{tokens}}` from `render.tokens()`, which fails loudly
+on a missing one.
+
+## Rules worth knowing
+
+- **Wipe**: first death of the first run of 4 deaths in 8s that the raid never
+  recovers from (no 20s without a death afterwards). A battle rez counts the
+  player alive again from their next cast.
+- **Egg fate**: what hit the carrier within 0.35s of Noxious Shell coming off:
+  Soul Constrictor / Coils hit = soaked; Noxious Splash = collision; Caustic
+  Waves hit = wave; Deadly Venom = venom pool (inferred: hits sit ~50 yd out);
+  a carrier going down within 1.5s = died, and "egg hatched" if Putrid Membrane
+  went on the raid within 0.4s. Debuff removals are ignored (a death strips
+  them all).
+- **Vipers**: first damage taken, matched one to one to the latest bad drop
+  in the 4s before. The rest are "no carrier drop logged"; no floor-egg cause
+  is claimed.
+- **Soakers per slam**: from the hit, 733,397 × (1 − 0.05 × soakers), floor
+  440,038 at 8. Slam times come from each pull's Spectral Coil casts (they
+  drift by up to 0.7s). Verdicts use Soul Constrictor; the plan's groups say who
+  is far/near on the second Coils (carriers included), flipped by the relocation
+  side. Tanks aren't scored on either Coils.
+- **Bubbles**: a Fester Burst hit (not a tick) = outside the bubble. `flex`
+  players (the tail tank) aren't counted.
