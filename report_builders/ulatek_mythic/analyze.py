@@ -10,6 +10,7 @@ a second every pull) and off what lands on a player at a given instant.
 from __future__ import annotations
 
 import math
+import statistics
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from functools import cached_property
@@ -524,6 +525,108 @@ class Analysis(Heroic):
                             "src": src, "note": note})
         return out
 
+    # ---- the arena map ----
+
+    def _xy(self, e):
+        return (round((e["x"] - S.ARENA_CX) / 100, 1), round((e["y"] - S.ARENA_CY) / 100, 1))
+
+    @cached_property
+    def tracks(self) -> dict:
+        """(fight, player) -> sorted [(sec, x, y)] from every event that carries
+        the player's own position: their casts, and damage they took from
+        waves, the egg shell, a splash, the venom pool and the Coils."""
+        tr = defaultdict(list)
+        srcs = [(self.all("casts_pos", "Casts", resources=True), "sourceID")]
+        for key, ab in (("waves_pos", S.CAUSTIC_WAVES), ("shelldmg_pos", S.NOXIOUS_SHELL_DMG),
+                        ("splash_pos", S.NOXIOUS_SPLASH), ("pool_pos", S.DEADLY_VENOM), ("coils", S.COILS_DMG)):
+            srcs.append((self.all(key, "DamageTaken", ability=ab, resources=True), "targetID"))
+        for evs, who in srcs:
+            for e in evs:
+                if e.get("x") is None or e.get("resourceActor", 1 if who == "sourceID" else 2) != (1 if who == "sourceID" else 2):
+                    continue
+                p = self.player_of(e.get(who))
+                if p:
+                    tr[(e["fight"], p)].append((self.t(e), *self._xy(e)))
+        for v in tr.values():
+            v.sort()
+        return tr
+
+    def pos_at(self, fid, p, sec, before_only=False):
+        """Position at sec: interpolated between the samples either side, or
+        the nearest one; None when nothing is within POS_GAP."""
+        v = self.tracks.get((fid, p), [])
+        i = bisect_right(v, (sec, 1e9, 1e9))
+        a_ = v[i - 1] if i else None
+        b_ = v[i] if i < len(v) and not before_only else None
+        if a_ and b_ and b_[0] - a_[0] <= 2 * S.POS_GAP:
+            f = (sec - a_[0]) / ((b_[0] - a_[0]) or 1)
+            return round(a_[1] + f * (b_[1] - a_[1]), 1), round(a_[2] + f * (b_[2] - a_[2]), 1)
+        best = min((s_ for s_ in (a_, b_) if s_ and abs(s_[0] - sec) <= S.POS_GAP), key=lambda s_: abs(s_[0] - sec), default=None)
+        return (best[1], best[2]) if best else None
+
+    @cached_property
+    def egg_map(self) -> dict:
+        """Where every carried egg ended, and where every player died, in yards
+        from the platform centre. Wave, splash, pool and Coils breaks use the
+        position on the hit itself; a carrier who died uses their last sample."""
+        exact = defaultdict(list)  # (kind, fid, player) -> [(sec, x, y)]
+        for kind, key, ab in (("wave", "waves_pos", S.CAUSTIC_WAVES), ("collision", "splash_pos", S.NOXIOUS_SPLASH),
+                              ("pool", "pool_pos", S.DEADLY_VENOM), ("soaked", "coils", S.COILS_DMG)):
+            for e in self.all(key, "DamageTaken", ability=ab, resources=True):
+                if e.get("type") == "damage" and e.get("x") is not None and e.get("resourceActor") == 2:
+                    p = self.player_of(e.get("targetID"))
+                    if p:
+                        exact[(kind, e["fight"], p)].append((self.t(e), bool(e.get("tick")), *self._xy(e)))
+        fate_kind = {"soaked": "soaked", "wave": "wave", "collision": "collision", "pool": "pool",
+                     "died, egg hatched": "died", "died": "died"}
+        pts, lost = [], Counter()
+        for c in self.carries:
+            kind = fate_kind.get(c["fate"])
+            if not kind:
+                continue
+            fid, p, sec = c["fid"], c["player"], c["off"]
+            xy = None
+            if kind != "died":
+                hits = [h for h in exact[(kind, fid, p)] if abs(h[0] - sec) <= S.FATE_TOL + 0.2]
+                hits.sort(key=lambda h: (h[1], abs(h[0] - sec)))  # a direct hit before a tick
+                if hits:
+                    xy = hits[0][2:]
+            xy = xy or self.pos_at(fid, p, sec, before_only=kind == "died")
+            if xy is None:
+                lost[kind] += 1
+                continue
+            pts.append({"k": kind, "x": xy[0], "y": xy[1], "pull": c["pull"], "t": c["off"], "p": p,
+                        "set": c["set"], "side": self.side[fid], "hatched": c["fate"] != "died",
+                        "bw": c["before_wipe"]})
+        for d in self.death_causes:
+            fid = next(f for f in self.ids if self.pull_no[f] == d["pull"])
+            xy = self.pos_at(fid, d["player"], d["t"], before_only=True)
+            if xy is None:
+                v = [s_ for s_ in self.tracks.get((fid, d["player"]), []) if s_[0] <= d["t"]]
+                xy = v[-1][1:] if v and d["t"] - v[-1][0] <= 4 else None
+            if xy is None:
+                lost["death"] += 1
+                continue
+            pts.append({"k": "death", "x": xy[0], "y": xy[1], "pull": d["pull"], "t": d["t"], "p": d["player"],
+                        "set": 2 if d["t"] >= S.EGG_SET2 + 7 else 1, "side": self.side[fid],
+                        "by": d["by"], "src": d["src"], "bw": True})
+        boss = self._boss_spots()
+        return {"points": pts, "unplaced": dict(lost), "boss": boss, "apothem": S.ARENA_APOTHEM}
+
+    def _boss_spots(self) -> dict:
+        """Where Ula'tek sits: at the start, and after the 77s move to each side."""
+        spots = defaultdict(list)
+        for e in self.all("ecasts_pos", "Casts", hostility="Enemies", resources=True):
+            if e.get("x") is None or self.actors.get(e.get("sourceID"), {}).get("name") != "Ula'tek":
+                continue
+            sec = self.t(e)
+            if sec < 70:
+                spots["start"].append(self._xy(e))
+            elif 85 < sec < 140:
+                spots[self.side[e["fight"]]].append(self._xy(e))
+        med = lambda v: [statistics.median(x for x, _ in v), statistics.median(y for _, y in v)] if v else None
+        return {k: med(v) for k, v in spots.items()}
+
     # ---- everything for the page ----
 
     def build(self) -> dict:
@@ -548,5 +651,5 @@ class Analysis(Heroic):
             "shells": self.shells, "waves": [{k: v for k, v in w.items() if k != "fid"} for w in self.wave_hits],
             "minutes": {p: round(self.minutes_alive(p), 2) for p in self.players},
             "soaks": self.soaks, "bubbles": self.bubbles, "wretches": self.wretches, "heart": self.heart,
-            "extras": self.extras,
+            "extras": self.extras, "map": self.egg_map,
         }

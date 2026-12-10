@@ -63,3 +63,13 @@ DEATH_SOURCE = {"Ula'tek": "Ula'tek", "Gore Rattle": "Tail (Gore Rattle)", "Spec
 EGG_DEATHS = {"Noxious Shell", "Noxious Splash", "Putrid Membrane"}
 VIPER_FROM = {"wave": "hit by a wave", "collision": "cracked by two carriers touching", "pool": "cracked in the venom pool",
               "died, egg hatched": "dropped by a carrier who died", "no carrier drop logged": "with no carrier event in the log"}
+
+# ---- arena map ----
+# WCL x/y are 1/100 yd. +x is east (right on screen) and +y north, checked
+# against a pull-1 start-position screenshot (0.9 yd mean error as-is, 5 yd
+# mirrored). The platform is a regular octagon; players stay inside an apothem
+# of ~36 yd, and direct Deadly Venom hits land just outside it.
+ARENA_CX, ARENA_CY = 0, 155330
+ARENA_APOTHEM = 36
+NOXIOUS_SHELL_DMG = 1307617  # ticks about once a second on a carrier: their path while carrying
+POS_GAP = 1.5  # a position more than this far in time from any sample isn't used

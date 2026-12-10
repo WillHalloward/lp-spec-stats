@@ -43,3 +43,12 @@ on a missing one.
   side. Tanks aren't scored on either Coils.
 - **Bubbles**: a Fester Burst hit (not a tick) = outside the bubble. `flex`
   players (the tail tank) aren't counted.
+- **Egg map** (Phase 1 → Egg map): positions in yards from the platform
+  centre (`ARENA_CX/CY` in `spells.py`; +x east, +y north, checked against a
+  pull-1 start screenshot). Wave, splash, venom and Coils breaks use the x/y on
+  the hit itself (`resourceActor` 2 = the player hit); a carrier who died uses
+  their last sample from a track built from casts and every positioned hit,
+  including the Noxious Shell ticks (about once a second while carrying).
+  Samples more than `POS_GAP` from the moment aren't used. The second egg set
+  is split by where Ula'tek moved, never mirrored. Zones: middle under 12 yd,
+  then the eight sides; "off the platform" past the 36 yd apothem.

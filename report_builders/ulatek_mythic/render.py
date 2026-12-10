@@ -91,6 +91,7 @@ def tables(a: Analysis, d: dict) -> dict:
                 cause = by if not note else f"{by} <span class='muted'>· {note}</span>"
                 rows.append([cause, len(w), "", ", ".join(str(n) for n in sorted({x["pull"] for x in w})), who(w)])
     rows.append(["All", len(deaths), "100%", f"{len({x['pull'] for x in deaths})} pulls", ""])
+    T["map"] = d["map"]
     T["deaths"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls", "Who (times)"], "rows": rows,
                    "total": True, "wrapcols": [3, 4], "leftcols": [3, 4], "indent": True,
                    "colclass": {3: "pulls", 4: "who"}}
@@ -337,6 +338,8 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "heart_pulls": len(heart), "heart_full": sum(h["alive"] >= 16 for h in heart),
         "wrath_fails": len(d["extras"]["wrath_fails"]),
         "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),
+        "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
+                         if d["map"]["unplaced"] else ""),
     }
 
 
