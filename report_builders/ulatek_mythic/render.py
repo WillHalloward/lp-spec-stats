@@ -79,17 +79,21 @@ def tables(a: Analysis, d: dict) -> dict:
     for x in deaths:
         bysrc[x["src"]].append(x)
     src_order = sorted(bysrc, key=lambda k: -len(bysrc[k]))
-    T["death_src"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls"],
-                      "rows": [[k, len(bysrc[k]), f"{len(bysrc[k]) / len(deaths):.0%}", len({x["pull"] for x in bysrc[k]})]
-                               for k in src_order],
-                      "total": ["All", len(deaths), "100%", len({x["pull"] for x in deaths})]}
     ded = defaultdict(list)
     for x in deaths:
         ded[(x["src"], x["by"], x["note"])].append(x)
-    T["deaths"] = {"cols": ["Source", "Ability", "What happened", "Deaths", "Pulls", "Who (times)"],
-                   "rows": [[k[0], k[1], k[2] or "–", len(v), ", ".join(str(n) for n in sorted({x["pull"] for x in v})), who(v)]
-                            for k, v in sorted(ded.items(), key=lambda kv: (src_order.index(kv[0][0]), -len(kv[1])))],
-                   "wrapcols": [5]}
+    rows = []
+    for src in src_order:
+        v = bysrc[src]
+        rows.append({"section": [src, len(v), f"{len(v) / len(deaths):.0%}", f"{len({x['pull'] for x in v})} pulls", ""]})
+        for (s_, by, note), w in sorted(ded.items(), key=lambda kv: -len(kv[1])):
+            if s_ == src:
+                cause = by if not note else f"{by} <span class='muted'>· {note}</span>"
+                rows.append([cause, len(w), "", ", ".join(str(n) for n in sorted({x["pull"] for x in w})), who(w)])
+    rows.append(["All", len(deaths), "100%", f"{len({x['pull'] for x in deaths})} pulls", ""])
+    T["deaths"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls", "Who (times)"], "rows": rows,
+                   "total": True, "wrapcols": [3, 4], "leftcols": [3, 4], "indent": True,
+                   "colclass": {3: "pulls", 4: "who"}}
 
     # ---------- eggs ----------
     car = d["carries"]

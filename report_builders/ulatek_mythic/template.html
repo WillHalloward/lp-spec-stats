@@ -13,8 +13,12 @@ __SHARED_CSS__
 .phase-h{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;letter-spacing:.02em;
   border-bottom:3px solid var(--accent);padding-bottom:6px;margin-top:10px}
 table.grid td{min-width:28px}
-td.wrap{white-space:normal;min-width:200px;text-align:left}
+td.cw{white-space:normal;min-width:200px;text-align:left}
 tr.total td{font-weight:600;border-top:2px solid var(--rule)}
+tr.sec td{font-weight:600;color:var(--ink);background:var(--surface-2);border-top:2px solid var(--rule)}
+td.ind{padding-left:28px}
+td.cw.pulls{min-width:120px;max-width:220px}
+td.cw.who{min-width:260px}
 details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px}
 </style>
 <div class="wrap">
@@ -55,8 +59,8 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 </section>
 <section>
   <div class="head"><h2>Deaths before the wipe</h2>
-  <p>Every death before its pull&rsquo;s wipe started, grouped by what killed it. <b>Carrying eggs</b> is Noxious Shell, Noxious Splash (two carriers touching) and Putrid Membrane. For melee deaths, <b>What happened</b> says why: a Viper is traced back to the egg it hatched from (wave, two carriers touching, venom pool, a dead carrier, or no carrier event in the log); for the tail, the Wretch and the Rawlings it says whether a tank had picked the add up yet, or whether a tank had been on it in the ten seconds before (the tail at ~30s is the swing after Mother&rsquo;s Wrath throws the tank off it).</p></div>
-  <div class="tblwrap"><table data-t="death_src"></table></div>
+  <p>Every death before its pull&rsquo;s wipe started, grouped by what killed it, then by the killing ability.</p>
+  <p>Melee deaths say why. A Viper is traced back to the egg it hatched from. For the tail, the Wretch and the Rawlings it says whether a tank had picked the add up, or had just left it. The tail at about 30s is the swing after Mother&rsquo;s Wrath throws the tank off it. <b>Carrying eggs</b> is Noxious Shell, Noxious Splash (two carriers touching) and Putrid Membrane.</p></div>
   <div class="tblwrap"><table data-t="deaths"></table></div>
 </section>
 </div>
@@ -194,9 +198,10 @@ function cellHTML(c){
 document.querySelectorAll('table[data-t]').forEach(tb=>{
   const t=D.T[tb.dataset.t]; if(!t)return;
   if(t.grid)tb.classList.add('grid');
-  const wrap=new Set(t.wrapcols||[]);
-  let h='<thead><tr>'+t.cols.map((c,i)=>`<th class="${i===0?'l':''}">${c}</th>`).join('')+'</tr></thead><tbody>';
+  const wrap=new Set(t.wrapcols||[]), left=new Set(t.leftcols||[]);
+  let h='<thead><tr>'+t.cols.map((c,i)=>`<th class="${i===0||left.has(i)?'l':''}">${c}</th>`).join('')+'</tr></thead><tbody>';
   t.rows.forEach((r,ri)=>{
+    if(r&&r.section){h+='<tr class="sec">'+r.section.map((c,i)=>`<td class="${i===0||left.has(i)?'l':''}">${cellHTML(c)}</td>`).join('')+'</tr>';return;}
     const tot=t.total&&ri===t.rows.length-1;
     h+=`<tr class="${tot?'total':''}">`+r.map((c,i)=>{
       if(c&&typeof c==='object'&&'h' in c){
@@ -204,7 +209,8 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
         const bg=c.h?`background:color-mix(in srgb,${col} ${Math.round(12+c.h*55)}%,var(--surface))`:'';
         return `<td style="${bg}">${c.v}</td>`;
       }
-      return `<td class="${i===0?'l':''}${wrap.has(i)?' wrap':''}">${cellHTML(c)}</td>`;
+      const cl=[i===0||left.has(i)?'l':'',wrap.has(i)?'cw':'',i===0&&t.indent&&!tot?'ind':'',(t.colclass||{})[i]||''].filter(Boolean).join(' ');
+      return `<td class="${cl}">${cellHTML(c)}</td>`;
     }).join('')+'</tr>';
   });
   if(!t.rows.length)h+=`<tr><td class="l muted" colspan="${t.cols.length}">nothing this night</td></tr>`;
