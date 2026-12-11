@@ -289,6 +289,43 @@
     });
   }
 
+  /* ---------- accessibility: tabs and toggle chips ---------- */
+  // The builders mark the open tab / pressed chip with class "on" only. Mirror
+  // that into ARIA (role=tab + aria-selected, aria-pressed) and give tab rows
+  // arrow-key movement.
+  function a11y() {
+    for (const nav of $$("#tabs, nav.tabs")) {
+      if (nav.dataset.uxA11y) continue;
+      nav.dataset.uxA11y = "1";
+      nav.setAttribute("role", "tablist");
+      for (const b of $$(":scope > button", nav)) {
+        b.setAttribute("role", "tab");
+        const id = b.dataset.g ? "grp-" + b.dataset.g : b.dataset.t ? "tab-" + b.dataset.t : "";
+        const panel = id && document.getElementById(id);
+        if (panel) { b.setAttribute("aria-controls", id); panel.setAttribute("role", "tabpanel"); }
+      }
+      nav.addEventListener("keydown", e => {
+        const bs = $$(":scope > button:not([hidden])", nav);
+        const i = bs.indexOf(document.activeElement);
+        if (i < 0) return;
+        const j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        const b = bs[(j + bs.length) % bs.length];
+        b.focus(); b.click();
+      });
+    }
+    syncA11y();
+  }
+  function syncA11y() {
+    for (const b of $$('[role="tab"]')) {
+      const on = b.classList.contains("on");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    }
+    for (const b of $$(".chips button, button.chip")) b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
+  }
+
   /* ---------- boot ---------- */
   function refresh() { anchors(); $$("table").forEach(sortable); if (me) mark(); }
   function boot() {
@@ -299,6 +336,9 @@
     if (me) mark();
     contents();
     keepPlace();
+    a11y();
+    new MutationObserver(() => syncA11y())
+      .observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
     openHash();
     addEventListener("hashchange", openHash);
     let t;

@@ -8,6 +8,10 @@
 .report-related .grp{color:var(--ink,var(--fg,#e6ebf5))!important}
 .report-related .sep,.report-related .off{color:var(--rule,#3a4360)!important}
 
+/* Design rule: no table scrolls sideways on a desktop. Long headers wrap
+   (numbers in cells still don't), which is what most near-misses needed. */
+th{white-space:normal!important;vertical-align:bottom}
+
 /* section links */
 h2[id]{scroll-margin-top:72px}
 .ux-anchor{margin-left:.4em;font-size:.7em;color:var(--muted,#8b95ad);text-decoration:none;opacity:0;transition:opacity .15s}
