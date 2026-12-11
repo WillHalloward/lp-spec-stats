@@ -19,10 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MEASURE = """() => {
   document.querySelectorAll('details').forEach(d => d.open = true);
+  // Tab panels open the way the page itself opens them (its own .on rule),
+  // so they get their real display mode; anything else hidden becomes block.
+  document.querySelectorAll('.group,.panel').forEach(el => el.classList.add('on'));
   for (const el of document.querySelectorAll('body *')) {
     if (getComputedStyle(el).display === 'none' && !['SCRIPT','STYLE','TEMPLATE','DIALOG'].includes(el.tagName)
-        && !el.classList.contains('maptip') && !el.closest('svg'))
-      el.style.display = el.matches('.group,.panel') ? 'flex' : 'block';
+        && !el.classList.contains('maptip') && !el.closest('svg') && !el.closest('[data-ux]'))
+      el.style.display = 'block';
   }
   const bad = [];
   for (const el of document.querySelectorAll('body *')) {
@@ -32,6 +35,16 @@ MEASURE = """() => {
       const name = t ? (t.dataset.t || t.id || 'table') : (el.id || el.className || el.tagName);
       bad.push(`${name}: ${el.scrollWidth}px content in ${el.clientWidth}px`);
     }
+  }
+  // Cut off rather than scrolled: text truncated with an ellipsis, or a table
+  // wider than a box that hides its overflow.
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1)
+      bad.push(`cut off: "${el.textContent.trim().slice(0, 30)}" (${el.scrollWidth}px in ${el.clientWidth}px)`);
+    else if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.querySelector(':scope > table')
+             && el.scrollWidth > el.clientWidth + 1)
+      bad.push(`table cut off in ${el.className || el.tagName}: ${el.scrollWidth}px in ${el.clientWidth}px`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1)
     bad.push(`page: ${document.documentElement.scrollWidth}px wide`);
