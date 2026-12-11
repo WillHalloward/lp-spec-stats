@@ -446,7 +446,10 @@ window.addEventListener("resize", () => {
 });
 
 
-function openModal(content: HTMLElement): void {
+/** `link` goes in the URL hash (#char=Name, #player=Name, #series=key,
+ *  #boss=id/difficulty/name) so an open modal can be shared; see openFromHash. */
+function openModal(content: HTMLElement, link?: string): void {
+  if (link) history.replaceState(null, "", "#" + link);
   let overlay = document.getElementById("modal-overlay");
   if (!overlay) {
     overlay = document.createElement("div");
@@ -479,6 +482,7 @@ function closeModal(): void {
   const overlay = document.getElementById("modal-overlay");
   if (overlay) overlay.classList.remove("open");
   document.body.style.overflow = "";
+  if (/^#(char|player|series|boss)=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 }
 
 
@@ -605,14 +609,14 @@ async function main(): Promise<void> {
         const diff = bossCell.dataset.difficulty ?? "";
         const name = bossCell.dataset.bossName ?? "";
         if (eid && diff) {
-          openModal(renderBossCellDetail(eid, diff, name, events));
+          openModal(renderBossCellDetail(eid, diff, name, events), `boss=${eid}/${encodeURIComponent(diff)}/${encodeURIComponent(name)}`);
           return;
         }
       }
     }
     const row = target.closest("[data-series]");
     if (row instanceof HTMLElement && row.dataset.series) {
-      openModal(renderSeriesDetail(row.dataset.series, events));
+      openModal(renderSeriesDetail(row.dataset.series, events), `series=${encodeURIComponent(row.dataset.series)}`);
       return;
     }
     // Character name in Plot SVGs (top characters / top players)
@@ -623,12 +627,30 @@ async function main(): Promise<void> {
       if (!charName) return;
       // data-player="1" means this came from the top-players chart → show aggregated alts.
       if (el.dataset.player === "1" || charEl.getAttribute("data-player") === "1") {
-        openModal(renderCharacterDetail(findAltsByCharacter(charName, events), events));
+        openModal(renderCharacterDetail(findAltsByCharacter(charName, events), events), `player=${encodeURIComponent(charName)}`);
       } else {
-        openModal(renderCharacterDetail(charName, events));
+        openModal(renderCharacterDetail(charName, events), `char=${encodeURIComponent(charName)}`);
       }
     }
   });
+
+  // A shared link with a modal in its hash opens that modal.
+  function openFromHash(): void {
+    const m = location.hash.match(/^#(char|player|series|boss)=(.+)$/);
+    if (!m) return;
+    const v = m[2];
+    try {
+      if (m[1] === "char") openModal(renderCharacterDetail(decodeURIComponent(v), events));
+      else if (m[1] === "player") openModal(renderCharacterDetail(findAltsByCharacter(decodeURIComponent(v), events), events));
+      else if (m[1] === "series") openModal(renderSeriesDetail(decodeURIComponent(v), events));
+      else {
+        const [eid, diff, name] = v.split("/").map(decodeURIComponent);
+        if (+eid && diff) openModal(renderBossCellDetail(+eid, diff, name ?? "", events));
+      }
+    } catch (err) { console.error("bad modal link", err); }
+  }
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 
   // Find-character search input + alts toggle + autocomplete suggestions
   const searchInput = wrap.querySelector(".char-search") as HTMLInputElement | null;
@@ -640,9 +662,9 @@ async function main(): Promise<void> {
 
   function openForName(name: string, altsMode: boolean): void {
     if (altsMode) {
-      openModal(renderCharacterDetail(findAltsByCharacter(name, events), events));
+      openModal(renderCharacterDetail(findAltsByCharacter(name, events), events), `player=${encodeURIComponent(name)}`);
     } else {
-      openModal(renderCharacterDetail(name, events));
+      openModal(renderCharacterDetail(name, events), `char=${encodeURIComponent(name)}`);
     }
   }
 
@@ -676,7 +698,7 @@ async function main(): Promise<void> {
     if (i < 0 || i >= currentResults.length) return;
     const r = currentResults[i];
     if (r.kind === "character") openForName(r.name, !!altsCheckbox?.checked);
-    else openModal(renderCharacterDetail(r.alts, events));
+    else openModal(renderCharacterDetail(r.alts, events), `player=${encodeURIComponent(r.primaryName)}`);
     if (searchInput) searchInput.value = "";
     if (suggestionsEl) suggestionsEl.hidden = true;
     activeSuggestion = -1;

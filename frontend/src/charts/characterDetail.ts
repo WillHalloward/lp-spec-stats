@@ -213,10 +213,15 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
     weeksSeen.add(wk);
     cells.set(`${wk}|${dow}`, (cells.get(`${wk}|${dow}`) ?? 0) + 1);
   }
-  // Use all weeks in the data for x-axis so absence shows up
+  // Every week from this character's first signup to the latest data, so
+  // absences show up (weeks before they joined are left off).
+  const firstWk = Array.from(weeksSeen).sort()[0] ?? "";
   const allWeeks = new Set<string>();
-  for (const e of allEvents) allWeeks.add(isoWeek(e.unixtime));
+  for (const e of allEvents) { const wk = isoWeek(e.unixtime); if (wk >= firstWk) allWeeks.add(wk); }
   const sortedWeeks = Array.from(allWeeks).sort();
+  // At most ~14 week labels; every one on a long history overlapped.
+  const step = Math.max(1, Math.ceil(sortedWeeks.length / 14));
+  const weekTicks = sortedWeeks.filter((_, i) => i % step === 0);
   const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const heatData: { wk: string; day: string; count: number }[] = [];
   for (const wk of sortedWeeks) {
@@ -234,7 +239,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
     marginBottom: 60,
     marginTop: 10,
     style: plotStyle,
-    x: { domain: sortedWeeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: { domain: sortedWeeks, ticks: weekTicks, label: null, tickRotate: -35, tickPadding: 6 },
     y: { domain: DAY_NAMES, label: null },
     color: {
       type: "linear",
@@ -270,7 +275,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
       marginBottom: 60,
       marginTop: 10,
       style: plotStyle,
-      x: { domain: sortedWeeks, label: null, tickRotate: -35, tickPadding: 6 },
+      x: { domain: sortedWeeks, ticks: weekTicks, label: null, tickRotate: -35, tickPadding: 6 },
       y: { grid: true, nice: true, label: null },
       marks: [
         Plot.lineY(ilvlData, { x: "wk", y: "ilvl",
