@@ -1,0 +1,58 @@
+/* Served-time enhancements (see ux.js). Colours read each report's own palette
+ * variables, with fallbacks for pages that name them differently. */
+.report-nav,.report-related{background:var(--ground,var(--bg,#0b0f1c))!important;border-bottom-color:var(--rule,var(--line,#1c2438))!important;
+  color:var(--muted,#8b95ad)!important}
+.report-nav a,.report-related a{color:var(--muted,#8b95ad)!important}
+.report-nav a:hover,.report-related a:hover{color:var(--accent,#e0a526)!important}
+.report-nav span{color:var(--accent,#e0a526)!important}
+.report-related .grp{color:var(--ink,var(--fg,#e6ebf5))!important}
+.report-related .sep,.report-related .off{color:var(--rule,#3a4360)!important}
+
+/* section links */
+h2[id]{scroll-margin-top:72px}
+.ux-anchor{margin-left:.4em;font-size:.7em;color:var(--muted,#8b95ad);text-decoration:none;opacity:0;transition:opacity .15s}
+h2:hover .ux-anchor,.ux-anchor:focus{opacity:1}
+.ux-anchor:hover{color:var(--accent,#e0a526)}
+
+/* sortable headers */
+th.ux-sortable{cursor:pointer;user-select:none}
+th.ux-sortable:hover{color:var(--ink,var(--fg,#e6ebf5))}
+th.ux-sortable[aria-sort=ascending]::after{content:" \25B2";font-size:.8em;color:var(--accent,#e0a526)}
+th.ux-sortable[aria-sort=descending]::after{content:" \25BC";font-size:.8em;color:var(--accent,#e0a526)}
+
+/* find me */
+.ux-bar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;gap:8px;align-items:center;
+  background:var(--surface,var(--panel,#0f1424));color:var(--ink-2,var(--fg,#c9d1e3));border:1px solid var(--rule,var(--line,#262e44));
+  border-radius:999px;padding:6px 8px 6px 14px;font:13px/1.2 "IBM Plex Mono",ui-monospace,monospace;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.ux-bar select{font:inherit;color:var(--ink,var(--fg,#e6ebf5));background:var(--surface-2,var(--panel,#181f33));
+  border:1px solid var(--rule,var(--line,#262e44));border-radius:6px;padding:3px 6px;margin-left:6px}
+.ux-bar button{font:inherit;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule,var(--line,#262e44));
+  background:var(--surface-2,var(--panel,#181f33));color:var(--ink,var(--fg,#e6ebf5));cursor:pointer;display:none}
+.ux-bar.has button{display:inline-block}
+.ux-bar button:hover{border-color:var(--accent,#e0a526)}
+.ux-count{color:var(--muted,#8b95ad);min-width:0}
+span.ux-me{outline:1.5px solid var(--accent,#e0a526);outline-offset:1px;border-radius:2px}
+tr.ux-me-row>td,tr.ux-me-row>th{background:color-mix(in srgb,var(--accent,#e0a526) 14%,transparent)!important}
+.ux-me-svg{font-weight:700;text-decoration:underline}
+.ux-flash{animation:ux-flash 1.2s ease-out}
+@keyframes ux-flash{0%{background:var(--accent,#e0a526);color:var(--ground,#000)}100%{background:transparent}}
+.ux-badge{display:inline-block;margin-left:6px;min-width:1.4em;padding:0 5px;border-radius:999px;font-size:11px;line-height:1.5;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;background:var(--accent,#e0a526);color:var(--ground,#000);vertical-align:middle}
+
+/* toast */
+.ux-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:61;padding:6px 14px;border-radius:6px;
+  background:var(--surface-2,#181f33);color:var(--ink,#e6ebf5);border:1px solid var(--rule,#262e44);font:13px "IBM Plex Mono",monospace;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.ux-toast.on{opacity:1}
+
+/* contents beside long untabbed pages, only where there is room */
+.ux-toc{position:fixed;top:90px;left:max(12px,calc(50vw - 530px - 236px));width:216px;max-height:calc(100vh - 120px);overflow-y:auto;
+  display:flex;flex-direction:column;gap:2px;font:13px/1.35 "IBM Plex Mono",ui-monospace,monospace;z-index:20}
+.ux-toc b{font-family:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#8b95ad);margin-bottom:6px}
+.ux-toc a{color:var(--muted,#8b95ad);text-decoration:none;padding:3px 8px;border-left:2px solid transparent}
+.ux-toc a:hover{color:var(--ink,var(--fg,#e6ebf5))}
+.ux-toc a.on{color:var(--ink,var(--fg,#e6ebf5));border-left-color:var(--accent,#e0a526)}
+@media (max-width:1539px){.ux-toc{display:none}}
+@media (max-width:600px){.ux-bar{left:8px;right:8px;bottom:8px;justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.ux-flash{animation:none}}
+@media print{.ux-bar,.ux-toc,.ux-toast,.ux-anchor{display:none!important}}

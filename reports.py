@@ -28,6 +28,9 @@ from html import escape
 from pathlib import Path
 
 REPORTS_DIR = Path(__file__).parent / "reports"
+# Served-time enhancements added to every report (find me, sortable tables,
+# section links, ...). Read per request so an edit shows without a restart.
+UX_DIR = Path(__file__).parent / "report_ux"
 INDEX_FILE = REPORTS_DIR / "index.json"
 
 
@@ -389,10 +392,22 @@ def related_nav(slug: str) -> str:
     return _RELATED_CSS + '<nav class="report-related" aria-label="Related reports">' + "".join(parts) + "</nav>\n"
 
 
+def _with_ux(html: str) -> str:
+    """Append report_ux/ux.css and ux.js just before </body> (or at the end)."""
+    try:
+        css = (UX_DIR / "ux.css").read_text(encoding="utf-8")
+        js = (UX_DIR / "ux.js").read_text(encoding="utf-8")
+    except OSError:
+        return html
+    block = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
+    at = html.rfind("</body>")
+    return html[:at] + block + html[at:] if at != -1 else html + block
+
+
 def report_page(slug: str, path: Path) -> str:
     """A report's HTML with the related-reports strip slotted in under its nav
     bar (or at the top of the body if it has none). The file itself is untouched."""
-    html = path.read_text(encoding="utf-8")
+    html = _with_ux(path.read_text(encoding="utf-8"))
     strip = related_nav(slug)
     if not strip:
         return html

@@ -1,0 +1,313 @@
+/* Served-time enhancements for every report page (injected by reports.report_page).
+ * The report files are frozen; this adds, without rebuilding them:
+ *   - "Find me": pick your character, every mention is highlighted, tabs get a count,
+ *     and a next/previous button walks through them (remembered in localStorage).
+ *   - Sortable tables: click a column header.
+ *   - Section links: every h2 gets an id and a "#" that copies a link to it; opening
+ *     such a link switches to the right tab first.
+ *   - Prev/next night links keep the section/tab you are on.
+ *   - A contents list beside long pages that have no tabs (wide screens only).
+ * Everything is defensive: a page this doesn't understand is left as it was. */
+(() => {
+  "use strict";
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const KEY = "lp-report-me";
+  const UX = "[data-ux]";
+  let muting = 0; // >0 while we mutate the DOM ourselves, so the observer ignores it
+
+  const mute = fn => { muting++; try { return fn(); } finally { setTimeout(() => muting--, 0); } };
+
+  /* ---------- tabs: find and open the tab(s) an element lives in ---------- */
+  function tabButtonsFor(el) {
+    const out = [];
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (!n.id) continue;
+      let b = null;
+      if (n.id.startsWith("grp-")) b = document.querySelector(`#tabs button[data-g="${CSS.escape(n.id.slice(4))}"]`);
+      else if (n.id.startsWith("tab-")) {
+        const t = CSS.escape(n.id.slice(4));
+        b = n.parentElement && n.parentElement.querySelector(`:scope > nav button[data-t="${t}"]`)
+          || document.querySelector(`.tabs button[data-t="${t}"]`);
+      }
+      if (b) out.unshift(b);
+    }
+    return out;
+  }
+  function tabOf(el) { const b = tabButtonsFor(el); return b[b.length - 1] || null; }
+  function isShown(el) { return !!(el.offsetParent || el.getClientRects().length); }
+  function reveal(el) {
+    const keep = location.hash;
+    for (const b of tabButtonsFor(el)) if (!b.classList.contains("on")) b.click();
+    for (let n = el.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS" && !n.open) n.open = true;
+    if (location.hash !== keep) history.replaceState(null, "", keep || location.pathname);
+  }
+
+  /* ---------- section anchors ---------- */
+  const slug = t => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  function anchors() {
+    const used = new Set($$("[id]").map(e => e.id));
+    for (const h of $$("h2")) {
+      if (h.closest(UX) || h.closest("header")) continue;
+      if (!h.id) {
+        const base = "s-" + (slug(h.textContent) || "section");
+        let id = base, i = 2;
+        while (used.has(id)) id = `${base}-${i++}`;
+        used.add(id); h.id = id;
+      }
+      if (h.querySelector(".ux-anchor")) continue;
+      const a = document.createElement("a");
+      a.className = "ux-anchor"; a.href = "#" + h.id; a.textContent = "#";
+      a.title = "Copy a link to this section"; a.setAttribute("aria-label", "Copy a link to this section");
+      a.addEventListener("click", ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        history.replaceState(null, "", "#" + h.id);
+        const url = location.href;
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+          .then(() => toast("Link copied"), () => toast("Link in the address bar"));
+      });
+      h.appendChild(a);
+    }
+  }
+  function openHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el || el.matches(".panel,.group")) return; // a tab hash: the page handles it
+    reveal(el);
+    history.replaceState(null, "", "#" + id);
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  }
+
+  /* ---------- toast ---------- */
+  let toastEl;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "ux-toast"; toastEl.dataset.ux = ""; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("on"), 1400);
+  }
+
+  /* ---------- sortable tables ---------- */
+  const MISSING = new Set(["", "–", "—", "-", "n/a"]);
+  function cellValue(td) {
+    const t = td.textContent.replace(/\s+/g, " ").trim();
+    if (MISSING.has(t)) return null;
+    if (t === "·" || t === "0") return 0;
+    let m = t.match(/^[#~≈<>+]?\s*(-?\d+):(\d{2})(?!\d)/); // m:ss
+    if (m) return +m[1] * 60 + +m[2];
+    m = t.match(/^[#~≈<>+]?\s*(-?[\d,]*\.?\d+)\s*(%|[kKMB](?![a-z]))?/);
+    if (m) {
+      let v = parseFloat(m[1].replace(/,/g, ""));
+      const u = m[2];
+      if (u === "k" || u === "K") v *= 1e3; else if (u === "M") v *= 1e6; else if (u === "B") v *= 1e9;
+      return v;
+    }
+    return t.toLocaleLowerCase();
+  }
+  const pinned = tr => tr.classList.contains("total") || tr.classList.contains("sum")
+    || /^(all|total|raid|everyone)\b/i.test((tr.cells[0] && tr.cells[0].textContent || "").trim());
+  function headerRow(table) {
+    const thead = table.tHead;
+    if (thead && thead.rows.length) return thead.rows[thead.rows.length - 1];
+    const first = table.rows[0];
+    return first && first.querySelector("th") ? first : null;
+  }
+  function sortable(table) {
+    if (table.dataset.uxSort) return;
+    const hr = headerRow(table);
+    if (!hr) return;
+    const body = table.tBodies[0];
+    if (!body) return;
+    const rows = [...body.rows].filter(r => r !== hr);
+    if (rows.length < 3) return;
+    // Grouped tables (section rows, merged cells) keep their own order.
+    if (rows.some(r => r.classList.contains("sec") || [...r.cells].some(c => c.colSpan > 1 || c.rowSpan > 1))) return;
+    const n = hr.cells.length;
+    if (rows.some(r => r.cells.length !== n)) return;
+    if ([...hr.cells].some(c => c.colSpan > 1)) return;
+    table.dataset.uxSort = "1";
+    [...hr.cells].forEach((th, i) => {
+      th.classList.add("ux-sortable"); th.tabIndex = 0;
+      th.setAttribute("aria-sort", "none");
+      const go = () => sortBy(table, hr, i, th);
+      th.addEventListener("click", go);
+      th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+  }
+  function sortBy(table, hr, i, th) {
+    const body = table.tBodies[0];
+    const rows = [...body.rows].filter(r => r !== hr);
+    const movable = rows.filter(r => !pinned(r));
+    const vals = movable.map(r => cellValue(r.cells[i]));
+    const nums = vals.filter(v => typeof v === "number").length;
+    const strs = vals.filter(v => typeof v === "string").length;
+    const numeric = nums >= strs;
+    const prev = th.getAttribute("aria-sort");
+    // numbers start high-to-low, names A-Z
+    const dir = prev === "none" ? (numeric ? -1 : 1) : prev === "descending" ? 1 : -1;
+    $$("th", hr).forEach(h => h.setAttribute("aria-sort", "none"));
+    th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
+    const idx = new Map(movable.map((r, k) => [r, k]));
+    movable.sort((a, b) => {
+      let x = vals[idx.get(a)], y = vals[idx.get(b)];
+      if (numeric) { x = typeof x === "number" ? x : null; y = typeof y === "number" ? y : null; }
+      if (x === null && y === null) return idx.get(a) - idx.get(b);
+      if (x === null) return 1;
+      if (y === null) return -1;
+      const c = numeric ? x - y : String(x).localeCompare(String(y));
+      return c ? c * dir : idx.get(a) - idx.get(b);
+    });
+    mute(() => {
+      const top = rows.filter(r => pinned(r) && rows.indexOf(r) === 0);
+      const bottom = rows.filter(r => pinned(r) && !top.includes(r));
+      for (const r of [...top, ...movable, ...bottom]) body.appendChild(r);
+    });
+  }
+
+  /* ---------- find me ---------- */
+  const NAME = /^[\p{Lu}][\p{L}\p{M}'’\-]{1,15}$/u;
+  function roster() {
+    const set = new Set();
+    for (const e of $$('[style*="--cls-"], .nm, [data-p]')) {
+      if (e.closest(UX)) continue;
+      // the element's own text, so a role badge inside it ("D") isn't glued on
+      const own = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join("").trim();
+      const t = (e.dataset.p || own || e.textContent).replace(/\s*[(×x]?\d+\)?\s*$/, "").trim();
+      if (NAME.test(t)) set.add(t.normalize("NFC"));
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }
+  let me = null, hits = [], at = -1, bar, countEl;
+  function clearMarks() {
+    for (const s of $$("span.ux-me")) { const p = s.parentNode; p.replaceChild(document.createTextNode(s.textContent), s); p.normalize(); }
+    for (const e of $$(".ux-me-svg")) e.classList.remove("ux-me-svg");
+    for (const e of $$(".ux-me-row")) e.classList.remove("ux-me-row");
+    for (const b of $$(".ux-badge")) b.remove();
+  }
+  function mark() {
+    mute(() => {
+      clearMarks(); hits = []; at = -1;
+      if (!me) { updateCount(); return; }
+      const esc = me.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(^|[^\\p{L}\\p{M}])(${esc})(?![\\p{L}\\p{M}])`, "gu");
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => {
+          const p = n.parentElement;
+          if (!p || p.closest("script,style,select,option,textarea," + UX)) return NodeFilter.FILTER_REJECT;
+          re.lastIndex = 0;
+          return re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        },
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const n of nodes) {
+        const p = n.parentElement;
+        if (p.closest("svg")) { p.classList.add("ux-me-svg"); hits.push(p); continue; }
+        const frag = document.createDocumentFragment();
+        let last = 0, m; const s = n.nodeValue; re.lastIndex = 0;
+        while ((m = re.exec(s))) {
+          const start = m.index + m[1].length;
+          frag.appendChild(document.createTextNode(s.slice(last, start)));
+          const sp = document.createElement("span"); sp.className = "ux-me"; sp.textContent = m[2];
+          frag.appendChild(sp); hits.push(sp);
+          last = start + m[2].length;
+        }
+        frag.appendChild(document.createTextNode(s.slice(last)));
+        p.replaceChild(frag, n);
+      }
+      for (const h of hits) { const tr = h.closest("tr"); if (tr) tr.classList.add("ux-me-row"); }
+      // per-tab counts
+      const per = new Map();
+      for (const h of hits) for (const b of tabButtonsFor(h)) per.set(b, (per.get(b) || 0) + 1);
+      for (const [b, k] of per) { const s = document.createElement("span"); s.className = "ux-badge"; s.dataset.ux = ""; s.textContent = k; b.appendChild(s); }
+      updateCount();
+    });
+  }
+  function updateCount() {
+    if (!countEl) return;
+    countEl.textContent = me ? `${hits.length} mention${hits.length === 1 ? "" : "s"}` : "";
+    bar.classList.toggle("has", !!me);
+  }
+  function step(d) {
+    if (!hits.length) return;
+    at = (at + d + hits.length) % hits.length;
+    const h = hits[at];
+    reveal(h);
+    if (!isShown(h)) return step(d); // hidden by something we can't open (e.g. a filter)
+    h.scrollIntoView({ block: "center" });
+    h.classList.remove("ux-flash"); void h.getBoundingClientRect(); h.classList.add("ux-flash");
+    countEl.textContent = `${at + 1} of ${hits.length}`;
+  }
+  function findBar(names) {
+    bar = document.createElement("div");
+    bar.className = "ux-bar"; bar.dataset.ux = ""; bar.setAttribute("role", "search");
+    bar.innerHTML = `<label>Find me <select aria-label="Highlight a player"><option value="">nobody</option>${
+      names.map(n => `<option>${n.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}</option>`).join("")}</select></label>
+      <span class="ux-count" aria-live="polite"></span>
+      <button type="button" class="ux-prev" aria-label="Previous mention">&uarr;</button>
+      <button type="button" class="ux-next" aria-label="Next mention">&darr;</button>`;
+    const sel = bar.querySelector("select");
+    countEl = bar.querySelector(".ux-count");
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved && names.includes(saved)) { sel.value = saved; me = saved; }
+    sel.addEventListener("change", () => {
+      me = sel.value || null;
+      try { me ? localStorage.setItem(KEY, me) : localStorage.removeItem(KEY); } catch (e) {}
+      mark(); if (me && hits.length) step(1);
+    });
+    bar.querySelector(".ux-prev").addEventListener("click", () => step(-1));
+    bar.querySelector(".ux-next").addEventListener("click", () => step(1));
+    document.body.appendChild(bar);
+  }
+
+  /* ---------- contents list for long pages without tabs ---------- */
+  function contents() {
+    if (document.querySelector("#tabs, nav.tabs")) return;
+    const hs = $$("h2[id]").filter(h => !h.closest(UX) && !h.closest("header,details:not([open])"));
+    if (hs.length < 5) return;
+    const nav = document.createElement("nav");
+    nav.className = "ux-toc"; nav.dataset.ux = ""; nav.setAttribute("aria-label", "Contents");
+    nav.innerHTML = "<b>Contents</b>" + hs.map(h => {
+      const t = h.cloneNode(true); t.querySelectorAll(".ux-anchor").forEach(a => a.remove());
+      return `<a href="#${h.id}">${t.textContent.trim()}</a>`;
+    }).join("");
+    document.body.appendChild(nav);
+    const links = new Map($$("a", nav).map(a => [a.getAttribute("href").slice(1), a]));
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove("on"));
+        const a = links.get(e.target.id); if (a) a.classList.add("on");
+      }
+    }, { rootMargin: "0px 0px -70% 0px" });
+    hs.forEach(h => io.observe(h));
+  }
+
+  /* ---------- prev/next night keeps your place ---------- */
+  function keepPlace() {
+    for (const a of $$(".report-related .pn a")) a.addEventListener("click", () => {
+      if (location.hash) a.href = a.getAttribute("href").split("#")[0] + location.hash;
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function refresh() { anchors(); $$("table").forEach(sortable); if (me) mark(); }
+  function boot() {
+    anchors();
+    $$("table").forEach(sortable);
+    const names = roster();
+    if (names.length >= 3) findBar(names);
+    if (me) mark();
+    contents();
+    keepPlace();
+    openHash();
+    addEventListener("hashchange", openHash);
+    let t;
+    new MutationObserver(ms => {
+      if (muting) return;
+      if (ms.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.nodeType !== 1 || n.closest && n.closest(UX)))) return;
+      clearTimeout(t); t = setTimeout(() => mute(refresh), 200);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "complete") setTimeout(boot, 0);
+  else addEventListener("load", () => setTimeout(boot, 0));
+})();
