@@ -1,7 +1,7 @@
 import "./style.css";
 import { fetchEvents, fetchBosses } from "./api";
 import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids } from "./normalize";
-import { filterStore } from "./state";
+import { filterStore, filteredSignups, eventMatches, type FilterState } from "./state";
 import { CLASS_COLORS, ROLE_COLORS, DIFFICULTY_COLORS } from "./theme";
 import { classIconUrl, indexSpecIcons } from "./icons";
 import { renderClassDistribution } from "./charts/classDistribution";
@@ -40,7 +40,26 @@ function fmtDate(unixtime: number): string {
 }
 
 
-function renderHeader(events: Event[]): HTMLElement {
+/** Events the event-level filters keep; with a class or role filter on, only
+ *  those that also have a matching signup. */
+function filteredEvents(events: Event[], state: FilterState): Event[] {
+  if (state.classes.size === 0 && state.roles.size === 0) return events.filter(e => eventMatches(e, state));
+  const keep = new Set<Event>();
+  for (const [e] of filteredSignups(events, state)) keep.add(e);
+  return events.filter(e => keep.has(e));
+}
+
+
+/** Re-render `build()` in place whenever the filters change. */
+function live(build: () => HTMLElement): HTMLElement {
+  let el = build();
+  filterStore.subscribe(() => { const next = build(); el.replaceWith(next); el = next; });
+  return el;
+}
+
+
+function renderHeader(all: Event[], state: FilterState): HTMLElement {
+  const events = filteredEvents(all, state);
   const el = document.createElement("header");
   const first = events.length ? fmtDate(events[0].unixtime) : "—";
   const last = events.length ? fmtDate(events[events.length - 1].unixtime) : "—";
@@ -53,11 +72,12 @@ function renderHeader(events: Event[]): HTMLElement {
 }
 
 
-function renderSummary(events: Event[]): HTMLElement {
+function renderSummary(all: Event[], state: FilterState): HTMLElement {
+  const events = filteredEvents(all, state);
   let totalSignups = 0;
   const players = new Set<string>();
   const chars = new Set<string>();
-  for (const [, s] of attendingSignups(events)) {
+  for (const [, s] of filteredSignups(all, state)) {
     totalSignups++;
     players.add(s.userid);
     chars.add(s.name);
@@ -335,7 +355,8 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
   let manualOverride: "open" | "closed" | null = null;
   const SCROLL_THRESHOLD = 220;
   function applyCollapse() {
-    const scrolled = window.scrollY > SCROLL_THRESHOLD;
+    // On phones the full chip panel is ~2 screens tall, so it starts collapsed.
+    const scrolled = window.scrollY > SCROLL_THRESHOLD || window.matchMedia("(max-width: 600px)").matches;
     const collapsed = manualOverride === "closed"
       ? true
       : manualOverride === "open"
@@ -459,8 +480,8 @@ async function main(): Promise<void> {
   const wrap = document.createElement("div");
   wrap.className = "wrap";
 
-  wrap.appendChild(renderHeader(events));
-  wrap.appendChild(renderSummary(events));
+  wrap.appendChild(live(() => renderHeader(events, filterStore.state)));
+  wrap.appendChild(live(() => renderSummary(events, filterStore.state)));
   wrap.appendChild(renderGlobalFilters(events, bosses));
 
   // Sections — each chart re-renders on filter change via renderChartCard
@@ -508,10 +529,10 @@ async function main(): Promise<void> {
   wrap.appendChild(section("progression", "Progression", "Per-boss kills, wipes, and first-kill timeline (sourced from WCL fights).", [
     renderChartCard("Boss progression",
       "Each row = boss, ordered by when first killed. Columns = difficulty. Cell = kills / wipes.",
-      () => renderBossProgression(bosses, filterStore.state)),
+      () => renderBossProgression(bosses, filterStore.state, events)),
     renderChartCard("First kills timeline",
       "Chronological list of when each (boss, difficulty) was first defeated.",
-      () => renderFirstKillTimeline(bosses, filterStore.state)),
+      () => renderFirstKillTimeline(bosses, filterStore.state, events)),
   ]));
 
   wrap.appendChild(section("gear", "Gear", "Item-level progression sourced from Warcraft Logs.", [

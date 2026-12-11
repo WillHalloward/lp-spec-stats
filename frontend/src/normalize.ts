@@ -192,6 +192,10 @@ function raidsFromTitle(title: string): string[] {
 
 const ABSENCE_ROLES = new Set(["Absence", "Tentative", "Bench", "Late"]);
 const GENERIC_CLASSES = new Set(["Dps", "Tanks", "Healer", "Tank", "Melee", "Ranged"]);
+/** The class names raid-helper and the WCL synthesis use. A signup whose "class"
+ *  is anything else (e.g. "Yes" on yes/no events) isn't a character signup. */
+const WOW_CLASSES = new Set(["DK", "DH", "Druid", "Evoker", "Hunter", "Mage", "Monk",
+  "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior"]);
 
 const ROLE_NORMALIZE: Record<string, Role> = {
   Tanks: "Tank",
@@ -337,7 +341,7 @@ export function classifySignup(s: RawSignup): SignupClassification {
   const role = s.role ?? "";
   const cls = s.class ?? "";
   if (ABSENCE_ROLES.has(role) || ABSENCE_ROLES.has(cls)) return { kind: "absence" };
-  if (GENERIC_CLASSES.has(cls)) return { kind: "generic" };
+  if (GENERIC_CLASSES.has(cls) || !WOW_CLASSES.has(cls)) return { kind: "generic" };
   const normRole = ROLE_NORMALIZE[role];
   return { kind: "attending", role: normRole };
 }

@@ -130,13 +130,21 @@ export function* filteredSignups(
   state: FilterState,
 ): Generator<[Event, RawSignup, Role | undefined]> {
   for (const [event, signup, role] of attendingSignups(events)) {
-    if (state.seasons.size > 0 && !state.seasons.has(event.season)) continue;
-    if (state.patches.size > 0 && !state.patches.has(event.patch)) continue;
-    if (state.raids.size > 0 && !event.raids.some(r => state.raids.has(r))) continue;
-    if (state.raidSeries.size > 0 && !state.raidSeries.has(event.seriesLabel)) continue;
+    if (!eventMatches(event, state)) continue;
     if (state.classes.size > 0 && !state.classes.has(signup.class)) continue;
     if (state.roles.size > 0 && (!role || !state.roles.has(role))) continue;
-    if (state.difficulties.size > 0 && !state.difficulties.has(event.difficulty)) continue;
     yield [event, signup, role];
   }
+}
+
+
+/** The event-level filters (season, patch, raid, series, difficulty); class and
+ *  role are per-signup and live in filteredSignups. */
+export function eventMatches(event: Event, state: FilterState): boolean {
+  if (state.seasons.size > 0 && !state.seasons.has(event.season)) return false;
+  if (state.patches.size > 0 && !state.patches.has(event.patch)) return false;
+  if (state.raids.size > 0 && !event.raids.some(r => state.raids.has(r))) return false;
+  if (state.raidSeries.size > 0 && !state.raidSeries.has(event.seriesLabel)) return false;
+  if (state.difficulties.size > 0 && !state.difficulties.has(event.difficulty)) return false;
+  return true;
 }

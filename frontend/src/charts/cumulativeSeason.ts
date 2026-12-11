@@ -40,30 +40,44 @@ export function renderCumulativeSeason(events: Event[], state: FilterState): SVG
     rows.push({ wk, metric: "Players", value: seenPlayers.size });
   }
 
-  return Plot.plot({
-    width: CHART_WIDTH,
-    height: 380,
-    marginLeft: 60,
-    marginBottom: 60,
-    marginTop: 20,
-    style: plotStyle,
-    fy: { domain: ["Signups", "Characters", "Players"], label: null },
-    x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6 },
-    y: { grid: true, nice: true, label: null },
-    color: {
-      domain: ["Signups", "Characters", "Players"],
-      range: [THEME.gold, THEME.blue, "#a855f7"],
-    },
-    marks: [
-      Plot.areaY(rows, {
-        x: "wk", y: "value", fy: "metric",
-        fill: "metric", fillOpacity: 0.15, curve: "monotone-x",
-      }),
-      Plot.lineY(rows, {
-        x: "wk", y: "value", fy: "metric",
-        stroke: "metric", strokeWidth: 2, curve: "monotone-x", tip: true,
-      }),
-      Plot.ruleY([0], { stroke: THEME.border }),
-    ],
+  // Three separate plots rather than facetY: Plot facets share one y scale,
+  // which flattened characters/players against the much larger signup count.
+  const METRICS = [
+    { key: "Signups" as const, color: THEME.gold },
+    { key: "Characters" as const, color: THEME.blue },
+    { key: "Players" as const, color: "#a855f7" },
+  ];
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "4px";
+  METRICS.forEach(({ key, color }, i) => {
+    const data = rows.filter(r => r.metric === key);
+    const last = data.length ? data[data.length - 1].value : 0;
+    const head = document.createElement("div");
+    head.style.cssText = `font-size:13px;color:${THEME.textMuted};margin-left:60px`;
+    head.innerHTML = `${key} <b style="color:${color};font-size:15px">${last.toLocaleString("en-US")}</b>`;
+    wrap.appendChild(head);
+    const isLast = i === METRICS.length - 1;
+    wrap.appendChild(Plot.plot({
+      width: CHART_WIDTH,
+      height: isLast ? 150 : 100,
+      marginLeft: 60,
+      marginRight: 20,
+      marginBottom: isLast ? 56 : 8,
+      marginTop: 8,
+      style: plotStyle,
+      x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6, axis: isLast ? "bottom" : null },
+      y: { grid: true, nice: true, label: null, ticks: 3 },
+      marks: [
+        Plot.areaY(data, { x: "wk", y: "value", fill: color, fillOpacity: 0.15, curve: "monotone-x" }),
+        Plot.lineY(data, {
+          x: "wk", y: "value", stroke: color, strokeWidth: 2, curve: "monotone-x",
+          tip: true, title: d => `${d.wk}\n${key}: ${d.value.toLocaleString("en-US")}`,
+        }),
+        Plot.ruleY([0], { stroke: THEME.border }),
+      ],
+    }));
   });
+  return wrap;
 }

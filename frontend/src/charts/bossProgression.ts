@@ -11,8 +11,22 @@ function fmtDate(ms: number | null): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-function applyRaidFilter(bosses: BossStat[], state?: FilterState): BossStat[] {
+function applyRaidFilter(bosses: BossStat[], state?: FilterState, events?: Event[]): BossStat[] {
   if (!state) return bosses;
+  // Boss stats carry no season of their own, so a season/patch filter keeps the
+  // raids that the guild ran an event for in that season/patch.
+  if (events && (state.seasons.size > 0 || state.patches.size > 0)) {
+    const inPeriod = new Set<string>();
+    for (const e of events) {
+      if (state.seasons.size > 0 && !state.seasons.has(e.season)) continue;
+      if (state.patches.size > 0 && !state.patches.has(e.patch)) continue;
+      for (const r of e.raids) inPeriod.add(r);
+    }
+    bosses = bosses.filter(b => {
+      const raid = raidForEncounter(b.encounterID);
+      return raid ? inPeriod.has(raid.id) : false;
+    });
+  }
   if (state.raids.size > 0) {
     bosses = bosses.filter(b => {
       const raid = raidForEncounter(b.encounterID);
@@ -27,8 +41,8 @@ function applyRaidFilter(bosses: BossStat[], state?: FilterState): BossStat[] {
 
 
 /** Renders the boss progression grid: rows = bosses, columns = difficulties. */
-export function renderBossProgression(bosses: BossStat[], state?: FilterState): HTMLElement {
-  bosses = applyRaidFilter(bosses, state);
+export function renderBossProgression(bosses: BossStat[], state?: FilterState, events?: Event[]): HTMLElement {
+  bosses = applyRaidFilter(bosses, state, events);
   const wrap = document.createElement("div");
   if (bosses.length === 0) {
     wrap.style.color = THEME.textMuted;
@@ -426,8 +440,8 @@ function buildTable(
 
 
 /** First-kill timeline as a list. */
-export function renderFirstKillTimeline(bosses: BossStat[], state?: FilterState): HTMLElement {
-  bosses = applyRaidFilter(bosses, state);
+export function renderFirstKillTimeline(bosses: BossStat[], state?: FilterState, events?: Event[]): HTMLElement {
+  bosses = applyRaidFilter(bosses, state, events);
   const kills = bosses
     .filter(b => b.first_kill_ms !== null)
     .sort((a, b) => (a.first_kill_ms ?? 0) - (b.first_kill_ms ?? 0));

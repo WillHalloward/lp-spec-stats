@@ -857,3 +857,13 @@ footer a:hover { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Phones. Last in the file so it wins over the base rules above. */
+@media (max-width: 600px) {
+  .summary { gap: 10px; }
+  .stat { padding: 14px; }
+  .stat .value { font-size: 26px; }
+  /* Let the boss grid scroll on phones rather than clip the Normal column. */
+  .boss-table { display: block; overflow-x: auto; }
+  .char-search { box-sizing: border-box; max-width: 100%; }
+}
