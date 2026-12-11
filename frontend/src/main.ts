@@ -370,7 +370,9 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
   window.addEventListener("scroll", () => {
     // Reset manual override once user scrolls back near the top, so the bar
     // returns to its default expanded state there.
-    if (window.scrollY <= 40) manualOverride = null;
+    // (not on phones, where the panel starts collapsed: that reset would snap
+    // a just-expanded panel shut on the first small scroll)
+    if (window.scrollY <= 40 && !window.matchMedia("(max-width: 600px)").matches) manualOverride = null;
     applyCollapse();
   }, { passive: true });
   toggleBtn.addEventListener("click", () => {

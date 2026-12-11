@@ -7,15 +7,20 @@ screenshots. Run after building a report:
     uv run --with playwright python scripts/check_overflow.py reports/foo.html [...]
     uv run --with playwright python scripts/check_overflow.py          # every report
 
-Tabs, sub-tabs and <details> are forced open so every table is measured.
+Pages are checked as served (reports.report_page: the related-nights strip and
+report_ux/ added). Tabs, sub-tabs and <details> are forced open so every table
+is measured.
 """
 import sys
+import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 WIDTH = 1920
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import reports  # noqa: E402  (to check the page as served, with report_ux added)
 
 MEASURE = """() => {
   document.querySelectorAll('details').forEach(d => d.open = true);
@@ -57,8 +62,11 @@ def main(paths):
     failed = 0
     with sync_playwright() as pw:
         page = pw.chromium.launch().new_page(viewport={"width": WIDTH, "height": 1000})
+        tmp = Path(tempfile.mkdtemp())
         for f in files:
-            page.goto(f.as_uri())
+            served = tmp / f.name
+            served.write_text(reports.report_page(f.stem, f), encoding="utf-8")
+            page.goto(served.as_uri())
             page.wait_for_timeout(300)
             bad = page.evaluate(MEASURE)
             if bad:

@@ -40,6 +40,11 @@ renders ~20 chart cards across five sections.
 - `reports.py` — one-off report pages: reads `reports/index.json`, renders the
   `/reports` index, serves `reports/<slug>.html` verbatim. Adding a report is a
   file plus an index row — no code change, nothing generated at request time.
+- `report_ux/` — `ux.js` + `ux.css`, appended to every report when it is served
+  (`reports.report_page`): find me, sortable tables, section links, contents.
+  Changes here reach all published reports without a rebuild. Keep it to things
+  that are safe on every builder's markup; layout that needs the data goes in
+  the builders.
 - `report_builders/<name>/` — regenerates a specific report page from a WCL
   report code: `fetch.py` (cached API pulls), `analyze.py` (the numbers),
   `render.py` (payloads + prose tokens into `template.html`), `build.py` (CLI).
@@ -107,8 +112,8 @@ Check every report you build or rebuild before publishing:
 uv run --with 'playwright==1.57.0' python scripts/check_overflow.py reports/<slug>.html
 ```
 
-It opens every tab and `<details>` at 1920px and fails on anything that
-scrolls. With no arguments it checks all of `reports/`.
+It opens the page as served (with `report_ux/`), every tab and `<details>`, at
+1920px and fails on anything that scrolls or is cut off. With no arguments it checks all of `reports/`.
 
 ## Design rule: the text above a chart
 

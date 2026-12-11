@@ -32,7 +32,9 @@ th.ux-sortable[aria-sort=descending]::after{content:" \25BC";font-size:.8em;colo
 .ux-bar button:hover{border-color:var(--accent,#e0a526)}
 .ux-count{color:var(--muted,#8b95ad);min-width:0}
 span.ux-me{outline:1.5px solid var(--accent,#e0a526);outline-offset:1px;border-radius:2px}
-tr.ux-me-row>td,tr.ux-me-row>th{background:color-mix(in srgb,var(--accent,#e0a526) 14%,transparent)!important}
+/* inset shadow tints over a cell's own (heatmap) background instead of replacing it */
+tr.ux-me-row>td,tr.ux-me-row>th{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent,#e0a526) 8%,transparent)}
+tr.ux-me-row>td:first-child{box-shadow:inset 3px 0 0 var(--accent,#e0a526),inset 0 0 0 9999px color-mix(in srgb,var(--accent,#e0a526) 8%,transparent)}
 .ux-me-svg{font-weight:700;text-decoration:underline}
 .ux-flash{animation:ux-flash 1.2s ease-out}
 @keyframes ux-flash{0%{background:var(--accent,#e0a526);color:var(--ground,#000)}100%{background:transparent}}
