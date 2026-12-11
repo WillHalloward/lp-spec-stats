@@ -110,6 +110,24 @@ uv run --with 'playwright==1.57.0' python scripts/check_overflow.py reports/<slu
 It opens every tab and `<details>` at 1920px and fails on anything that
 scrolls. With no arguments it checks all of `reports/`.
 
+## Design rule: the text above a chart
+
+Readers skip a paragraph above a table, so don't write one. Every section head
+has three parts, each optional, in this order:
+
+1. **The result** (`<p class="lede">`): one or two short sentences with the
+   headline number in bold. What happened, not how it was measured. Don't
+   repeat what the table's totals row already shows.
+2. **The column key** (`<dl class="defs">`): one line per column or term a
+   reader needs to read the table. Each term is spelled exactly as its
+   column header.
+3. **How it's counted** (`<details class="how">`, collapsed): how things are
+   detected in the log, the cut-offs and the caveats, as short bullets. Keep
+   it all: it's collapsed, not cut.
+
+`report_builders/ulatek_mythic/template.html` is the reference; copy its markup and CSS (`p.lede`, `dl.defs`, `details.how`) are what to copy. A table
+that explains itself gets no text at all.
+
 ## Common edits
 
 - **Add a chart:** new file under `frontend/src/charts/`, import + call in

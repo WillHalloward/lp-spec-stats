@@ -175,7 +175,15 @@ tr.sec td{font-weight:600;color:var(--ink);background:var(--surface-2);border-to
 td.ind{padding-left:28px}
 td.cw.pulls{min-width:120px;max-width:220px}
 td.cw.who{min-width:260px}
-details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px}
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
 </style>
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
@@ -227,13 +235,15 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <div class="panel" id="tab-night">
 <section>
   <div class="head"><h2>The pulls</h2>
-  <p>Pull numbers count pulls on this boss; <b>Fight</b> is the log&rsquo;s own number. <b>Wipe from</b> is the first death of the first run of four deaths inside eight seconds that the raid never recovered from (no twenty seconds without a death afterwards); everything on this page stops counting there unless a table says otherwise. <b>Relocated</b> is where Ula&rsquo;tek moved at 77s. <b>Reached</b>: amp means the heart opened at 145s; stage two only counts if it started before the wipe.</p></div>
+  <dl class="defs"><dt>Fight</dt><dd>the log&rsquo;s own fight number; <b>Pull</b> counts pulls on this boss</dd><dt>Reached</dt><dd>amp = the heart opened at 145s; stage two only if it began before the wipe</dd><dt>Wipe from</dt><dd>when the pull was lost. Everything on this page stops counting there unless a table says otherwise</dd><dt>Relocated</dt><dd>where Ula&rsquo;tek moved at 77s</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li><b>Wipe from</b> is the first death of the first run of four deaths inside eight seconds that the raid never recovered from (no twenty seconds without a death afterwards).</li></ul></details></div>
   <div class="tblwrap"><table data-t="pulls"></table></div>
 </section>
 <section>
   <div class="head"><h2>Deaths before the wipe</h2>
-  <p>Every death before its pull&rsquo;s wipe started, grouped by what killed it, then by the killing ability.</p>
-  <p>Melee deaths say why. A Viper is traced back to the egg it hatched from. For the tail, the Wretch and the Rawlings it says whether a tank had picked the add up, or had just left it. The tail at about 30s is the swing after Mother&rsquo;s Wrath throws the tank off it. <b>Carrying eggs</b> is Noxious Shell, Noxious Splash (two carriers touching) and Putrid Membrane.</p></div>
+  <p class="lede">Every death before its pull&rsquo;s wipe, grouped by what killed it, then by the ability.</p>
+  <dl class="defs"><dt>Carrying eggs</dt><dd>Noxious Shell, Noxious Splash (two carriers touching) and Putrid Membrane</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Melee deaths say why. A Viper is traced back to the egg it hatched from.</li><li>For the tail, the Wretch and the Rawlings it says whether a tank had picked the add up, or had just left it. The tail at about 30s is the swing after Mother&rsquo;s Wrath throws the tank off it.</li></ul></details></div>
   <div class="tblwrap"><table data-t="deaths"></table></div>
 </section>
 </div>
@@ -247,24 +257,29 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">The eggs</h2>
 <section>
   <div class="head"><h2>Every egg carried, and how it ended</h2>
-  <p>An egg is carried from Noxious Shell going on to it coming off. How it ended is read off what hit the carrier at that instant: <b>broken in a soak</b> is a Spectral Coils slam (Soul Constrictor lands with it), which is the job; <b>wave</b> is a Caustic Waves hit; <b>venom pool</b> is Deadly Venom, the poison around the platform (inferred from where it hits: a median 50 yards out); <b>touched a carrier</b> is Noxious Splash, two carriers within 3 yards. Every one of those hatches a Viper. A carrier who died drops the egg; whether it hatched is read off Putrid Membrane going on the raid at that moment. 563 eggs carried; 378 broken in a soak (67%), 65 hatched by a wave, 50 by two carriers touching, 6 in the pool, and 62 dropped by a carrier who died (14 of them hatched).</p></div>
+  <p class="lede"><b>378 of 563</b> eggs broken in a soak (67%). Hatched: 65 by a wave, 50 by carriers touching, 6 in the pool. 62 dropped by a carrier who died, 14 of them hatched.</p>
+  <dl class="defs"><dt>Broken in a Coils soak</dt><dd>the job: a Spectral Coils slam broke it</dd><dt>Hatched: wave</dt><dd>the carrier took a Caustic Waves hit</dd><dt>Hatched: venom pool</dt><dd>Deadly Venom, the poison around the platform</dd><dt>Hatched: touched a carrier</dt><dd>Noxious Splash: two carriers within 3 yards</dd><dt>Carrier died</dt><dd>the egg dropped; split by whether it hatched</dd><dt>Cause not logged</dt><dd>it came off with nothing logged on the carrier to say why</dd><dt>Hatched by the carrier</dt><dd>every hatch above added up. Each one is a Viper</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>An egg is carried from Noxious Shell going on to it coming off. How it ended is read off what hit the carrier at that instant.</li><li>A soak is Soul Constrictor landing with the slam.</li><li>The venom pool is inferred from where it hits: a median 50 yards out.</li><li>Whether a dead carrier&rsquo;s egg hatched is read off Putrid Membrane going on the raid at that moment.</li></ul></details></div>
   <div class="tblwrap"><table data-t="eggs_players"></table></div>
   <details class="lgwrap"><summary>Per pull</summary><div class="tblwrap"><table data-t="eggs_pulls"></table></div></details>
 </section>
 <section>
   <div class="head"><h2>The second set against the 113s wave</h2>
-  <p>The second eggs land at about 80s. The big Caustic Waves cast lands at 113.0s, and tail waves follow at 113&ndash;116s. Eggs still being picked up then are carried straight into waves. Pulls with no Viper from the second set: 38.</p></div>
+  <p class="lede">Second eggs land at about 80s; the big Caustic Waves lands at <b>113s</b>. Eggs still being picked up then are carried straight into it. Pulls with no Viper from the second set: 38.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The big cast lands at 113.0s, and tail waves follow at 113&ndash;116s.</li></ul></details></div>
   <div class="tblwrap"><table data-t="pick2"></table></div>
   <details class="lgwrap"><summary>Per player, second set</summary><div class="tblwrap"><table data-t="pick2_players"></table></div></details>
 </section>
 <section>
   <div class="head"><h2>Vipers</h2>
-  <p>Every Viper in stage one, matched one to one to the latest carried egg that came off badly in the four seconds before it. 62 of 184 hatched with no carrier event at all: an egg still on the floor caught by a wave is the likely case, but the log doesn&rsquo;t show it, so no cause is named for those.</p></div>
+  <p class="lede">Every Viper in stage one and the egg it came from. <b>62 of 184</b> had no carrier event at all.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Viper is matched one to one to the latest carried egg that came off badly in the four seconds before it.</li><li>With no carrier event, an egg still on the floor caught by a wave is the likely case, but the log doesn&rsquo;t show it, so no cause is named for those.</li></ul></details></div>
   <div class="tblwrap"><table data-t="vipers"></table></div>
 </section>
 <section>
   <div class="head"><h2>The shells</h2>
-  <p>Each egg lands with Hardened, a 4,618,191 absorb, and can&rsquo;t be picked up until it&rsquo;s gone. Times are from the eggs landing (about 10s and 80s). Damage into the eggs after the shell broke does nothing useful.</p></div>
+  <p class="lede">Each egg lands with a <b>4.6M</b> absorb (Hardened) and can&rsquo;t be picked up until it&rsquo;s gone.</p>
+  <dl class="defs"><dt>Times</dt><dd>from the eggs landing (about 10s and 80s)</dd><dt>After the shell broke</dt><dd>damage into the egg then does nothing useful</dd></dl></div>
   <div class="tblwrap"><table data-t="shell_sets"></table></div>
   <div class="tblwrap"><table data-t="shell_players"></table></div>
 </section>
@@ -273,8 +288,9 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <div class="panel" id="tab-map">
 <section>
   <div class="head"><h2>Where eggs broke</h2>
-  <p>Every carried egg that broke badly, at the spot it broke, seen from above with Ula&rsquo;tek starting at the top (north). East is right, checked against a pull-one screenshot. Waves, the venom pool and the Coils soaks use the position on the hit itself. Two carriers touching uses the Noxious Splash hit. A carrier who died uses their last logged position. Before the wipe only.</p>
-  <p>Ula&rsquo;tek moves at 77s, so the second egg set is split by where she went. Pulls are never mirrored onto each other. The shaded zones are the eight sides of the platform plus its middle, darker where more of the shown layers landed; the table under the map counts them. 2 events had no position in the log and aren&rsquo;t drawn.</p></div>
+  <p class="lede">Every carried egg that broke badly, at the spot it broke. Seen from above: Ula&rsquo;tek starts at the top (north), east is right. Before the wipe only.</p>
+  <dl class="defs"><dt>Zones</dt><dd>the eight sides of the platform plus its middle, darker where more of the shown layers landed; the table counts them</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Ula&rsquo;tek moves at 77s, so the second egg set is split by where she went. Pulls are never mirrored onto each other.</li><li>Waves, the venom pool and the Coils soaks use the position on the hit itself. Two carriers touching uses the Noxious Splash hit. A carrier who died uses their last logged position.</li><li>East is checked against a pull-one screenshot. 2 events had no position in the log and aren&rsquo;t drawn.</li></ul></details></div>
   <div class="chips" id="mapwhen"><span class="lab">When</span>
     <button data-w="all">All</button><button data-w="1">First set, she&rsquo;s north</button><button data-w="2R">Second set, she went east</button><button data-w="2L">Second set, she went west</button></div>
   <div class="chips" id="maplayers"><span class="lab">Show</span></div>
@@ -289,7 +305,9 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">Caustic Waves</h2>
 <section>
   <div class="head"><h2>Waves taken</h2>
-  <p>One wave is one Caustic Waves hit (the DoT ticks after it aren&rsquo;t counted), on a living player, in stage one, before the wipe. Per minute alive, so a player who died early isn&rsquo;t flattered. 585 waves taken.</p></div>
+  <p class="lede"><b>585</b> Caustic Waves hits in stage one, before the wipe.</p>
+  <dl class="defs"><dt>Per minute alive</dt><dd>so a player who died early isn&rsquo;t flattered</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>One wave is one hit on a living player; the DoT ticks after it aren&rsquo;t counted.</li></ul></details></div>
   <div class="tblwrap"><table data-t="waves_players"></table></div>
 </section>
 <section>
@@ -306,13 +324,16 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">Spectral Coils soaks</h2>
 <section>
   <div class="head"><h2>Soakers per slam</h2>
-  <p>Every slam hits the whole raid for 733,397 less 5% per soaker, down to 440,038 at eight. The hit size therefore gives the soaker count exactly. Each cell is soakers &middot; the hit (8+ is fully soaked). &#x271D; = after the wipe had started. The second slam of the first Coils was fully soaked 0 times in 38.</p></div>
+  <p class="lede">The second slam of the first Coils was fully soaked <b>0 of 38</b> times.</p>
+  <dl class="defs"><dt>Cell</dt><dd>soakers &middot; the hit. 8+ is fully soaked</dd><dt>&#x271D;</dt><dd>after the wipe had started</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every slam hits the whole raid for 733,397 less 5% per soaker, down to 440,038 at eight, so the hit size gives the soaker count exactly.</li></ul></details></div>
   <div class="tblwrap"><table data-t="slams"></table></div>
 </section>
 <section>
   <div class="head"><h2>Who soaked what</h2>
-  <p>The plan: on the first Coils the egg carriers take the first slam and everyone else the second; on the second Coils groups 1 and 3 take the soak further from Ula&rsquo;tek, groups 2 and 4 the closer one, carriers included. The second Coils lands west then east every pull; which one is far depends on where she relocated at 77s. Soaking is read off Soul Constrictor. <b>Wrong</b> is the other soak, <b>missed</b> is neither. Tanks aren&rsquo;t scored. Before the wipe only.</p>
-  <p>First Coils: non-carriers in the carriers&rsquo; slam 248 times out of 386; each one can&rsquo;t count for the second slam. Second Coils (non-carriers, 6 pulls): 34 right, 23 in the wrong soak, 6 in neither.</p></div>
+  <p class="lede">First Coils: non-carriers in the carriers&rsquo; slam <b>248</b> times of 386. Second Coils (6 pulls): <b>34</b> right, 23 wrong, 6 in neither.</p>
+  <dl class="defs"><dt>Wrong</dt><dd>in the other soak</dd><dt>Missed</dt><dd>in neither</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The plan: on the first Coils the egg carriers take the first slam and everyone else the second; on the second Coils groups 1 and 3 take the soak further from Ula&rsquo;tek, groups 2 and 4 the closer one, carriers included. The second Coils lands west then east every pull; which one is far depends on where she relocated at 77s.</li><li>Soaking is read off Soul Constrictor. Tanks aren&rsquo;t scored. Before the wipe only.</li><li>A non-carrier in the first slam can&rsquo;t count for the second.</li></ul></details></div>
   <div class="tblwrap"><table data-t="soak_players"></table></div>
   <details class="lgwrap"><summary>First Coils: non-carriers caught in slam 1</summary><div class="tblwrap"><table data-t="soak1_wrong"></table></div></details>
 </section>
@@ -322,13 +343,15 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">The Wretch</h2>
 <section>
   <div class="head"><h2>Bubbles missed</h2>
-  <p>Fester Burst hits everyone more than 10 yards from the Wretch. A hit (not a tick of the DoT after it) is a player outside the bubble. 168 hits over 107 bursts, stage one, before the wipe; Laradendusk on the tail isn&rsquo;t counted.</p></div>
+  <p class="lede"><b>168</b> players outside the bubble over 107 Fester Bursts, stage one, before the wipe.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Fester Burst hits everyone more than 10 yards from the Wretch. A hit (not a tick of the DoT after it) is a player outside the bubble.</li><li>Laradendusk on the tail isn&rsquo;t counted.</li></ul></details></div>
   <div class="tblwrap"><table data-t="bubble_players"></table></div>
   <details class="lgwrap"><summary>Every burst somebody missed</summary><div class="tblwrap"><table data-t="bubble_casts"></table></div></details>
 </section>
 <section>
   <div class="head"><h2>The Wretches</h2>
-  <p>A Wretch wakes 20s after it lands and enrages with Boiling Venom 50s after it lands (twice the damage, its Fester Burst included). Killed means a killing blow is logged.</p></div>
+  <p class="lede">A Wretch wakes 20s after it lands and enrages at <b>50s</b> (Boiling Venom: twice the damage, its Fester Burst included).</p>
+  <dl class="defs"><dt>Killed</dt><dd>a killing blow is logged</dd></dl></div>
   <div class="tblwrap"><table data-t="wretch_rows"></table></div>
   <div class="tblwrap"><table data-t="wretch_players"></table></div>
 </section>
@@ -338,12 +361,14 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">The heart burn</h2>
 <section>
   <div class="head"><h2>The amp, pull by pull</h2>
-  <p>Rage of the Shackled opens the Venomous Heart at 145.5s for 20s; it shares health with Ula&rsquo;tek and takes double damage. The window is found as in the heroic page, from the damage landing on the heart. 27 pulls reached it, 4 with 16 or more players up. The best amp took 12.0% off on pull 38.</p></div>
+  <p class="lede"><b>27</b> pulls reached the heart, 4 with 16 or more up. Best amp: <b>12.0%</b> off on pull 38.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Rage of the Shackled opens the Venomous Heart at 145.5s for 20s; it shares health with Ula&rsquo;tek and takes double damage.</li><li>The window is found as in the heroic page, from the damage landing on the heart.</li></ul></details></div>
   <div class="tblwrap"><table data-t="heart_pulls"></table></div>
 </section>
 <section>
   <div class="head"><h2>Who burns the window</h2>
-  <p>Damage inside the window, onto the heart and the body together (pets in their owner&rsquo;s total), on the pulls with 16 or more up.</p></div>
+  <p class="lede">Damage in the heart window, on the pulls with 16 or more up.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Heart and body together; pets count in their owner&rsquo;s total.</li></ul></details></div>
   <div class="tblwrap"><table data-t="heart_players"></table></div>
   <div class="tblwrap"><table data-t="heart_grid"></table></div>
 </section>
@@ -353,17 +378,17 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2);margin-bottom:8px
 <h2 class="phase-h">The rest</h2>
 <section>
   <div class="head"><h2>Toxic Incubation</h2>
-  <p>A spectral Ula&rsquo;tek streams venom at the Wretch at 15s and 84s; a player standing in it blocks it and stacks Toxic Burn. Stacks taken in stage one.</p></div>
+  <p class="lede">Toxic Burn stacks taken in stage one: standing in the venom a spectral Ula&rsquo;tek streams at the Wretch (15s and 84s).</p></div>
   <div class="tblwrap"><table data-t="toxic_burn"></table></div>
 </section>
 <section>
   <div class="head"><h2>Mother&rsquo;s Wrath missed</h2>
-  <p>The tank has to be back in the red pool when it lands (27s and 97s); otherwise it hits the whole raid. 2 misses.</p></div>
+  <p class="lede"><b>2</b> misses: the tank wasn&rsquo;t back in the red pool when it landed (27s and 97s), so it hit the whole raid.</p></div>
   <div class="tblwrap"><table data-t="wrath"></table></div>
 </section>
 <section>
   <div class="head"><h2>Rawlings left to enrage</h2>
-  <p>Breaking a carried egg in a soak makes a Rawling. They enrage after 25s and can then cast Acidic Expulsion on the raid. 38 enraged over the night.</p></div>
+  <p class="lede"><b>38</b> Rawlings enraged over the night. Each soaked egg makes one; after 25s it enrages and can cast Acidic Expulsion on the raid.</p></div>
   <div class="tblwrap"><table data-t="rawlings"></table></div>
 </section>
 </div>
