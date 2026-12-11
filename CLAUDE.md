@@ -49,6 +49,11 @@ renders ~20 chart cards across five sections.
   report code: `fetch.py` (cached API pulls), `analyze.py` (the numbers),
   `render.py` (payloads + prose tokens into `template.html`), `build.py` (CLI).
   Run it again for the next prog night on the same boss rather than editing HTML.
+- `report_builders/recipes.json` + `scripts/rebuild_reports.py` — every published
+  report's build arguments, and a script that rebuilds them all into a scratch dir
+  and says which changed only in look and which changed numbers. Use it after a
+  template change; `--publish` copies the look-only ones. Add a recipe row when
+  you publish a new report.
 - `serve.py` — FastAPI routes. The `StaticFiles` mount at `/` is last so
   named routes (`/api/*`, `/admin`, `/legacy`, `/health`) win.
 - `admin.py` + `admin.html` — token-gated overrides UI/API.
