@@ -878,3 +878,7 @@ footer a:hover { color: var(--text); }
 svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2); }
 .gf-count { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
 .gf-count b { color: var(--text); font-weight: 600; }
+.bcd-reports { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 10px 0 4px; font-size: 13px; }
+.bcd-reports-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.bcd-reports a { color: var(--gold); text-decoration: none; }
+.bcd-reports a:hover { text-decoration: underline; }

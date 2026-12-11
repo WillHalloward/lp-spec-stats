@@ -1,4 +1,4 @@
-import { fetchBossAttempts, type BossStat, type BossAttempt } from "../api";
+import { fetchBossAttempts, type BossStat, type BossAttempt, type ReportRow } from "../api";
 import type { FilterState } from "../state";
 import type { Event } from "../types";
 import { DIFFICULTY_COLORS, THEME } from "../theme";
@@ -175,6 +175,19 @@ export function renderBossProgression(bosses: BossStat[], state?: FilterState, e
  *  Lazy-loads via /api/boss-attempts. Returns a container immediately and swaps
  *  in the loaded content when the fetch resolves.
  */
+/** Report pages to link from a boss's modal; set once by main.ts. */
+let REPORTS: ReportRow[] = [];
+export function setBossReports(rows: ReportRow[]): void { REPORTS = rows; }
+
+function reportLinks(bossName: string, difficulty: string): string {
+  const rows = REPORTS.filter(r => r.boss === bossName && r.difficulty === difficulty)
+    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  if (!rows.length) return "";
+  const esc = (t: string) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  return `<div class="bcd-reports"><span class="bcd-reports-label">Reports</span>${rows.map(r =>
+    `<a href="/reports/${encodeURIComponent(r.slug)}">${esc(r.date ?? "")} · ${esc((r.title.split(" — ").pop() ?? r.title))}</a>`).join("")}</div>`;
+}
+
 export function renderBossCellDetail(
   encounterID: number,
   difficulty: string,
@@ -188,6 +201,7 @@ export function renderBossCellDetail(
       <div class="bcd-title">${bossName}</div>
       <div class="bcd-sub" style="--diff:${DIFFICULTY_COLORS[difficulty] ?? THEME.gold}">${difficulty}</div>
     </div>
+    ${reportLinks(bossName, difficulty)}
     <div class="bcd-body"><div class="loading">Loading attempts…</div></div>
   `;
   const body = wrap.querySelector(".bcd-body") as HTMLElement;

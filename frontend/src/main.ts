@@ -1,5 +1,5 @@
 import "./style.css";
-import { fetchEvents, fetchBosses } from "./api";
+import { fetchEvents, fetchBosses, fetchReports } from "./api";
 import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids } from "./normalize";
 import { filterStore, filteredSignups, eventMatches, type FilterState } from "./state";
 import { setChartWidth, MAX_CHART_WIDTH } from "./charts/_plotStyle";
@@ -22,7 +22,7 @@ import { renderIlvlByClass } from "./charts/ilvlByClass";
 import { renderIlvlByClassOverTime } from "./charts/ilvlByClassOverTime";
 import { renderSeriesDetail } from "./charts/seriesDetail";
 import { renderCharacterDetail, findAltsByCharacter, buildSearchIndex, querySearchIndex } from "./charts/characterDetail";
-import { renderBossProgression, renderFirstKillTimeline, renderBossCellDetail } from "./charts/bossProgression";
+import { renderBossProgression, renderFirstKillTimeline, renderBossCellDetail, setBossReports } from "./charts/bossProgression";
 import type { Event, Role } from "./types";
 
 const ROLE_ORDER: Role[] = ["Tank", "Healer", "Melee DPS", "Ranged DPS"];
@@ -493,6 +493,8 @@ async function main(): Promise<void> {
   let payload;
   let bossesPayload: Awaited<ReturnType<typeof fetchBosses>> = { bosses: [] };
   try {
+    // Report links in boss modals are a nice-to-have: never block on them.
+    fetchReports().then(setBossReports, err => console.warn("reports index unavailable", err));
     [payload, bossesPayload] = await Promise.all([fetchEvents(), fetchBosses()]);
   } catch (e) {
     app.innerHTML = `<div class="loading">Failed to load: ${String(e)}</div>`;

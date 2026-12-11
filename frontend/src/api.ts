@@ -110,3 +110,22 @@ export function fetchEventKills(): Promise<EventKill[]> {
   }
   return _eventKillsCache;
 }
+
+
+/** One row of reports/index.json (the one-off report pages). */
+export interface ReportRow {
+  slug: string;
+  title: string;
+  date?: string;
+  kind?: string;
+  boss?: string;
+  difficulty?: string;
+  team?: string;
+  summary?: string;
+}
+
+export async function fetchReports(): Promise<ReportRow[]> {
+  const res = await fetch("/api/reports");
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  return (await res.json()).reports ?? [];
+}
