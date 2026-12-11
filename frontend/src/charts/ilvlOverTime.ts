@@ -59,6 +59,8 @@ export function renderIlvlOverTime(events: Event[], state: FilterState): SVGElem
       Plot.lineY(rows, {
         x: "wk", y: "avg",
         stroke: THEME.gold, strokeWidth: 2, curve: "monotone-x", tip: true,
+        title: (d: { wk: string; avg: number; min: number; max: number; n: number }) =>
+          `${d.wk}\nAverage ilvl ${d.avg.toFixed(1)}\nRange ${d.min.toFixed(0)}–${d.max.toFixed(0)} (${d.n} characters)`,
       }),
       Plot.dot(rows, {
         x: "wk", y: "avg",

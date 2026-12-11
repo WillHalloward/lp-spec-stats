@@ -55,6 +55,7 @@ export function renderClassMetaOverTime(events: Event[], state: FilterState): SV
         order: classOrder,
         curve: "monotone-x",
         tip: true,
+        title: (d: { wk: string; cls: string; count: number }) => `${d.wk}\n${d.cls}: ${d.count} signups`,
       }),
       Plot.ruleY([0], { stroke: THEME.border }),
     ],

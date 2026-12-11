@@ -71,6 +71,7 @@ export function renderIlvlByClassOverTime(events: Event[], state: FilterState): 
         stroke: "cls", z: "cls",
         strokeWidth: 2.2, curve: "monotone-x",
         tip: true,
+        title: (d: Row) => `${d.wk}\n${d.cls}: ilvl ${d.avg.toFixed(1)}`,
       }),
       Plot.dot(rows, {
         x: "wk", y: "avg",

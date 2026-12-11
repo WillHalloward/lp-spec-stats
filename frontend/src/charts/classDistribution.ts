@@ -32,6 +32,7 @@ export function renderClassDistribution(events: Event[], state: FilterState): SV
         fill: d => CLASS_COLORS[d.cls] ?? "#888",
         sort: { x: "y", reverse: true },
         tip: true,
+        title: (d: { cls: string; count: number }) => `${d.cls}: ${d.count.toLocaleString("en-US")} signups`,
         channels: { class: "cls" },
       }),
       Plot.text(data, {

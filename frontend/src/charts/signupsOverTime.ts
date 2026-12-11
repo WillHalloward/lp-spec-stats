@@ -49,6 +49,7 @@ export function renderSignupsOverTime(events: Event[], state: FilterState): SVGE
         y: "count",
         fill: "diff",
         tip: true,
+        title: (d: { wk: string; diff: string; count: number }) => `${d.wk}\n${d.diff}: ${d.count} signups`,
       }),
       Plot.ruleY([0], { stroke: THEME.border }),
     ],

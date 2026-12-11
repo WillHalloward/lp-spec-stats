@@ -53,6 +53,7 @@ export function renderRoleComp(events: Event[], state: FilterState): SVGElement 
         y: "group",
         fill: "role",
         tip: true,
+        title: (d: Row) => `${d.group}: ${d.role} ${d.pct.toFixed(0)}%`,
       }),
       Plot.text(rows, Plot.stackX({
         x: "pct",

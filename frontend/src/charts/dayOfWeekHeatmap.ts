@@ -51,7 +51,7 @@ export function renderDayOfWeekHeatmap(events: Event[], state: FilterState): SVG
         fill: "count",
         inset: 1,
         tip: true,
-        channels: { signups: "count" },
+        title: (d: { wk: string; day: string; count: number }) => `${d.day}, ${d.wk}: ${d.count} signups`,
       }),
       Plot.text(
         data.filter(d => d.count > 0),

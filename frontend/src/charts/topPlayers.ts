@@ -56,6 +56,7 @@ export function renderTopPlayers(events: Event[], state: FilterState, topN = 30)
         y: "label",
         fill: d => CLASS_COLORS[d.cls] ?? THEME.blue,
         tip: true,
+        title: (d: { label: string; count: number; cls: string }) => `${d.label}: ${d.count} signups`,
       }),
       Plot.text(rows, {
         x: "count",

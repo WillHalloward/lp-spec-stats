@@ -242,7 +242,8 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
       legend: false,
     },
     marks: [
-      Plot.cell(heatData, { x: "wk", y: "day", fill: "count", inset: 1, tip: true }),
+      Plot.cell(heatData, { x: "wk", y: "day", fill: "count", inset: 1, tip: true,
+        title: d => `${d.day}, ${d.wk}: ${d.count} raid${d.count === 1 ? "" : "s"}` }),
     ],
   }));
 
@@ -276,7 +277,8 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
           stroke: CLASS_COLORS[mainClass] ?? THEME.gold,
           strokeWidth: 2, curve: "monotone-x" }),
         Plot.dot(ilvlData, { x: "wk", y: "ilvl",
-          fill: CLASS_COLORS[mainClass] ?? THEME.gold, r: 3, tip: true }),
+          fill: CLASS_COLORS[mainClass] ?? THEME.gold, r: 3, tip: true,
+          title: d => `${d.wk}: ilvl ${d.ilvl.toFixed(1)}` }),
       ],
     }));
   }

@@ -53,7 +53,8 @@ export function renderDifficultyProgression(events: Event[], state: FilterState)
       legend: true,
     },
     marks: [
-      Plot.barY(rows, { x: "wk", y: "count", fill: "diff", tip: true }),
+      Plot.barY(rows, { x: "wk", y: "count", fill: "diff", tip: true,
+        title: (d: { wk: string; diff: string; count: number }) => `${d.wk}\n${d.diff}: ${d.count} raid${d.count === 1 ? "" : "s"}` }),
       Plot.ruleY([0], { stroke: THEME.border }),
     ],
   });

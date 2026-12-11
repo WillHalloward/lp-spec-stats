@@ -867,3 +867,6 @@ footer a:hover { color: var(--text); }
   .boss-table { display: block; overflow-x: auto; }
   .char-search { box-sizing: border-box; max-width: 100%; }
 }
+
+/* Plot tooltips: dark box in the page's colours (Plot fills it with this variable). */
+svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2); }

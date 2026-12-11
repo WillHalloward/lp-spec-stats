@@ -43,6 +43,7 @@ export function renderTopCharacters(events: Event[], state: FilterState, topN = 
         y: "name",
         fill: d => CLASS_COLORS[d.cls] ?? THEME.gold,
         tip: true,
+        title: (d: { name: string; count: number; cls: string }) => `${d.name} (${d.cls}): ${d.count} signups`,
       }),
       Plot.text(rows, {
         x: "count",
