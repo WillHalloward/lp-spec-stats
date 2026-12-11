@@ -525,6 +525,16 @@ async function main(): Promise<void> {
     return s;
   };
 
+  // Progression first: the boss grid is what most people open the page for.
+  wrap.appendChild(section("progression", "Progression", "Per-boss kills, wipes, and first-kill timeline (sourced from WCL fights).", [
+    renderChartCard("Boss progression",
+      "Each row = boss, ordered by when first killed. Columns = difficulty. Cell = kills / wipes.",
+      () => renderBossProgression(bosses, filterStore.state, events)),
+    renderChartCard("First kills timeline",
+      "When each boss was first killed on each difficulty, newest first.",
+      () => renderFirstKillTimeline(bosses, filterStore.state, events)),
+  ]));
+
   wrap.appendChild(section("trends", "Trends", "Signups and raids over time.", [
     renderChartCard("Weekly attending signups by difficulty",
       "Stacked by raid difficulty / event category.",
@@ -538,6 +548,18 @@ async function main(): Promise<void> {
     renderChartCard("Cumulative season growth",
       "Running totals across the season. Top: signups. Middle: unique characters. Bottom: unique players (Discord IDs, collapses alts).",
       () => renderCumulativeSeason(events, filterStore.state)),
+  ]));
+
+  wrap.appendChild(section("roster", "Roster & series", "Recurring leaders, characters, and players.", [
+    renderChartCard("Raid series breakdown",
+      "One row per (leader, type). Sparkline = weekly attending signups across the season.",
+      () => renderSeriesBreakdown(events, filterStore.state)),
+    renderChartCard("Top 30 most consistent characters",
+      "Counted by character name (realm stripped). Bar colored by the character's class.",
+      () => renderTopCharacters(events, filterStore.state)),
+    renderChartCard("Top 30 most consistent players",
+      "Counted by Discord userid (collapses alts). Bar colored by the player's main class.",
+      () => renderTopPlayers(events, filterStore.state)),
   ]));
 
   wrap.appendChild(section("composition", "Composition", "Who shows up, in what role, with what spec.", [
@@ -558,15 +580,6 @@ async function main(): Promise<void> {
       () => renderSpecDistribution(events, filterStore.state)),
   ]));
 
-  wrap.appendChild(section("progression", "Progression", "Per-boss kills, wipes, and first-kill timeline (sourced from WCL fights).", [
-    renderChartCard("Boss progression",
-      "Each row = boss, ordered by when first killed. Columns = difficulty. Cell = kills / wipes.",
-      () => renderBossProgression(bosses, filterStore.state, events)),
-    renderChartCard("First kills timeline",
-      "Chronological list of when each (boss, difficulty) was first defeated.",
-      () => renderFirstKillTimeline(bosses, filterStore.state, events)),
-  ]));
-
   wrap.appendChild(section("gear", "Gear", "Item-level progression sourced from Warcraft Logs.", [
     renderChartCard("Average ilvl over time",
       "Per-week average ilvl across all characters that appeared in WCL logs. Shaded band shows the min-max range of individual ilvls each week.",
@@ -577,18 +590,6 @@ async function main(): Promise<void> {
     renderChartCard("Average ilvl by class",
       "Season-wide average. Note: weighted by signup count, so an inactive character who logged once at low ilvl still contributes that data point.",
       () => renderIlvlByClass(events, filterStore.state)),
-  ]));
-
-  wrap.appendChild(section("roster", "Roster & series", "Recurring leaders, characters, and players.", [
-    renderChartCard("Raid series breakdown",
-      "One row per (leader, type). Sparkline = weekly attending signups across the season.",
-      () => renderSeriesBreakdown(events, filterStore.state)),
-    renderChartCard("Top 30 most consistent characters",
-      "Counted by character name (realm stripped). Bar colored by the character's class.",
-      () => renderTopCharacters(events, filterStore.state)),
-    renderChartCard("Top 30 most consistent players",
-      "Counted by Discord userid (collapses alts). Bar colored by the player's main class.",
-      () => renderTopPlayers(events, filterStore.state)),
   ]));
 
   const footer = document.createElement("footer");

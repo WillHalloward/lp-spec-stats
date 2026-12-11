@@ -468,14 +468,19 @@ export function renderFirstKillTimeline(bosses: BossStat[], state?: FilterState,
     return wrap;
   }
 
-  wrap.innerHTML = `<div class="firstkill-list">
-    ${kills.map(b => `
+  // Newest first; the latest few show, the rest behind "show all" (the full
+  // list was ~2000px and repeats the dates in the boss grid above).
+  const row = (b: BossStat) => `
       <div class="firstkill-row">
         <div class="fk-date">${fmtDate(b.first_kill_ms)}</div>
         <div class="fk-diff" style="--diff:${DIFFICULTY_COLORS[b.difficulty] ?? THEME.gold}">${b.difficulty}</div>
         <div class="fk-name">${b.name}</div>
-      </div>
-    `).join("")}
-  </div>`;
+      </div>`;
+  const newest = [...kills].reverse();
+  const SHOW = 5;
+  wrap.innerHTML = `<div class="firstkill-list">${newest.slice(0, SHOW).map(row).join("")}</div>`
+    + (newest.length > SHOW
+      ? `<details class="fk-more"><summary>Show all ${newest.length} first kills</summary><div class="firstkill-list">${newest.slice(SHOW).map(row).join("")}</div></details>`
+      : "");
   return wrap;
 }

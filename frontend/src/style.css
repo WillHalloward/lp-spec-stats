@@ -882,3 +882,5 @@ svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2
 .bcd-reports-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
 .bcd-reports a { color: var(--gold); text-decoration: none; }
 .bcd-reports a:hover { text-decoration: underline; }
+.fk-more summary { cursor: pointer; color: var(--text-muted); font-size: 13px; padding: 10px 4px 4px; }
+.fk-more summary:hover { color: var(--text); }
