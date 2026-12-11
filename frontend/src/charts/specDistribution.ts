@@ -5,7 +5,7 @@ import { filteredSignups } from "../state";
 import { cleanSpec } from "../normalize";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl, specIconUrl } from "../icons";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, sideMargins, fitLabel } from "./_plotStyle";
 
 /**
  * Sorted horizontal bar of all (class, spec) signup counts, colored by class.
@@ -33,16 +33,16 @@ export function renderSpecDistribution(events: Event[], state: FilterState): SVG
     return el;
   }
 
+  const m = sideMargins(230, 80);
   return Plot.plot({
     width: CHART_WIDTH,
     height: Math.max(400, 22 * rows.length + 60),
-    marginLeft: 230,
-    marginRight: 80,
+    ...m,
     marginTop: 20,
     marginBottom: 50,
     style: plotStyle,
     x: { label: null, grid: true, nice: true },
-    y: { label: null, domain: rows.map(r => r.label) },
+    y: { label: null, domain: rows.map(r => r.label), tickFormat: (d: string) => fitLabel(d, m.marginLeft - 60) },
     marks: [
       Plot.barX(rows, {
         x: "count",
@@ -64,7 +64,7 @@ export function renderSpecDistribution(events: Event[], state: FilterState): SVG
         src: d => specIconUrl(d.cls, d.spec) ?? classIconUrl(d.cls) ?? "",
         x: 0,
         y: "label",
-        dx: -200,
+        dx: -(m.marginLeft - 30),
         width: 20,
         height: 20,
       }),

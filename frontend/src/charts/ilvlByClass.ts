@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl } from "../icons";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, sideMargins, fitLabel } from "./_plotStyle";
 
 /**
  * Average ilvl per class across the season, sorted descending.
@@ -38,16 +38,16 @@ export function renderIlvlByClass(events: Event[], state: FilterState): SVGEleme
   const xMin = Math.floor(minIlvl - 3);
   const xMax = Math.ceil(Math.max(...rows.map(r => r.avg)) + 1);
 
+  const m = sideMargins(130, 80);
   return Plot.plot({
     width: CHART_WIDTH,
     height: Math.max(280, 30 * rows.length + 60),
-    marginLeft: 130,
-    marginRight: 80,
+    ...m,
     marginTop: 20,
     marginBottom: 50,
     style: plotStyle,
     x: { domain: [xMin, xMax], grid: true, label: null },
-    y: { label: null, domain: rows.map(r => r.cls) },
+    y: { label: null, domain: rows.map(r => r.cls), tickFormat: (d: string) => fitLabel(d, m.marginLeft - 70) },
     marks: [
       Plot.barX(rows, {
         x1: xMin, x2: "avg", y: "cls",
@@ -70,7 +70,7 @@ export function renderIlvlByClass(events: Event[], state: FilterState): SVGEleme
       Plot.image(rows, {
         src: d => classIconUrl(d.cls) ?? "",
         x: xMin, y: "cls",
-        dx: -90, width: 22, height: 22,
+        dx: -(m.marginLeft - 40), width: 22, height: 22,
       }),
       Plot.ruleX([xMin], { stroke: THEME.border }),
     ],

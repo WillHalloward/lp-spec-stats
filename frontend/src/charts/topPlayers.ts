@@ -5,7 +5,7 @@ import { filteredSignups } from "../state";
 import { stripRealm } from "../normalize";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl } from "../icons";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, sideMargins, fitLabel } from "./_plotStyle";
 
 export function renderTopPlayers(events: Event[], state: FilterState, topN = 30): SVGElement | HTMLElement {
   type P = { count: number; names: Map<string, number>; classes: Map<string, number> };
@@ -40,16 +40,16 @@ export function renderTopPlayers(events: Event[], state: FilterState, topN = 30)
     return el;
   }
 
+  const m = sideMargins(250, 80);
   const fig = Plot.plot({
     width: CHART_WIDTH,
     height: 22 * rows.length + 60,
-    marginLeft: 250,
-    marginRight: 80,
+    ...m,
     marginTop: 20,
     marginBottom: 50,
     style: plotStyle,
     x: { label: null, grid: true, nice: true },
-    y: { label: null, domain: rows.map(r => r.label) },
+    y: { label: null, domain: rows.map(r => r.label), tickFormat: (d: string) => fitLabel(d, m.marginLeft - 60) },
     marks: [
       Plot.barX(rows, {
         x: "count",
@@ -71,7 +71,7 @@ export function renderTopPlayers(events: Event[], state: FilterState, topN = 30)
         src: d => classIconUrl(d.cls) ?? "",
         x: 0,
         y: "label",
-        dx: -220,
+        dx: -(m.marginLeft - 30),
         width: 18,
         height: 18,
       }),
@@ -85,8 +85,10 @@ export function renderTopPlayers(events: Event[], state: FilterState, topN = 30)
   for (const t of fig.querySelectorAll("text")) {
     const v = (t.textContent || "").trim();
     if (!v) continue;
-    const baseName = v.replace(/\s*\(\+\d+\s+alts?\)\s*$/, "").trim();
-    if (rows.some(r => r.label === v)) {
+    const baseName = (rows.find(r => r.label === v || fitLabel(r.label, m.marginLeft - 60) === v)?.label ?? v)
+      .replace(/\s*\(\+\d+\s+alts?\)\s*$/, "").trim();
+    const row = rows.find(r => r.label === v || fitLabel(r.label, m.marginLeft - 60) === v);
+    if (row) {
       (t as SVGElement).dataset.character = baseName;
       (t as SVGElement).dataset.player = "1";
       (t as SVGElement).style.cursor = "pointer";

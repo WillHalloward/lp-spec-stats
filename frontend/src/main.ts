@@ -2,6 +2,7 @@ import "./style.css";
 import { fetchEvents, fetchBosses } from "./api";
 import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids } from "./normalize";
 import { filterStore, filteredSignups, eventMatches, type FilterState } from "./state";
+import { setChartWidth, MAX_CHART_WIDTH } from "./charts/_plotStyle";
 import { CLASS_COLORS, ROLE_COLORS, DIFFICULTY_COLORS } from "./theme";
 import { classIconUrl, indexSpecIcons } from "./icons";
 import { renderClassDistribution } from "./charts/classDistribution";
@@ -402,6 +403,8 @@ function renderChartCard(title: string, sub: string, build: () => Element): HTML
 
   const draw = () => {
     try {
+      // Draw at the slot's real width (estimated before it is attached).
+      setChartWidth(slot.isConnected && slot.clientWidth ? slot.clientWidth : window.innerWidth - 90);
       slot.replaceChildren(build());
     } catch (err) {
       const el = document.createElement("pre");
@@ -418,8 +421,25 @@ function renderChartCard(title: string, sub: string, build: () => Element): HTML
   };
   draw();
   filterStore.subscribe(draw);
+  redraws.push(draw);
   return card;
 }
+
+// Redraw charts when the width they'd be drawn at changes (phone rotation,
+// window resize below the 1100px desktop width).
+const redraws: (() => void)[] = [];
+let lastWidth = -1;
+let resizeTimer: number | undefined;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    const slot = document.querySelector<HTMLElement>(".chart-plot");
+    const w = Math.min(MAX_CHART_WIDTH, slot ? slot.clientWidth : window.innerWidth);
+    if (Math.abs(w - lastWidth) < 8) return;
+    lastWidth = w;
+    redraws.forEach(d => d());
+  }, 200);
+});
 
 
 function openModal(content: HTMLElement): void {
@@ -566,6 +586,9 @@ async function main(): Promise<void> {
   wrap.appendChild(footer);
 
   app.replaceChildren(wrap);
+  // Charts were drawn before they were on the page, at an estimated width;
+  // once laid out, redraw them at the real one if it differs.
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 
   // Delegated click → open per-series detail modal
   document.addEventListener("click", e => {

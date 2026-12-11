@@ -5,7 +5,7 @@ import { filteredSignups } from "../state";
 import { stripRealm } from "../normalize";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl } from "../icons";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, sideMargins, fitLabel } from "./_plotStyle";
 
 export function renderTopCharacters(events: Event[], state: FilterState, topN = 30): SVGElement | HTMLElement {
   const counts = new Map<string, { count: number; cls: string }>();
@@ -27,16 +27,16 @@ export function renderTopCharacters(events: Event[], state: FilterState, topN = 
     return el;
   }
 
+  const m = sideMargins(210, 80);
   const fig = Plot.plot({
     width: CHART_WIDTH,
     height: 22 * rows.length + 60,
-    marginLeft: 210,
-    marginRight: 80,
+    ...m,
     marginTop: 20,
     marginBottom: 50,
     style: plotStyle,
     x: { label: null, grid: true, nice: true },
-    y: { label: null, domain: rows.map(r => r.name) },
+    y: { label: null, domain: rows.map(r => r.name), tickFormat: (d: string) => fitLabel(d, m.marginLeft - 60) },
     marks: [
       Plot.barX(rows, {
         x: "count",
@@ -58,7 +58,7 @@ export function renderTopCharacters(events: Event[], state: FilterState, topN = 
         src: d => classIconUrl(d.cls) ?? "",
         x: 0,
         y: "name",
-        dx: -180,
+        dx: -(m.marginLeft - 30),
         width: 18,
         height: 18,
       }),
@@ -68,11 +68,12 @@ export function renderTopCharacters(events: Event[], state: FilterState, topN = 
 
   // Tag y-axis tick text elements that match character names so a delegated
   // click handler in main.ts can open the per-character detail modal.
-  const nameSet = new Set(rows.map(r => r.name));
+  const byShown = new Map(rows.map(r => [fitLabel(r.name, m.marginLeft - 60), r.name]));
   for (const t of fig.querySelectorAll("text")) {
     const v = (t.textContent || "").trim();
-    if (nameSet.has(v)) {
-      (t as SVGElement).dataset.character = v;
+    const name = byShown.get(v);
+    if (name) {
+      (t as SVGElement).dataset.character = name;
       (t as SVGElement).style.cursor = "pointer";
     }
   }

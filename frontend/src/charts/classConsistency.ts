@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl } from "../icons";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, sideMargins, fitLabel } from "./_plotStyle";
 
 /**
  * Per-class commitment: average events per unique character.
@@ -30,16 +30,16 @@ export function renderClassConsistency(events: Event[], state: FilterState): SVG
   }
   rows.sort((a, b) => b.mean - a.mean);
 
+  const m = sideMargins(130, 80);
   return Plot.plot({
     width: CHART_WIDTH,
     height: Math.max(280, 30 * rows.length + 60),
-    marginLeft: 130,
-    marginRight: 80,
+    ...m,
     marginTop: 20,
     marginBottom: 50,
     style: plotStyle,
     x: { label: null, grid: true, nice: true },
-    y: { label: null, domain: rows.map(r => r.cls) },
+    y: { label: null, domain: rows.map(r => r.cls), tickFormat: (d: string) => fitLabel(d, m.marginLeft - 70) },
     marks: [
       Plot.barX(rows, {
         x: "mean",
@@ -66,7 +66,7 @@ export function renderClassConsistency(events: Event[], state: FilterState): SVG
         src: (d: Row) => classIconUrl(d.cls) ?? "",
         x: 0,
         y: "cls",
-        dx: -90,
+        dx: -(m.marginLeft - 40),
         width: 22,
         height: 22,
       }),
