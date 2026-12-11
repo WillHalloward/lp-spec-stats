@@ -40,8 +40,10 @@ export const DIFFICULTY_COLORS: Record<string, string> = {
 };
 
 export const ROLE_COLORS: Record<string, string> = {
-  Tank: "#3b82f6",
-  Healer: "#10b981",
-  "Melee DPS": "#ef4444",
-  "Ranged DPS": "#a855f7",
+  // Okabe-Ito colours: tank/ranged and healer/melee stay apart for
+  // red-green colour-blind readers (blue vs purple and green vs red did not).
+  Tank: "#56B4E9",
+  Healer: "#009E73",
+  "Melee DPS": "#D55E00",
+  "Ranged DPS": "#CC79A7",
 };

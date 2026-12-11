@@ -347,7 +347,11 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
     state.classes.forEach(c => push("class", c));
     state.difficulties.forEach(d => push("difficulty", d));
     if (parts.length === 0) parts.push(`<span class="gf-pill empty">No filters</span>`);
-    return `<span class="gf-summary-label">Filters</span>${parts.join("")}`;
+    let signups = 0;
+    for (const _ of filteredSignups(events, state)) signups++;
+    const n = filteredEvents(events, state).length;
+    const count = `<span class="gf-count"><b>${n}</b> event${n === 1 ? "" : "s"} · <b>${signups.toLocaleString("en-US")}</b> signups match</span>`;
+    return `<span class="gf-summary-label">Filters</span>${parts.join("")}${count}`;
   }
   const refreshSummary = () => { summaryEl.innerHTML = buildSummary(filterStore.state); };
   refreshSummary();
