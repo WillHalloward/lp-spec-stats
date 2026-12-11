@@ -7,7 +7,9 @@
   --accent:#5f7a0d;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --crit:#c93b3a;
   --fatal:#4b0a17; --inter:#9aa595;
-  --cls-Warlock:#5d60c8; --cls-Druid:#b45900; --cls-Hunter:#5f8a24;
+  --cls-DeathKnight:#b0182f; --cls-DemonHunter:#8a26ab; --cls-Druid:#b45900; --cls-Evoker:#23786a;
+  --cls-Hunter:#4f7419; --cls-Mage:#16708d; --cls-Monk:#007a52; --cls-Paladin:#b8487a; --cls-Priest:#5c5c5c;
+  --cls-Rogue:#6f6200; --cls-Shaman:#0063c4; --cls-Warlock:#5d60c8; --cls-Warrior:#8a6235;
   --grid:#d7dfd0;
   color-scheme:light;
 }
@@ -17,7 +19,9 @@
   --accent:#a9c93c;
   --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
   --fatal:#ffc2cd; --inter:#4d5a50;
-  --cls-Warlock:#8788ee; --cls-Druid:#ff7c0a; --cls-Hunter:#aad372;
+  --cls-DeathKnight:#f0505f; --cls-DemonHunter:#c45ce8; --cls-Druid:#ff7c0a; --cls-Evoker:#3fb39b;
+  --cls-Hunter:#aad372; --cls-Mage:#3fc7eb; --cls-Monk:#00ff98; --cls-Paladin:#f48cba; --cls-Priest:#e8e8e8;
+  --cls-Rogue:#fff468; --cls-Shaman:#3d9bff; --cls-Warlock:#8788ee; --cls-Warrior:#c69b6d;
   --grid:#26312a;
   color-scheme:dark;
 }}
@@ -27,7 +31,9 @@
   --accent:#a9c93c;
   --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
   --fatal:#ffc2cd; --inter:#4d5a50;
-  --cls-Warlock:#8788ee; --cls-Druid:#ff7c0a; --cls-Hunter:#aad372;
+  --cls-DeathKnight:#f0505f; --cls-DemonHunter:#c45ce8; --cls-Druid:#ff7c0a; --cls-Evoker:#3fb39b;
+  --cls-Hunter:#aad372; --cls-Mage:#3fc7eb; --cls-Monk:#00ff98; --cls-Paladin:#f48cba; --cls-Priest:#e8e8e8;
+  --cls-Rogue:#fff468; --cls-Shaman:#3d9bff; --cls-Warlock:#8788ee; --cls-Warrior:#c69b6d;
   --grid:#26312a;
   color-scheme:dark;
 }
@@ -391,10 +397,10 @@ stacked('c-deaths',D.groups.map(([k,,c])=>[p=>p.deaths[k]||0,c]),10,p=>`<b>Pull 
   [...D.players].sort((a,b)=>({tank:0,healer:1,dps:2}[a.role]-{tank:0,healer:1,dps:2}[b.role])||a.player.localeCompare(b.player)).forEach(p=>{
     const tr=document.createElement('tr');
     const flung=p.xw_late+p.xw_none+p.xw_partner;
-    tr.innerHTML=`<td class="l"><span class="role">${R[p.role]}</span>${p.player} <span class="muted">${p.spec} ${p.cls.replace('DemonHunter','Demon Hunter')}</span></td>`+
+    tr.innerHTML=`<td class="l"><span class="role">${R[p.role]}</span><span data-p="${p.player}" style="color:var(--cls-${p.cls})">${p.player}</span><span class="muted" style="display:block;font-size:11px;margin-left:22px">${p.spec} ${p.cls.replace('DemonHunter','Demon Hunter')}</span></td>`+
       `<td>${p.tornado_rate.toFixed(2)}</td><td>${p.xw_marked}</td><td>${p.xw_solo||''}</td>`+
-      `<td>${flung?`${flung} <span class="muted">(${p.xw_late} / ${p.xw_none} / ${p.xw_partner})</span>`:''}</td>`+
-      `<td>${p.fury_missed||''}</td><td>${p.fury_extra||''}</td><td>${p.clipped||''}</td><td>${p.ravage||''}</td><td>${p.deaths}</td><td class="l">${top(p.groups)}</td>`;
+      `<td>${flung?`${flung}<span class="muted" style="display:block;font-size:11px">${p.xw_late} / ${p.xw_none} / ${p.xw_partner}</span>`:''}</td>`+
+      `<td>${p.fury_missed||''}</td><td>${p.fury_extra||''}</td><td>${p.clipped||''}</td><td>${p.ravage||''}</td><td>${p.deaths}</td><td class="l" style="white-space:normal;min-width:120px">${top(p.groups)}</td>`;
     tb.appendChild(tr);
   });
 })();

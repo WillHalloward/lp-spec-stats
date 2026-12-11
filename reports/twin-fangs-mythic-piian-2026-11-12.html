@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>The Twin Fangs Mythic: where the pulls broke (12 November)</title>
+<title>The Twin Fangs Mythic: where the pulls broke (Piian&#x27;s Mid-Pressure, 12 November)</title>
 <meta name="description" content="Piian&#x27;s Mid-Pressure, 32 Mythic pulls on The Twin Fangs: every pull on one clock, which kick group let each Broodling go off and why (no kick, late, kicked before the cast, out of kicks), the deaths to double globule soaks, globule soaks and Eternal Venom stacks, the Feast founts, the snakes, and the deaths before each wipe.">
 <meta name="theme-color" content="#e0a526">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Low Pressure">
-<meta property="og:title" content="The Twin Fangs Mythic: where the pulls broke (12 November)">
+<meta property="og:title" content="The Twin Fangs Mythic: where the pulls broke (Piian&#x27;s Mid-Pressure, 12 November)">
 <meta property="og:description" content="Piian&#x27;s Mid-Pressure, 32 Mythic pulls on The Twin Fangs: every pull on one clock, which kick group let each Broodling go off and why (no kick, late, kicked before the cast, out of kicks), the deaths to double globule soaks, globule soaks and Eternal Venom stacks, the Feast founts, the snakes, and the deaths before each wipe.">
 <meta property="og:url" content="https://low-pressure-stats.halloward.com/reports/twin-fangs-mythic-piian-2026-11-12">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="The Twin Fangs Mythic: where the pulls broke (12 November)">
+<meta name="twitter:title" content="The Twin Fangs Mythic: where the pulls broke (Piian&#x27;s Mid-Pressure, 12 November)">
 <meta name="twitter:description" content="Piian&#x27;s Mid-Pressure, 32 Mythic pulls on The Twin Fangs: every pull on one clock, which kick group let each Broodling go off and why (no kick, late, kicked before the cast, out of kicks), the deaths to double globule soaks, globule soaks and Eternal Venom stacks, the Feast founts, the snakes, and the deaths before each wipe.">
 <link rel="canonical" href="https://low-pressure-stats.halloward.com/reports/twin-fangs-mythic-piian-2026-11-12">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
@@ -136,6 +136,11 @@ tbody tr:hover td:first-child{background:var(--surface-2)}
 #t-glob td,#t-glob th{padding-left:6px;padding-right:6px}
 td.cellwrap{white-space:normal;min-width:220px}
 .pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;color:var(--ink-2)}
+/* no sideways scroll at 1920 (CLAUDE.md): the causes table wraps its text columns */
+#t-causes td{white-space:normal}
+#t-causes .pill{white-space:normal}
+#t-grid td,#t-grid th{padding-left:2px;padding-right:2px}
+#t-grid td.c{min-width:48px;white-space:normal}
 .bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
 </style>
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
@@ -531,7 +536,7 @@ const SP=['L1','L2','L3','L4','L5','R5','R4','R3','R2','R1'];
     `<tr><td class="l">${r.pull} · ${r.rouse}</td><td>${esc(r.spot)}</td><td class="l names">${esc(r.group)}</td>
      <td class="l">${r.owner?r.owner.split(' + ').map(who).join(' + '):(r.assigned?esc(r.assigned):'<span class="muted">–</span>')}${r.role?` <span class="sm">${r.role}</span>`:''}</td>
      <td class="l"><span class="pill" style="border-left:4px solid ${LB[r.cause][1]}">${esc(LB[r.cause][0])}</span></td>
-     <td class="l" style="white-space:normal;min-width:280px">${esc(r.detail)}</td><td>${r.ended?'<span style="color:var(--crit)">yes</span>':''}</td></tr>`).join('');
+     <td class="l" style="white-space:normal;min-width:220px">${esc(r.detail)}</td><td>${r.ended?'<span style="color:var(--crit)">yes</span>':''}</td></tr>`).join('');
 })();
 
 /* ---------- 2b. side sequences ---------- */

@@ -119,6 +119,11 @@ tbody tr:hover td:first-child{background:var(--surface-2)}
 #t-glob td,#t-glob th{padding-left:6px;padding-right:6px}
 td.cellwrap{white-space:normal;min-width:220px}
 .pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;color:var(--ink-2)}
+/* no sideways scroll at 1920 (CLAUDE.md): the causes table wraps its text columns */
+#t-causes td{white-space:normal}
+#t-causes .pill{white-space:normal}
+#t-grid td,#t-grid th{padding-left:2px;padding-right:2px}
+#t-grid td.c{min-width:48px;white-space:normal}
 .bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
 </style>
 <div class="wrap">
@@ -497,7 +502,7 @@ const SP=['L1','L2','L3','L4','L5','R5','R4','R3','R2','R1'];
     `<tr><td class="l">${r.pull} · ${r.rouse}</td><td>${esc(r.spot)}</td><td class="l names">${esc(r.group)}</td>
      <td class="l">${r.owner?r.owner.split(' + ').map(who).join(' + '):(r.assigned?esc(r.assigned):'<span class="muted">–</span>')}${r.role?` <span class="sm">${r.role}</span>`:''}</td>
      <td class="l"><span class="pill" style="border-left:4px solid ${LB[r.cause][1]}">${esc(LB[r.cause][0])}</span></td>
-     <td class="l" style="white-space:normal;min-width:280px">${esc(r.detail)}</td><td>${r.ended?'<span style="color:var(--crit)">yes</span>':''}</td></tr>`).join('');
+     <td class="l" style="white-space:normal;min-width:220px">${esc(r.detail)}</td><td>${r.ended?'<span style="color:var(--crit)">yes</span>':''}</td></tr>`).join('');
 })();
 
 /* ---------- 2b. side sequences ---------- */
