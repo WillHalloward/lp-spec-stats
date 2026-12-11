@@ -87,6 +87,29 @@ Frontend (`frontend/src/`):
 - **No tests.** There's no test runner wired up. Verify changes by running
   `archive.py` against a scratch DB or by hitting the API locally.
 
+## Design rule: no horizontal scroll
+
+No chart or table, on a report page or the dashboard, may scroll sideways on a
+desktop screen (1920px wide). The scroll bar is hidden until you hover, so
+columns off to the right go unseen, and a chart that scrolls can't be
+screenshotted in one image. A `.tblwrap{overflow-x:auto}` is a phone fallback,
+not a way to fit a wide table on a desktop.
+
+When a table is too wide, in this order: let headers wrap
+(`th{white-space:normal;vertical-align:bottom}`), shorten the labels, tighten
+padding on grid/heatmap columns, drop or merge columns, split it in two, or
+turn it around (players as columns, or a per-pull table into a `<details>`
+list). Never shrink the font below the page's table size to make it fit.
+
+Check every report you build or rebuild before publishing:
+
+```bash
+uv run --with 'playwright==1.57.0' python scripts/check_overflow.py reports/<slug>.html
+```
+
+It opens every tab and `<details>` at 1920px and fails on anything that
+scrolls. With no arguments it checks all of `reports/`.
+
 ## Common edits
 
 - **Add a chart:** new file under `frontend/src/charts/`, import + call in
