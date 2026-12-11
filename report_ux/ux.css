@@ -62,3 +62,14 @@ tr.ux-me-row>td:first-child{box-shadow:inset 3px 0 0 var(--accent,#e0a526),inset
 @media (max-width:600px){.ux-bar{left:8px;right:8px;bottom:8px;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.ux-flash{animation:none}}
 @media print{.ux-bar,.ux-toc,.ux-toast,.ux-anchor{display:none!important}}
+
+/* role icons (ux.js roleIcons): replace the T/H/D letter badges with
+   WoW-style role discs: shield on blue, cross on green, sword on red */
+span.role.ux-ri{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;padding:0!important;
+  border-radius:50%!important;border:1.5px solid #b8933f!important;box-sizing:border-box;opacity:1!important;
+  margin-right:6px;vertical-align:-4px;font-size:0;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+span.role.ux-ri svg{width:10px;height:10px;fill:#f1f3f5;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.5))}
+.ux-ri-tank{background:radial-gradient(circle at 40% 35%,#3a78c8,#163f80)!important}
+.ux-ri-healer{background:radial-gradient(circle at 40% 35%,#24a183,#0d5c4b)!important}
+.ux-ri-damage{background:radial-gradient(circle at 40% 35%,#b8323a,#6a1016)!important}
+.ux-ri-healer svg{fill:#e6f0a8}

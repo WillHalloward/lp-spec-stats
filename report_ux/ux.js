@@ -326,9 +326,31 @@
     for (const b of $$(".chips button, button.chip")) b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
   }
 
+  /* ---------- role icons ---------- */
+  // Builders print a letter badge (<span class="role">T|H|D</span>); swap in a
+  // small shield / cross / sword so the role reads at a glance.
+  const ROLE_SVG = {
+    T: ["tank", '<path d="M8 1.2 2.6 3.2v4.1c0 3.4 2.3 6.1 5.4 7.5 3.1-1.4 5.4-4.1 5.4-7.5V3.2z"/>'],
+    H: ["healer", '<path d="M6.2 1.8h3.6v4.4h4.4v3.6H9.8v4.4H6.2V9.8H1.8V6.2h4.4z"/>'],
+    D: ["damage", '<path d="M14.5 1.5 13.95 3.75 7.45 10.25 5.75 8.55 12.25 2.05z"/><path d="M4.5 7.5 8.5 11.5 7.5 12.5 3.5 8.5z"/><path d="M6 10.8 3.6 13.2 2.8 12.4 5.2 10z"/><circle cx="2.5" cy="13.5" r="1.4"/>'],
+  };
+  function roleIcons() {
+    for (const el of $$("span.role:not(.ux-ri)")) {
+      const k = el.textContent.trim().toUpperCase()[0];
+      const r = ROLE_SVG[k];
+      if (!r) continue;
+      el.classList.add("ux-ri", "ux-ri-" + r[0]);
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", r[0]);
+      el.title = r[0][0].toUpperCase() + r[0].slice(1);
+      el.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${r[1]}</svg>`;
+    }
+  }
+
   /* ---------- boot ---------- */
-  function refresh() { anchors(); $$("table").forEach(sortable); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); if (me) mark(); }
   function boot() {
+    roleIcons();
     anchors();
     $$("table").forEach(sortable);
     const names = roster();
