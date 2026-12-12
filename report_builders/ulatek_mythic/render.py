@@ -152,6 +152,12 @@ def tables(a: Analysis, d: dict) -> dict:
                 pick2[c["player"]].append(c["on"])
     T["pick2"] = {"cols": ["Pull", "Eggs picked up", "before 105s", "105–116s (the wave lands 113s)", "after 116s",
                            "Last pickup", "Vipers from eggs 2"], "rows": rows}
+    # raw numbers for the timeline above the table: every second-set pickup, and
+    # whether that egg went on to hatch off its carrier
+    T["pick2_times"] = [{"pull": n, "vipers": next(q for q in pulls if q["pull"] == n)["vipers2"],
+                         "eggs": [[round(c["on"], 1), int(c["fate"] in S.BAD_FATES)]
+                                  for c in sorted((c for c in car if c["pull"] == n and c["set"] == 2), key=lambda c: c["on"])]}
+                        for n in plist if any(c["pull"] == n and c["set"] == 2 for c in car)]
     T["pick2_players"] = {"cols": ["Player", "Second-set eggs", "Median pickup", "Picked up 105–116s"],
                           "rows": [[_who(a, p), len(v), f"{_med(v):.1f}s", sum(105 <= t < 116 for t in v)]
                                    for p, v in sorted(pick2.items(), key=lambda kv: _med(kv[1]))]}
@@ -220,6 +226,11 @@ def tables(a: Analysis, d: dict) -> dict:
         cell = lambda k: (f"{x[k]['soakers'] if x[k]['soakers'] < 8 else '8+'} · {_big(x[k]['hit'])}"
                           + ("" if x[k]["before_wipe"] else " ✝")) if k in x else "–"
         rows.append([n, *[cell(k) for k in (1, 2, 3, 4)], "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left"])
+    # raw numbers for the dot grid: soakers (8 = eight or more), hit, before the wipe
+    T["slams_dots"] = [{"pull": n, "side": "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left",
+                        "s": [[min(s["soakers"], 8), s["hit"], int(bool(s["before_wipe"]))] if s else None
+                              for s in ({x["slam"]: x for x in sl if x["pull"] == n}.get(k) for k in (1, 2, 3, 4))]}
+                       for n in plist if any(x["pull"] == n for x in sl)]
     T["slams"] = {"cols": ["Pull", "Slam 1 (~40s)", "Slam 2 (~44s)", "Slam 3 (~134s, west)", "Slam 4 (~138s, east)", "Relocated"],
                   "rows": rows}
     ver = [v for v in d["soaks"]["verdicts"] if v["before_wipe"]]
@@ -284,6 +295,10 @@ def tables(a: Analysis, d: dict) -> dict:
                                   f"{h['pre']}%" if h["pre"] else "–", f"{h['post']}%" if h["post"] else "–",
                                   f"{h['pre'] - h['post']:.1f}%" if h["pre"] and h["post"] else "–"]
                                  for h in sorted(hp, key=lambda h: h["pull"])]}
+    # raw numbers for the scatter: raiders up against what the window did
+    T["heart_points"] = [{"pull": h["pull"], "up": h["alive"], "dur": round(h["dur"], 1), "dmg": h["dmg"],
+                          "amp": round(h["pre"] - h["post"], 1) if h["pre"] and h["post"] else None}
+                         for h in sorted(hp, key=lambda h: h["pull"])]
     pp = d["heart"]["per_pull"]
     full = [h["pull"] for h in hp if h["alive"] >= 16]
     stats = {}
@@ -372,6 +387,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "amp_best_pull": bestamp["pull"] if bestamp else "–",
         "amp_best_post": bestamp["post"] if bestamp else "–",
         "heart_pulls": len(heart), "heart_full": sum(h["alive"] >= 16 for h in heart),
+        "heart_short": sum(h["dur"] < 19 for h in heart),
         "wrath_fails": len(d["extras"]["wrath_fails"]),
         "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),
         "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
