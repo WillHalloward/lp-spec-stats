@@ -199,9 +199,11 @@ class Analysis(Heroic):
                 down = next((a for a, _ in self.dead_spans.get((fid, p), []) if abs(a - sec) <= 1.5), None)
                 # a slam wins unless a wave, a touch or the pool hit the carrier
                 # closer to the Shell coming off: a wave 0.02s after it beats a slam
-                # 0.2s after (10 Dec pull 19, slam 4). Among those, this order
-                soak = min((g for g in (gap("constr", fid, p, sec, S.FATE_TOL), gap("coils", fid, p, sec, 0.15))
-                            if g is not None), default=None)
+                # 0.2s after (10 Dec pull 19, slam 4). Among those, this order.
+                # A soak is Soul Constrictor only: the slam's raid-wide hit lands on
+                # everyone, and a carrier it kills outside the circle drops the egg
+                # (every such case on 8 and 10 Dec, e.g. Huibalast, 10 Dec pull 21)
+                soak = gap("constr", fid, p, sec, S.FATE_TOL)
                 bad_hit = next(((g, f_) for kind, f_ in (("splash", "collision"), ("wave", "wave"), ("pool", "pool"))
                                 if (g := gap(kind, fid, p, sec, S.FATE_TOL)) is not None), None)
                 if bad_hit and (soak is None or bad_hit[0] < soak):

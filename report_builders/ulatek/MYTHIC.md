@@ -165,8 +165,13 @@ each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 8 Dec had 7, 4 of the
   Players' DoTs (Moonfire, Flame Shock) are only what's still ticking on the egg.
   Allowing for first-hit lag, the hatch is ~32s after landing. Not checked
   against a tooltip.
-- Left after all of that: 1 Viper (10 Dec, pull 21 after the wipe call) and 10
-  (8 Dec, all after the wipe call), mostly at the 134–138s slams.
+- Left after all of that: none on 10 Dec, and 6 on 8 Dec (all after the wipe
+  call), mostly at the 134–138s slams.
+- **The slam's raid-wide hit is not a soak.** Only Soul Constrictor is. A
+  carrier killed by that hit outside the circle drops the egg and it hatches.
+  10 Dec pull 21: Huibalast died to it at 134.60s in the other soak's circle, and
+  his Viper appeared where he fell. On both nights, all 7 carriers whose Shell
+  came off on that hit without Soul Constrictor had died.
 - **A wave can beat the slam to the egg.** 10 Dec pull 19, slam 4: Mattiseppo's
   and Iylenvur's Shells came off 0.01–0.02s before a Caustic Waves hit, 0.07–0.2s
   before the slam, so 2 Vipers instead of Rawlings (4 soaked, 2 Rawlings).
