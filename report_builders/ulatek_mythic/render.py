@@ -83,6 +83,31 @@ def tables(a: Analysis, d: dict) -> dict:
     for v in d["vipers"]:
         vipers_of[v["pull"]].append(v)
 
+    # An egg whose carrier died: what killed the carrier says why it broke.
+    # Noxious Shell is the egg's own damage, so that carrier bled out.
+    deaths_of = defaultdict(list)
+    for x in d["extras"]["deaths"] + [x for p in pulls for x in p["wiped_by"]]:
+        if x not in deaths_of[(x["pull"], x["player"])]:
+            deaths_of[(x["pull"], x["player"])].append(x)
+
+    def carrier_end(pull, carrier, by_t, lag=S.VIPER_LAG + 2):
+        """'carrier bled out' / 'carrier died to Caustic Waves', or None."""
+        ds = [x for x in deaths_of.get((pull, carrier), []) if by_t - lag <= x["t"] <= by_t + 0.5]
+        if not ds:
+            return None
+        x = max(ds, key=lambda x: x["t"])
+        if x["by"] == "Noxious Shell":
+            return "carrier bled out"
+        adds = {"Tail (Gore Rattle)": "the tail", "Vipers": "a Viper", "Wretch": "the Wretch", "Rawlings": "a Rawling"}
+        return "carrier died to " + (adds.get(x["src"], x["src"]) if x["by"] == "Melee" else x["by"])
+
+    def egg_reason(v):
+        if v["cause"] == "died, egg hatched" and v.get("player"):
+            r = carrier_end(v["pull"], v["player"], v["t"])
+            if r:
+                return r
+        return EGG_SHORT.get(v["cause"], v["cause"])
+
     def wiped_by(p):
         """What lost the pull. Eggs that broke in the WIPE_EGG_S before the wipe
         come first, since any Viper is a wipe reason; then the run of deaths that
@@ -99,7 +124,9 @@ def tables(a: Analysis, d: dict) -> dict:
         parts = []
         for lab, v in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[1][0]["t"])):
             txt = lab + (f" ×{len(v)}" if len(v) > 1 else "")
-            eggs = Counter(S.VIPER_FROM_SHORT.get(x["egg_cause"], x["egg_cause"]) for x in v if x.get("egg_cause"))
+            eggs = Counter((x.get("egg_of") and x["egg_cause"] == "died, egg hatched"
+                            and carrier_end(x["pull"], x["egg_of"], x["t"], lag=60))
+                           or S.VIPER_FROM_SHORT.get(x["egg_cause"], x["egg_cause"]) for x in v if x.get("egg_cause"))
             if eggs:
                 txt += " (" + ", ".join(k if n == len(v) or len(eggs) == 1 else f"{k} {n}" for k, n in eggs.most_common()) + ")"
             parts.append(txt)
@@ -109,12 +136,12 @@ def tables(a: Analysis, d: dict) -> dict:
                         + (f" ({x['note']})" if x["note"] else "") for x in sorted(ws, key=lambda x: x["t"]))
         txt = ", ".join(parts)
         if broke:
-            why = Counter(EGG_SHORT.get(v["cause"], v["cause"]) for v in broke)
+            why = Counter(egg_reason(v) for v in broke)
             txt = (f"{len(broke)} egg{'s' if len(broke) > 1 else ''} broke ("
                    + ", ".join(k if len(why) == 1 else f"{k} {n}" if n > 1 else k for k, n in why.most_common())
                    + ") → " + txt)
             tip = ("Vipers seen: " + "; ".join(f"{mmss(v['t'])} " + (f"{v['player']}'s egg, " if v.get("player") else "")
-                                               + EGG_SHORT.get(v["cause"], v["cause"]) for v in broke)
+                                               + egg_reason(v) for v in broke)
                    + ". Deaths: " + tip)
         return f'<span title="{html.escape(tip, quote=True)}">{html.escape(txt)}</span>'
 
@@ -130,7 +157,13 @@ def tables(a: Analysis, d: dict) -> dict:
                            "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows,
                   "wrapcols": [6], "leftcols": [6]}
 
-    deaths = d["extras"]["deaths"]
+    deaths = []
+    for x in d["extras"]["deaths"]:
+        if x.get("egg_cause") == "died, egg hatched" and x.get("egg_of"):
+            r = carrier_end(x["pull"], x["egg_of"], x["t"], lag=60)
+            if r:
+                x = dict(x, note="from an egg whose " + r)
+        deaths.append(x)
     def who(v):
         # each player once, with the pulls they died in; a Viper death also says whose egg it was
         by_p = defaultdict(list)
