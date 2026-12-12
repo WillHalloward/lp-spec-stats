@@ -1,152 +1,39 @@
 <title>Entombed Sentinels Prog Ledger</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-<style>
-:root{
-  --ground:#eaeee6; --surface:#f7faf3; --surface-2:#eef2e8;
-  --ink:#131c17; --ink-2:#3c4c42; --muted:#63735f; --rule:#cdd6c6;
-  --accent:#5f7a0d;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --crit:#c93b3a;
-  --fatal:#4b0a17;
-  --breath:#1d9a5c; --blood:#c0392f; --inter:#9aa595;
-  --cls-DeathKnight:#a81833;
-  --cls-DemonHunter:#8a26aa;
-  --cls-Druid:#b45900;
-  --cls-Evoker:#237567;
-  --cls-Hunter:#5f8a24;
-  --cls-Mage:#1a7f9e;
-  --cls-Monk:#00875a;
-  --cls-Paladin:#c05286;
-  --cls-Rogue:#867700;
-  --cls-Shaman:#0059b0;
-  --cls-Warlock:#5d60c8;
-  --cls-Priest:#4a4a4a;
-  --cls-Warrior:#856436;
-  --grid:#d7dfd0;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ground:#0e1411; --surface:#151d18; --surface-2:#1b241d;
-  --ink:#e9efe5; --ink-2:#c3cfbe; --muted:#93a397; --rule:#2b3830;
-  --accent:#a9c93c;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
-  --fatal:#ffc2cd;
-  --breath:#3cc47d; --blood:#ec5a4c; --inter:#4d5a50;
-  --cls-DeathKnight:#c41e3a;
-  --cls-DemonHunter:#a330c9;
-  --cls-Druid:#ff7c0a;
-  --cls-Evoker:#33937f;
-  --cls-Hunter:#aad372;
-  --cls-Mage:#3fc7eb;
-  --cls-Monk:#00ff98;
-  --cls-Paladin:#f48cba;
-  --cls-Rogue:#fff468;
-  --cls-Shaman:#0070dd;
-  --cls-Warlock:#8788ee;
-  --cls-Priest:#ffffff;
-  --cls-Warrior:#c69b6d;
-  --grid:#26312a;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --ground:#0e1411; --surface:#151d18; --surface-2:#1b241d;
-  --ink:#e9efe5; --ink-2:#c3cfbe; --muted:#93a397; --rule:#2b3830;
-  --accent:#a9c93c;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
-  --fatal:#ffc2cd;
-  --breath:#3cc47d; --blood:#ec5a4c; --inter:#4d5a50;
-  --cls-DeathKnight:#c41e3a;
-  --cls-DemonHunter:#a330c9;
-  --cls-Druid:#ff7c0a;
-  --cls-Evoker:#33937f;
-  --cls-Hunter:#aad372;
-  --cls-Mage:#3fc7eb;
-  --cls-Monk:#00ff98;
-  --cls-Paladin:#f48cba;
-  --cls-Rogue:#fff468;
-  --cls-Shaman:#0070dd;
-  --cls-Warlock:#8788ee;
-  --cls-Priest:#ffffff;
-  --cls-Warrior:#c69b6d;
-  --grid:#26312a;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-body{background:var(--ground);color:var(--ink);
-  font-family:"Newsreader",Georgia,serif;font-size:16px;line-height:1.55;margin:0}
-.wrap{max-width:1060px;margin:0 auto;padding-inline:20px;padding-block:40px 72px;
-  display:flex;flex-direction:column;gap:44px}
-h1,h2,h3,.lab{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-h1{font-size:clamp(38px,7vw,60px);font-weight:700;line-height:.98;letter-spacing:.01em;text-wrap:balance}
-h2{font-size:26px;font-weight:600;letter-spacing:.02em}
-h3{font-size:17px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
-.lab{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:600;color:var(--muted)}
-p{margin:0;max-width:66ch;color:var(--ink-2)}
-a{color:var(--accent)}
-header .rule{height:3px;background:var(--accent);width:74px;margin:14px 0 18px}
-header .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
-.tile{background:var(--surface);padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
-.tile .n{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.tile .n small{font-size:14px;color:var(--muted);font-weight:400}
-.tile .lab{font-size:11px}
-section{display:flex;flex-direction:column;gap:14px}
-section > .head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:14px}
-figure{margin:0;background:var(--surface);border:1px solid var(--rule);padding:16px 14px 10px}
-figcaption{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);padding-top:6px}
-svg{display:block;width:100%;height:auto;overflow:visible}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2);padding-bottom:8px}
-.legend i{width:11px;height:11px;display:inline-block;margin-right:6px;vertical-align:-1px;border-radius:2px}
-.tblwrap{overflow-x:auto;border:1px solid var(--rule);background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-variant-numeric:tabular-nums}
-th{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;
-  text-align:right;color:var(--muted);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:var(--surface-2)}
+__SHARED_CSS__
+.tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+:root{--breath:#1d9a5c; --blood:#c0392f;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--breath:#3cc47d; --blood:#ec5a4c;}}
+:root[data-theme="dark"]{--breath:#3cc47d; --blood:#ec5a4c;}
 tfoot td{border-top:2px solid var(--rule);border-bottom:0;font-weight:600;background:var(--surface-2)}
 .chip{font-family:"Barlow Condensed",sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
   border:1px solid var(--rule);padding:1px 6px;color:var(--muted)}
-.pos{color:var(--s3)} .neg{color:var(--crit)}
-.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:14px 16px;font-size:14.5px}
-.note p{max-width:78ch}
-.tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--ink);color:var(--ground);
-  font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.45;padding:7px 9px;z-index:9;max-width:230px}
 .tip b{font-weight:600}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start;background:var(--surface);border:1px solid var(--rule);padding:12px 14px}
 .ctl{display:flex;flex-direction:column;gap:6px}
 .ctl.grow{flex:1 1 420px;min-width:0}
 .ctl em{font-style:normal;color:var(--ink-2);letter-spacing:.06em}
 select{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);padding:6px 8px;min-width:200px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip-btn{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface-2);color:var(--muted);border:1px solid var(--rule);padding:3px 8px;cursor:pointer;line-height:1.5}
 .chip-btn:hover{color:var(--ink)}
 .chip-btn[aria-pressed="true"]{color:var(--ink);border-color:currentColor}
 .chip-btn .sw{display:inline-block;width:8px;height:8px;margin-right:6px;background:currentColor;border-radius:2px}
 .chip-btn[aria-pressed="false"] .sw{background:var(--rule)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
 .seg-ctl{display:flex;border:1px solid var(--rule);width:max-content}
 .seg{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface-2);color:var(--muted);
   border:0;border-right:1px solid var(--rule);padding:6px 10px;cursor:pointer}
 .seg:last-child{border-right:0}
 .seg:hover{color:var(--ink)}
 .seg[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
-.role{font-family:"Barlow Condensed",sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;
-  border:1px solid currentColor;padding:0 3px;margin-right:5px;opacity:.75;vertical-align:1px}
 .legend .lg{display:inline-flex;align-items:center;gap:6px}
 .legend .lg svg{overflow:visible}
 .linkish{font-family:"IBM Plex Mono",monospace;font-size:11px;background:none;border:0;border-bottom:1px solid var(--rule);
   color:var(--muted);cursor:pointer;padding:0 0 1px;margin-left:8px;letter-spacing:0;text-transform:none}
 .linkish:hover{color:var(--ink);border-color:currentColor}
-
 .sliders{display:flex;flex-direction:column;gap:6px;min-width:min(100%,420px)}
 .sliders label{display:flex;align-items:center;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
 .sliders label span{width:32px;text-align:right}
 .sliders input[type=range]{flex:1;accent-color:var(--accent);height:20px}
-
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
 .team{background:var(--surface);padding:16px 18px}
 .team-head{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:600;letter-spacing:.04em;
@@ -154,24 +41,12 @@ select{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--sur
 .team .dot{width:10px;height:10px;border-radius:2px;display:inline-block}
 .team ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .team li{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5}
-.muted{color:var(--muted)}
 .bar-key{margin:2px 0 10px;max-width:100%}
-footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
 /* a bar or swatch drawn in the intermission's hatch */
 .hatch-key{background:repeating-linear-gradient(45deg,var(--inter) 0 3px,transparent 3px 6px)!important}
 .tbl-note{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
-td.l,th.l{text-align:left}
 #bal-ctl,#dt-view{flex-wrap:wrap;width:auto;max-width:100%}
 #tiles,#dt-tiles{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-p.lede{font-size:17px;color:var(--ink);max-width:72ch}
-dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
-dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
-  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
-dl.defs dd{margin:0;color:var(--ink-2)}
-@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
-details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
-details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
-details.how li{margin-bottom:4px}
 </style>
 <div class="wrap">
 <header>

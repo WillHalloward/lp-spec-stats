@@ -12,6 +12,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from ..page import with_shared_css
 from . import spells as S
 from .analyze import GROUP_LABEL, Analysis, death_group, night, players
 
@@ -393,7 +394,7 @@ def tokens(a: Analysis, payload: dict, raw: dict, *, date_long: str, night_title
 
 
 def render(payload: dict, tok: dict, template: Path | None = None) -> str:
-    src = (template or TEMPLATE).read_text(encoding="utf-8")
+    src = with_shared_css((template or TEMPLATE).read_text(encoding="utf-8"))
 
     def sub(m):
         key = m.group(1)

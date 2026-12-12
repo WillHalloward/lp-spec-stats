@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-from report_builders.coiled_altar_mythic.render import CSS
+from report_builders.page import with_shared_css
 from report_builders.twin_fangs.build import SITE, standalone
 
 from .analyze import night
@@ -71,8 +71,7 @@ def tokens(nights: list[dict], team: str) -> dict:
 
 def render(nights: list[dict], tok: dict) -> str:
     src = TEMPLATE.read_text(encoding="utf-8")
-    css_src = CSS.read_text(encoding="utf-8")
-    src = src.replace("__SHARED_CSS__", css_src[css_src.index('<link rel="stylesheet"'): css_src.index("</style>")])
+    src = with_shared_css(src)
 
     def sub(m):
         if m.group(1) not in tok:

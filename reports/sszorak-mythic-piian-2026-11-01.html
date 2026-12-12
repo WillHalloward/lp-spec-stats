@@ -18,6 +18,11 @@
 <link rel="canonical" href="https://low-pressure-stats.halloward.com/reports/sszorak-mythic-piian-2026-11-01">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <style>
+/* The shared look of every report page (all builders but nekzali and
+ * rouse_spawns, which are deliberate one-offs). Builders put it in with
+ * report_builders/page.py: shared_head() replaces __SHARED_CSS__ in a
+ * template's <head>, then the template's own rules follow in the same <style>
+ * and win over these. Change the house look here, not in a template. */
 :root{
   --ground:#eaeee6; --surface:#f7faf3; --surface-2:#eef2e8;
   --ink:#131c17; --ink-2:#3c4c42; --muted:#63735f; --rule:#cdd6c6;
@@ -68,7 +73,8 @@ p{margin:0;max-width:66ch;color:var(--ink-2)}
 a{color:var(--accent)}
 header .rule{height:3px;background:var(--accent);width:74px;margin:14px 0 18px}
 header .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);margin-top:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;padding:1px}
+.tile{box-shadow:0 0 0 1px var(--rule)}
 .tile{background:var(--surface);padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
 .tile .n{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tile .n small{font-size:14px;color:var(--muted);font-weight:400}
@@ -92,14 +98,46 @@ td.l,th.l{text-align:left}
 .pos{color:var(--s3)} .neg{color:var(--crit)}
 .note{background:var(--surface-2);border-left:3px solid var(--accent);padding:14px 16px;font-size:14.5px;display:flex;flex-direction:column;gap:10px}
 .note p{max-width:78ch}
-.mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;padding:1px}
+.mech div{box-shadow:0 0 0 1px var(--rule)}
 .mech div{background:var(--surface);padding:14px 16px;font-size:14.5px;color:var(--ink-2)}
 .mech b{font-family:"Barlow Condensed",sans-serif;font-size:16px;letter-spacing:.04em;color:var(--ink);display:block;margin-bottom:4px}
-.tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--ink);color:var(--ground);
+.tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,.25);
   font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.45;padding:7px 9px;z-index:9;max-width:260px}
-.role{font-family:"Barlow Condensed",sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;
+.role{font-family:"Barlow Condensed",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;
   border:1px solid currentColor;padding:0 3px;margin-right:5px;opacity:.75;vertical-align:1px}
 .muted{color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:10px}
+.chips button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface-2);color:var(--ink-2);
+  border:1px solid var(--rule);padding:3px 8px;cursor:pointer;border-radius:2px}
+.chips button.on{background:var(--accent);color:var(--ground);border-color:var(--accent)}
+.chips button.ko{border-bottom:2px solid var(--crit)}
+.grid td{padding:4px 2px;text-align:center;font-size:11px}
+.grid th{padding:9px 3px}
+.grid td.c{min-width:52px}
+td.names{white-space:normal;min-width:150px;line-height:1.35}
+td.names .nm{display:inline-block;white-space:nowrap;margin-right:8px}
+.grid th{text-align:center}
+.burst{background:color-mix(in srgb,var(--crit) 18%,var(--surface));color:var(--ink);font-weight:600}
+tbody tr:hover td.burst{background:color-mix(in srgb,var(--crit) 22%,var(--surface-2))}
+.sm{font-size:11px;color:var(--muted)}
+.key{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);max-width:none}
+.lead ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;max-width:78ch;color:var(--ink-2)}
+.lead b{color:var(--ink)}
+/* charts keep a readable size on a phone and scroll sideways instead */
+figure{overflow-x:auto}
+figure > svg{min-width:640px}
+/* the first column stays put when a wide table scrolls */
+.tblwrap th:first-child,.tblwrap td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;box-shadow:1px 0 0 var(--rule)}
+@media (max-width:480px){.tblwrap td .role{display:none}}
+.lgwrap summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer;padding-bottom:6px}
+.grid td .sm{margin-left:1px}
+tbody tr:hover td:first-child{background:var(--surface-2)}
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;color:var(--ink-2)}
+.bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
+/* section heads: result, column key, how it's counted (CLAUDE.md) */
 p.lede{font-size:17px;color:var(--ink);max-width:72ch}
 dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
 dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
@@ -109,8 +147,10 @@ dl.defs dd{margin:0;color:var(--ink-2)}
 details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
 details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
 details.how li{margin-bottom:4px}
-footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* a head part-way down a section, over its next chart or table */
+.subhead{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+
 </style>
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
 <style>

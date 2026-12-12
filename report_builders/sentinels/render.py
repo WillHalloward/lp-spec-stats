@@ -14,6 +14,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from ..page import with_shared_css
 from . import baseline, spells
 
 TEMPLATE = Path(__file__).parent / "template.html"
@@ -1228,7 +1229,7 @@ def tokens(a, P: dict, raw: dict, *, date_long: str, night_title: str) -> dict:
 
 
 def render(payload: dict, tok: dict, template: Path | None = None) -> str:
-    html = (template or TEMPLATE).read_text(encoding="utf-8")
+    html = with_shared_css((template or TEMPLATE).read_text(encoding="utf-8"))
     for key, value in payload.items():
         html = html.replace(f"__PAYLOAD_{key.upper()}__", _json(value))
 

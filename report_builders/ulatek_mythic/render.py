@@ -9,11 +9,11 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from ..page import with_shared_css
 from . import spells as S
 from .analyze import Analysis
 
 TEMPLATE = Path(__file__).parent / "template.html"
-CSS = Path(__file__).parents[1] / "twin_fangs" / "template.html"
 
 FATE_LABEL = {
     "soaked": "Broken in a Coils soak",
@@ -497,8 +497,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
 
 def render(T: dict, roster_cls: dict, tok: dict) -> str:
     src = TEMPLATE.read_text(encoding="utf-8")
-    css_src = CSS.read_text(encoding="utf-8")
-    src = src.replace("__SHARED_CSS__", css_src[css_src.index('<link rel="stylesheet"'): css_src.index("</style>")])
+    src = with_shared_css(src)
 
     def sub(m):
         key = m.group(1)

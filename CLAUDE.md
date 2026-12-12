@@ -52,6 +52,11 @@ renders ~20 chart cards across five sections.
   Every `build.py` passes its pull -> fight map to `report_builders/pull_links.py`
   so `report_ux` can link each "Pull" column to the fight on Warcraft Logs; a new
   builder should do the same.
+- `report_builders/base.css` + `page.py` — the house look every builder shares
+  (fonts, palette, tiles, tables, section heads). A template opens its `<head>`
+  with `__SHARED_CSS__` (filled by `page.with_shared_css`) and holds only its own
+  rules after it. Change the look in `base.css`, then rebuild. `nekzali` and
+  `rouse_spawns` are deliberate one-offs and keep their own look.
 - `report_builders/recipes.json` + `scripts/rebuild_reports.py` — every published
   report's build arguments, and a script that rebuilds them all into a scratch dir
   and says which changed only in look and which changed numbers. Use it after a
@@ -143,7 +148,7 @@ has three parts, each optional, in this order:
    detected in the log, the cut-offs and the caveats, as short bullets. Keep
    it all: it's collapsed, not cut.
 
-`report_builders/ulatek_mythic/template.html` is the reference; copy its markup and CSS (`p.lede`, `dl.defs`, `details.how`) are what to copy. A table
+`report_builders/ulatek_mythic/template.html` is the reference; copy its markup. The CSS for `p.lede`, `dl.defs` and `details.how` is in `base.css`. A table
 that explains itself gets no text at all.
 
 ## Rates in per-player tables

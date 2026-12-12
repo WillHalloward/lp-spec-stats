@@ -8,11 +8,11 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from ..page import with_shared_css
 from . import spells as S
 from .analyze import Analysis
 
 TEMPLATE = Path(__file__).parent / "template.html"
-CSS = Path(__file__).parents[1] / "twin_fangs" / "template.html"
 
 CLASSES = ["DeathKnight", "DemonHunter", "Druid", "Evoker", "Hunter", "Mage", "Monk", "Paladin", "Priest",
            "Rogue", "Shaman", "Warlock", "Warrior"]
@@ -358,9 +358,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
 
 def render(d: dict, tok: dict) -> str:
     src = TEMPLATE.read_text(encoding="utf-8")
-    css_src = CSS.read_text(encoding="utf-8")
-    css = css_src[css_src.index("<link rel=\"stylesheet\""): css_src.index("</style>")]
-    src = src.replace("__SHARED_CSS__", css)
+    src = with_shared_css(src)
 
     def sub(m):
         key = m.group(1)
