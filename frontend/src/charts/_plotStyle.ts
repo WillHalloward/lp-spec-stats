@@ -13,7 +13,7 @@ export const plotStyle = {
  *  its own width instead of a 1100px chart scaled down to ~4px text.
  *  (An exported `let` is a live binding: importers see the current value.) */
 export let CHART_WIDTH = 1100;
-export const MAX_CHART_WIDTH = 1100;
+export const MAX_CHART_WIDTH = 1600;
 export function setChartWidth(px: number): void {
   CHART_WIDTH = Math.max(300, Math.min(MAX_CHART_WIDTH, Math.floor(px)));
 }

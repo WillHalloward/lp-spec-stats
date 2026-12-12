@@ -895,3 +895,10 @@ svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2
 .card-switch button { font: inherit; font-size: 12px; font-weight: 500; color: var(--text-muted); background: none;
   border: 0; border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 .card-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+/* Wide screens: a wider page, related charts in pairs (main.ts half()). */
+@media (min-width: 1680px) {
+  .wrap { max-width: 1640px; }
+  section { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  section > * { grid-column: 1 / -1; min-width: 0; }
+  section > .chart-card.half { grid-column: auto; }
+}

@@ -413,6 +413,9 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
 /** One card, several views of the same question (a segmented switch in the
  *  title row). The chosen view's subtitle, lede and chart are shown. */
 interface CardView { label: string; sub: string; build: () => Element; lede?: () => string }
+/** On wide screens (style.css) a half card shares its row with the next one. */
+const half = (card: HTMLElement) => { card.classList.add("half"); return card; };
+
 function renderSwitchCard(title: string, views: CardView[]): HTMLElement {
   let cur = 0;
   const card = renderChartCard(title, views[0].sub, () => views[cur].build(), () => views[cur].lede?.() ?? "");
@@ -575,12 +578,12 @@ async function main(): Promise<void> {
   ]));
 
   wrap.appendChild(section("trends", "Trends", "Signups and raids over time.", [
-    renderChartCard("Weekly attending signups by difficulty",
+    half(renderChartCard("Weekly attending signups by difficulty",
       "Stacked by raid difficulty or event type.",
-      () => renderSignupsOverTime(events, filterStore.state), () => ledeWeeklySignups(events, filterStore.state)),
-    renderChartCard("Raid count per week by difficulty",
+      () => renderSignupsOverTime(events, filterStore.state), () => ledeWeeklySignups(events, filterStore.state))),
+    half(renderChartCard("Raid count per week by difficulty",
       "Raids only. Class and role filters don't apply.",
-      () => renderDifficultyProgression(events, filterStore.state), () => ledeRaidCount(events, filterStore.state)),
+      () => renderDifficultyProgression(events, filterStore.state), () => ledeRaidCount(events, filterStore.state))),
     renderChartCard("Day-of-week activity heatmap",
       "Attending signups per week and weekday. Brighter is busier.",
       () => renderDayOfWeekHeatmap(events, filterStore.state), () => ledeBusiestDay(events, filterStore.state)),
@@ -602,30 +605,30 @@ async function main(): Promise<void> {
   ]));
 
   wrap.appendChild(section("composition", "Composition", "Who shows up, in what role, with what spec.", [
-    renderChartCard("Signups by class",
+    half(renderChartCard("Signups by class",
       "Attending signups in the current filters.",
-      () => renderClassDistribution(events, filterStore.state), () => ledeTopClass(events, filterStore.state)),
-    renderChartCard("Class meta over time",
+      () => renderClassDistribution(events, filterStore.state), () => ledeTopClass(events, filterStore.state))),
+    half(renderChartCard("Class meta over time",
       "Stacked area of class signups per week. Watch for shifts in which classes dominate as the season progresses.",
-      () => renderClassMetaOverTime(events, filterStore.state)),
-    renderChartCard("Player commitment by class",
+      () => renderClassMetaOverTime(events, filterStore.state))),
+    half(renderChartCard("Player commitment by class",
       "Average events attended per unique character of each class.",
-      () => renderClassConsistency(events, filterStore.state)),
-    renderChartCard("Role composition · actual vs ideal mythic",
+      () => renderClassConsistency(events, filterStore.state))),
+    half(renderChartCard("Role composition · actual vs ideal mythic",
       "Top bar: who signs up. Bottom bar: an ideal Mythic 20 (2 tanks, 4.5 healers, 13.5 DPS).",
-      () => renderRoleComp(events, filterStore.state), () => ledeRoles(events, filterStore.state)),
+      () => renderRoleComp(events, filterStore.state), () => ledeRoles(events, filterStore.state))),
     renderChartCard("Signups by class + spec",
       "Most popular spec at the top.",
       () => renderSpecDistribution(events, filterStore.state), () => ledeTopSpec(events, filterStore.state)),
   ]));
 
   wrap.appendChild(section("gear", "Gear", "Item-level progression sourced from Warcraft Logs.", [
-    renderChartCard("Average ilvl over time",
+    half(renderChartCard("Average ilvl over time",
       "Per-week average ilvl across all characters that appeared in WCL logs. Shaded band shows the min-max range of individual ilvls each week.",
-      () => renderIlvlOverTime(events, filterStore.state)),
-    renderChartCard("Ilvl progression by class",
+      () => renderIlvlOverTime(events, filterStore.state))),
+    half(renderChartCard("Ilvl progression by class",
       "Per-class weekly average ilvl. Each line is one class; gaps mean no signups with ilvl data that week.",
-      () => renderIlvlByClassOverTime(events, filterStore.state)),
+      () => renderIlvlByClassOverTime(events, filterStore.state))),
     renderChartCard("Average ilvl by class",
       "Season-wide average. Note: weighted by signup count, so an inactive character who logged once at low ilvl still contributes that data point.",
       () => renderIlvlByClass(events, filterStore.state)),
