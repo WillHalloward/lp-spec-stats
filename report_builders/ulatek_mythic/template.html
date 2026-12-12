@@ -270,12 +270,15 @@ function cellHTML(c){
 document.querySelectorAll('table[data-t]').forEach(tb=>{
   const t=D.T[tb.dataset.t]; if(!t)return;
   if(t.grid)tb.classList.add('grid');
-  const wrap=new Set(t.wrapcols||[]), left=new Set(t.leftcols||[]);
-  let h='<thead><tr>'+t.cols.map((c,i)=>`<th class="${i===0||left.has(i)?'l':''}">${c}</th>`).join('')+'</tr></thead><tbody>';
+  if(t.median)tb.dataset.median=t.median===true?'':t.median;
+  const wrap=new Set(t.wrapcols||[]), left=new Set(t.leftcols||[]), bars=t.bars||{}, med=new Set(t.med||[]);
+  const thx=i=>(bars[i]?` data-bar="${bars[i]}"`:'')+(med.has(i)?' data-med':'');
+  let h='<thead><tr>'+t.cols.map((c,i)=>`<th class="${i===0||left.has(i)?'l':''}"${thx(i)}>${c}</th>`).join('')+'</tr></thead><tbody>';
   t.rows.forEach((r,ri)=>{
     if(r&&r.section){h+='<tr class="sec">'+r.section.map((c,i)=>`<td class="${i===0||left.has(i)?'l':''}">${cellHTML(c)}</td>`).join('')+'</tr>';return;}
     const tot=t.total&&ri===t.rows.length-1;
     h+=`<tr class="${tot?'total':''}">`+r.map((c,i)=>{
+      if(c&&typeof c==='object'&&'few' in c)return `<td class="few" title="${c.few}">${c.v}</td>`;
       if(c&&typeof c==='object'&&'h' in c){
         const col=c.k==='good'?'var(--s3)':'var(--crit)';
         const bg=c.h?`background:color-mix(in srgb,${col} ${Math.round(12+c.h*55)}%,var(--surface))`:'';

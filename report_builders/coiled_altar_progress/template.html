@@ -80,7 +80,7 @@ __SHARED_CSS__
   <p class="lede">How often a player&rsquo;s orb was at the contact of a purple explosion before a wipe, against how many orbs they carried, over all {{nights}} nights. Compare <b>Per 100 purples</b>: the purple runners carry most of the purples, so the raw count mostly measures that.</p>
   <dl class="defs"><dt>Named alone</dt><dd>the contact named only them</dd><dt>With others</dt><dd>they shared the contact (an orb put down in someone&rsquo;s carried purple names both, as does a contact with two candidates)</dd><dt>Per 100 purples</dt><dd>greyed out on fewer than {{min_purples}} purples: one explosion moves it a lot</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>About one quiet 0.7-second window in ten with a purple out shows a contact with no explosion, so every rate carries some of that noise, in proportion to time spent carrying.</li></ul></details></div>
-  <div class="tblwrap"><table id="t-rate"><thead><tr><th class="l">Player</th><th>Purples carried</th><th>Greens carried</th><th>Named alone</th><th>With others</th><th>Per 100 purples</th><th>Per 100 orbs</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-rate" data-median><thead><tr><th class="l">Player</th><th>Purples carried</th><th>Greens carried</th><th>Named alone</th><th>With others</th><th data-bar="lower">Per 100 purples</th><th data-bar="lower">Per 100 orbs</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -272,10 +272,12 @@ const heat=(v,max,good)=>{if(v==null||!max)return '';const a=Math.min(1,v/max);
     r.p+=p.purples||0;r.g+=p.greens||0;r.a+=p.named_clear||0;r.s+=p.named_shared||0;if(p.cls)r.cls=p.cls;}));
   const rows=Object.entries(T).filter(([k,r])=>r.p+r.g>0).sort((a,b)=>b[1].p-a[1].p||b[1].g-a[1].g);
   const MIN=D.min_purples;
+  // too few purples to compare: muted, no bar, out of the median (report_ux)
+  const FEW=r=>` class="few" title="${r.p} purples carried: too few to compare"`;
   document.querySelector('#t-rate tbody').innerHTML=rows.map(([k,r])=>{const n=r.a+r.s;const few=r.p<MIN;
     const per=r.p?100*n/r.p:null,all=100*n/(r.p+r.g);
     return `<tr><td class="l"><span style="color:${r.cls?`var(--cls-${r.cls})`:'var(--muted)'}">${esc(k)}</span></td><td>${r.p}</td><td>${r.g}</td><td>${r.a||'–'}</td><td>${r.s||'–'}</td>
-    <td${few?' class="muted"':per>=4?' class="neg"':''}><b>${per==null?'–':f1(per)}</b></td><td${few?' class="muted"':''}>${f1(all)}</td></tr>`;}).join('');
+    <td${few?FEW(r):per>=4?' class="neg"':''}><b>${per==null?'–':f1(per)}</b></td><td${few?FEW(r):''}>${f1(all)}</td></tr>`;}).join('');
 })();
 
 /* ---------- players ---------- */

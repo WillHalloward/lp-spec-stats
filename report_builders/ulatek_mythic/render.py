@@ -46,6 +46,15 @@ def _who(a: Analysis, p: str) -> dict:
     return {"p": p, "cls": a_.get("subType", ""), "role": a.role.get(p, "")}
 
 
+FEW_MIN = 3  # minutes alive below which a per-minute rate is too noisy to compare
+
+
+def _rate(n, mins: float) -> object:
+    """n per minute alive; a small sample is marked so the page mutes it."""
+    v = f"{n / max(mins, 0.1):.2f}"
+    return {"v": v, "few": f"only {mins:.1f} minutes alive: too few to compare"} if mins < FEW_MIN else v
+
+
 def _heat(v, hi, kind="bad"):
     """A grid cell: the value and how strongly to shade it (0..1)."""
     if v in (None, 0):
@@ -178,9 +187,9 @@ def tables(a: Analysis, d: dict) -> dict:
     mins = d["minutes"]
     rows = []
     for p in sorted(a.players, key=lambda p: -wc[p] / max(mins.get(p, 0), 0.1)):
-        rows.append([_who(a, p), wc[p], f"{mins.get(p, 0):.0f}", f"{wc[p] / max(mins.get(p, 0), 0.1):.2f}",
-                     len(wp[p])])
-    T["waves_players"] = {"cols": ["Player", "Waves hit by", "Minutes alive (stage one)", "Per minute alive", "Pulls hit"], "rows": rows}
+        rows.append([_who(a, p), wc[p], f"{mins.get(p, 0):.0f}", _rate(wc[p], mins.get(p, 0)), len(wp[p])])
+    T["waves_players"] = {"cols": ["Player", "Waves hit by", "Minutes alive (stage one)", "Per minute alive", "Pulls hit"], "rows": rows,
+                          "bars": {3: "lower"}, "median": True}
     hi = max((v for c in wp.values() for v in c.values()), default=1)
     T["waves_grid"] = {"cols": ["Player", *plist], "grid": True,
                        "rows": [[_who(a, p), *[_heat(wp[p][n], hi) for n in plist]] for p in order]}
@@ -233,7 +242,8 @@ def tables(a: Analysis, d: dict) -> dict:
     bc = Counter(h["player"] for h in bh)
     bd = Counter(h["player"] for h in bh if h["died"])
     T["bubble_players"] = {"cols": ["Player", "Outside the bubble", "Died within 3s", "Per minute alive"],
-                           "rows": [[_who(a, p), n, bd[p] or "·", f"{n / max(mins.get(p, 0), 0.1):.2f}"] for p, n in bc.most_common()]}
+                           "rows": [[_who(a, p), n, bd[p] or "·", _rate(n, mins.get(p, 0))] for p, n in bc.most_common()],
+                           "bars": {3: "lower"}}
     T["bubble_casts"] = {"cols": ["Pull", "Fester Burst at", "Outside", "Who"],
                          "rows": [[c["pull"], f"{c['t']:.0f}s", len(c["missed"]) or "·", ", ".join(c["missed"])]
                                   for c in d["bubbles"]["casts"] if c["missed"]], "wrapcols": [3]}

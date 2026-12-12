@@ -355,7 +355,7 @@ details.how li{margin-bottom:4px}
     <figcaption>Hits per player across the night, by the side they stood on. Beside each bar: hits per five minutes alive, and how often a hit came within five seconds of their death.</figcaption>
   </figure>
   <div class="tblwrap"><table id="t-lv"><thead><tr>
-    <th>Player</th><th>Team</th><th>Hits</th><th>On Breath</th><th>On Blood</th><th title="minutes alive in damage phases">Minutes alive</th><th>Per 5 min</th><th>Damage taken</th><th title="Living Venom was the killing blow">Killed by it</th><th title="died within five seconds of a hit">Died within 5s</th></tr></thead><tbody></tbody></table></div>
+    <th>Player</th><th>Team</th><th>Hits</th><th>On Breath</th><th>On Blood</th><th title="minutes alive in damage phases">Minutes alive</th><th data-bar="lower">Per 5 min</th><th>Damage taken</th><th title="Living Venom was the killing blow">Killed by it</th><th title="died within five seconds of a hit">Died within 5s</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -998,7 +998,7 @@ const M=J('mech'), DE=J('deaths');
   const tb=document.querySelector('#t-lv tbody');
   p.forEach(d=>{const tr=document.createElement('tr');
     tr.innerHTML=`<td>${d.player}${d.role!=='dps'?` <span class="chip">${d.role}</span>`:''}</td><td>${d.team==='float'?'switch':d.team}</td><td>${d.hits}</td><td>${d.breath}</td><td>${d.blood}</td>
-      <td>${(d.alive/60).toFixed(0)}</td><td>${d.rate.toFixed(1)}</td><td>${(d.dmg/1e6).toFixed(1)}M</td><td>${d.killed||''}</td><td class="${d.then_died>=3?'neg':''}">${d.then_died||''}</td>`;
+      <td>${(d.alive/60).toFixed(0)}</td><td${d.alive<180?` class="few" title="only ${(d.alive/60).toFixed(1)} minutes alive: too few to compare"`:''}>${d.rate.toFixed(1)}</td><td>${(d.dmg/1e6).toFixed(1)}M</td><td>${d.killed||''}</td><td class="${d.then_died>=3?'neg':''}">${d.then_died||''}</td>`;
     tb.appendChild(tr);});
 })();
 (function(){
