@@ -83,7 +83,7 @@ def tables(a: Analysis, d: dict) -> dict:
                            "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows}
 
     deaths = d["extras"]["deaths"]
-    who = lambda v: ", ".join(f"{p} {n}" for p, n in Counter(x["player"] for x in v).most_common())
+    who = lambda v: ", ".join(f"{p} {n}" for p, n in sorted(Counter(x["player"] for x in v).items()))
     bysrc = defaultdict(list)
     for x in deaths:
         bysrc[x["src"]].append(x)
@@ -260,8 +260,9 @@ def tables(a: Analysis, d: dict) -> dict:
     # first Coils: non-carriers caught in slam 1
     c1 = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"] and v["verdict"] == "wrong")
     c1n = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"])
-    T["soak1_wrong"] = {"cols": ["Player", "In slam 1 (the carriers')", "Of pulls"],
-                        "rows": [[_who(a, p), n, c1n[p]] for p, n in c1.most_common()]}
+    T["soak1_wrong"] = {"cols": ["Player", "In slam 1 (the carriers')", "Of pulls", "Share of pulls"],
+                        "rows": [[_who(a, p), n, c1n[p], _pct(n, c1n[p]) if c1n[p] >= 5 else {"v": _pct(n, c1n[p]), "few": f"only {c1n[p]} pulls"}] for p, n in c1.most_common()],
+                        "bars": {3: "lower"}}
 
     # ---------- the Wretch ----------
     bh = d["bubbles"]["hits"]
@@ -286,9 +287,12 @@ def tables(a: Analysis, d: dict) -> dict:
                      f"{_med([w['bursts'] for w in x])}"])
     T["wretch_rows"] = {"cols": ["Add", "Pulls", "Killed", "Median life when killed", "Lived to enrage", "Median bursts cast"], "rows": rows}
     wd = d["wretches"]["players"]
-    totw = sum(wd.values()) or 1
-    T["wretch_players"] = {"cols": ["Player", "Damage to Wretches", "Share"],
-                           "rows": [[_who(a, p), _big(v), _pct(v, totw)] for p, v in sorted(wd.items(), key=lambda kv: -kv[1]) if v > 0]}
+    dd = {p: v for p, v in wd.items() if v > 0 and a.role.get(p) == "dps"}
+    totw = sum(dd.values()) or 1
+    rest = sorted((p for p, v in wd.items() if v > 0 and p not in dd), key=lambda p: (a.role.get(p) != "tank", p))
+    T["wretch_players"] = {"cols": ["Player", "Damage to Wretches", "Share of damage dealers&rsquo;"],
+                           "rows": [[_who(a, p), _big(v), _pct(v, totw)] for p, v in sorted(dd.items(), key=lambda kv: -kv[1])]
+                           + [[_who(a, p), _big(wd[p]), "–"] for p in rest]}
 
     # ---------- the heart ----------
     hp = d["heart"]["pulls"]
