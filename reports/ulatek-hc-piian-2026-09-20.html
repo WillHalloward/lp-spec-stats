@@ -246,11 +246,11 @@ details.how li:empty,p.lede:empty{display:none}
   <p class="lede">Second windows did <b>35%</b> less damage than first windows. The drop tracks lust, which covers the first window and is not up again for the second.</p>
   <dl class="defs"><dt>Solid</dt><dd>damage onto the Venomous Heart, which takes double damage</dd><dt>Pale</dt><dd>damage onto Ula&#39;tek, at normal damage. The boss stays cleavable through an exposure, so both targets count</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul>
-    <li>Rage of the Shackled exposed the Venomous Heart 25 times. Two of them ran short, at 17 seconds and 18 seconds, because the pull ended inside the window rather than the raid losing it. Two pulls reached a third window (pull 11 and pull 12). It is the window the boss dies in, and it reads low because it runs short with nothing left on cooldown.</li>
+    <li>Rage of the Shackled exposed the Venomous Heart 25 times. Two of them ran short, at 17 seconds and 18 seconds, because the pull ended inside the window rather than the raid losing it. Two pulls reached a third window (pull 11 and pull 12). Pull 12's is the window the boss died in.</li>
     <li>First windows landed 223.2M on average, second windows 144.5M, third windows 38.3M. Across the night the split is 76% heart, 24% boss.</li>
     <li>Lust went out 0 to 12 seconds before the first exposure on every pull that reached one.</li>
     <li>Burn damage is every damage event inside an exposure window landing on either the Venomous Heart or Ula&#39;tek herself, absorbs included, with pet and guardian damage credited to the owner. A hit parked on the heart is worth two of the same hit on the boss.</li>
-    <li>Exposure windows were rebuilt by clustering those events and breaking at gaps over five seconds; all 25 came out at 20 seconds, against 25 Rage of the Shackled casts, less the pulls that died before the first exposure (0).</li>
+    <li>Exposure windows were rebuilt by clustering those events and breaking at gaps over five seconds; 25 came out, 20 seconds long as a rule, against 25 Rage of the Shackled casts, less the pulls that died before the first exposure (0).</li>
   </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>window 1: heart</span><span><i style="background:var(--s1);opacity:.45"></i>window 1: Ula&#39;tek</span><span><i style="background:var(--s2)"></i>window 2: heart</span><span><i style="background:var(--s2);opacity:.45"></i>window 2: Ula&#39;tek</span><span><i style="background:var(--s3)"></i>window 3: heart</span><span><i style="background:var(--s3);opacity:.45"></i>window 3: Ula&#39;tek</span></div>
@@ -360,7 +360,7 @@ details.how li:empty,p.lede:empty{display:none}
     <li>Wave hits are damage events from Caustic Waves (spell 1292211, 1292403, 1298570, 1311807 and 1319282), grouped per player when they land within two seconds of each other, so one wave passing through a player counts once. Wave casts count the boss&#39;s Caustic Waves casts.</li>
     <li>A wave death is a death whose killing blow is the wave itself. Damage taken and then dying to something else a second later is not counted here.</li>
     <li>Phase one is everything before the split phase and phase two everything after it, the split phase being dated from the coordinates as described under Left and right; casts within ten seconds of each other count as one volley.</li>
-    <li>Viper counts are distinct Blightscale Viper instances that took damage in a pull; on this night they track the early pulls more than the deep ones.</li>
+    <li>Viper counts are distinct Blightscale Viper instances that took damage in a pull: 0.05 a minute of pull in the first half of the night, 0.05 in the second.</li>
   </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>hit in phase one</span><span><i style="background:var(--s2)"></i>hit in phase two</span><span><i style="background:var(--fatal)"></i>hits that killed</span><span class="chip">hatched = tank</span></div>
@@ -420,7 +420,7 @@ details.how li:empty,p.lede:empty{display:none}
     <li>The window covers damage taken, how much was mitigated, and every cooldown, stone and potion spent inside it.</li>
     <li>Fleshcrusher and Vesemirr are left out of this section entirely, chart and table alike, since their intake is the job and would bury everyone else; the 16 non-tanks are what you see.</li>
     <li>Every hit in the log carries what it was worth before mitigation, and the difference splits two ways: reduced and absorbed.</li>
-    <li>The log does not separate passive reduction from a pressed cooldown, so read these as &ldquo;how much of the swing never reached them&rdquo;, not as a defensive-usage score: most of the 26% reduced is passive.</li>
+    <li>The log does not separate passive reduction from a pressed cooldown, so read these as &ldquo;how much of the swing never reached them&rdquo;, not as a defensive-usage score.</li>
     <li>The axis is fixed at 592 seconds, the longest attempt, so every pull reads against the same clock.</li>
     <li>The curve is a seven-second centred average so the shape reads; the tooltip gives the raw second. Per-player figures bucket in five seconds, which is why the handles move in fives; the chart itself is per second.</li>
     <li>Rows are fixed, damage dealers first and then healers, alphabetically, so a name stays in the same place as you move the window.</li>
@@ -449,7 +449,7 @@ details.how li:empty,p.lede:empty{display:none}
   <details class="how"><summary>How it&rsquo;s counted</summary><ul>
     <li>Majors are Anti-Magic Shell, Aspect of the Turtle, Astral Shift, Barkskin, Blur, Dark Pact, Desperate Prayer, Divine Protection, Divine Shield, Exhilaration, Greater Invisibility, Ice Cold, Icebound Fortitude, Metamorphosis, Rallying Cry, Shield Wall, Shield of Vengeance, Survival of the Fittest, Unending Resolve, Vampiric Blood. Minor covers Blazing Barrier, Dancing Rune Weapon, Expel Harm, Feint, Frenzied Regeneration, Ice Barrier, Prismatic Barrier. Externals are Anti-Magic Zone, Aura Mastery, Blessing of Protection, Blessing of Sacrifice, Darkness, Guardian Spirit, Ironbark, Lay on Hands, Spirit Link Totem.</li>
     <li>A solo death has the raid still standing, at least 70% of it alive, and fewer than three people down within three seconds. Everything else is the raid falling over, whether a mechanic killing half the room at once or the last tank dropping a minute after everyone else.</li>
-    <li>Heavy spans are computed, not hand-picked: raid damage taken binned per second, and every run of three or more seconds at twice the pull&#39;s median rate or above. Necrotic Vapors, Blight Vein and Acidic Expulsion dominate them.</li>
+    <li>Heavy spans are computed, not hand-picked: raid damage taken binned per second, and every run of three or more seconds at twice the pull&#39;s median rate or above. The biggest shares of the damage inside them: Blight Vein (22%), Necrotic Vapors (20%) and Volatile Purge (10%).</li>
     <li>The Frost bar sits low because that spec mitigates with a short cooldown rather than a saved one: 194 casts of Ice Barrier, which is not a major by this count. The Blood bar is the opposite, where 169 majors is a rotation rather than 169 saves.</li>
     <li>89 deaths happened in pulls where that player never used a stone or a potion.</li>
     <li><p><b>Spirit of Redemption</b> is counted as the death it is. A holy priest who dies enters it and the log writes a death only when the buff expires, so on the seven pulls here that ended first, no death was recorded at all and the priest read as having survived. The buff going up is the moment they went down; a logged death inside that window is the same incident, not a second one. Where a solo death was one of these, the table marks it <span style="color:var(--muted)">(n sp)</span>, and the cell&#39;s tooltip gives the player&#39;s total across the night.</p></li>

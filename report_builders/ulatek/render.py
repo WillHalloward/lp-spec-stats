@@ -156,6 +156,7 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
     # a window the pull ended inside is short because the pull ended, not because
     # the raid lost it; the page says which rather than claiming "always full"
     full_len = max((w["dur"] for w in wins), default=0)
+    kill_pulls = {f["pull"] for f in fights if f.get("kill")}
     cut = [w for w in wins if w["dur"] < full_len - 1]
     ordinals = {1: "First", 2: "Second", 3: "Third", 4: "Fourth", 5: "Fifth"}
     avg_bits = []
@@ -190,6 +191,17 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
     by_heart = sorted(dps_players, key=lambda p: -(p["heart_pct"] or 0))
     spans_total = sum(len(v["spans"]) for v in heavy.values())
     heavy_secs = sum(b - aa + 1 for v in heavy.values() for aa, b in v["spans"])
+    # the abilities behind the heavy spans, measured rather than named from memory
+    hv_ab = Counter()
+    for v in heavy.values():
+        hv_ab.update(v.get("by_ability") or {})
+    hv_tot = sum(hv_ab.values()) or 1
+    heavy_top = names(f"{k} ({round(100 * x / hv_tot)}%)" for k, x in hv_ab.most_common(3))
+    # Vipers per minute of pull, first half of the night against the second
+    vf = fights
+    half = len(vf) // 2
+    vpm = lambda fs: (60 * sum(f["vipers"] for f in fs) / sum(f["dur"] for f in fs)) if fs and sum(f["dur"] for f in fs) else 0
+    viper_early, viper_late = vpm(vf[:half]), vpm(vf[half:])
     fight_secs = sum(v["dur"] for v in heavy.values())
     taken_total = sum(v["total"] for v in heavy.values())
     heavy_total = sum(v["heavy_total"] for v in heavy.values())
@@ -365,6 +377,9 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
         "max_windows": max_idx,
         "max_windows_word": word(max_idx),
         "window_avgs": windows_avgs,
+        "heavy_top": heavy_top or "nothing in particular",
+        "viper_early": f"{viper_early:.2f}",
+        "viper_late": f"{viper_late:.2f}",
         "window_full_note": (
             f"Every one ran the full {round(full_len)} seconds; no window was lost early."
             if not cut
@@ -380,8 +395,11 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
             else (
                 f" {word(len(by_idx.get(3, []))).capitalize()} pull"
                 f"{'s' if len(by_idx.get(3, [])) != 1 else ''} reached a third window "
-                f"({names('pull ' + str(w['fight']) for w in by_idx.get(3, []))}). It is the window the "
-                "boss dies in, and it reads low because it runs short with nothing left on cooldown."
+                f"({names('pull ' + str(w['fight']) for w in by_idx.get(3, []))})."
+                + "".join(
+                    f" Pull {w['fight']}'s is the window the boss died in."
+                    for w in by_idx.get(3, []) if kill_pulls and w["fight"] in kill_pulls
+                )
             )
         ),
         # legends are built from the windows the night reached, not assumed

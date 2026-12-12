@@ -456,7 +456,13 @@ class Analysis:
                         cur = [s, s]
                         spans.append(cur)
             spans = [sp for sp in spans if sp[1] - sp[0] >= HEAVY_MIN_LEN - 1]
+            # what the damage inside the spans was, by ability name
+            by_ability: Counter = Counter()
+            for e in self.taken(fid):
+                if self.player_of(e.get("targetID")) and any(a <= int(self.rel(fid, e["timestamp"])) <= b for a, b in spans):
+                    by_ability[self.ability.get(e.get("abilityGameID"), str(e.get("abilityGameID")))] += _amount(e)
             out[fid] = {
+                "by_ability": by_ability,
                 "dur": dur,
                 "spans": [tuple(sp) for sp in spans],
                 "total": sum(per_second),
