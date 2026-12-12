@@ -95,3 +95,14 @@ table.ux-zebra>tbody>tr:nth-child(even)>td{background-image:linear-gradient(rgba
 a.ux-pull{color:inherit;text-decoration:underline;text-decoration-color:rgba(127,127,127,.5);text-underline-offset:2px}
 a.ux-pull:hover{text-decoration-color:currentColor}
 @media print{a.ux-pull{text-decoration:none}}
+
+/* rate bars and the raid median (ux.js rateBars) */
+td.ux-bc{position:relative}
+td.ux-bc>.ux-rbar{position:absolute;left:3px;top:22%;bottom:22%;border-radius:2px;pointer-events:none;
+  background:color-mix(in srgb,var(--ux-rb,currentColor) 22%,transparent)}
+td.ux-bc>.ux-bv{position:relative}
+td.ux-rb-lower{--ux-rb:var(--crit,#d24b4b)}
+td.ux-rb-higher{--ux-rb:#2f9e6b}
+td.few{color:var(--muted)}
+tr.ux-median>td{border-top:1px solid var(--rule,rgba(127,127,127,.4));color:var(--muted);font-style:italic;background-image:none!important}
+@media print{td.ux-bc>.ux-rbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

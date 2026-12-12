@@ -75,19 +75,28 @@ def text_lines(html: str) -> list[str]:
 
 def payloads(html: str) -> list | None:
     """The page's JSON payload blocks (not the pull -> fight map), or None if
-    it inlines its data into JS instead (then only the number check applies)."""
+    it has none or one doesn't parse."""
     out = []
     for attrs, block in re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.S):
-        if 'id="wcl-pulls"' in attrs:
+        if 'id="wcl-pulls"' in attrs or "application/json" not in attrs:
             continue
-        if "application/json" in attrs:
-            try:
-                out.append(json.loads(block))
-            except ValueError:
-                return None
-        elif any(len(line) > 400 for line in block.splitlines()):
+        try:
+            out.append(json.loads(block))
+        except ValueError:
             return None
     return out or None
+
+
+def inline_numbers(html: str) -> Counter:
+    """Numbers on long lines of plain <script>s: data some builders inline into JS."""
+    out: Counter = Counter()
+    for attrs, block in re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.S):
+        if "application/json" in attrs:
+            continue
+        for line in block.splitlines():
+            if len(line) > 400:
+                out.update(re.findall(r"-?\d+(?:\.\d+)?", line))
+    return out
 
 
 def _canon(o):
@@ -126,7 +135,9 @@ def classify(old: str, new: str) -> tuple[str, str]:
         return "look", (f"{changed} text/markup lines differ" if changed else "scripts/styles only")
     gone, added = a - b, b - a
     pa, pb = payloads(old), payloads(new)
-    if pa is not None and pb is not None and len(pa) <= len(pb) and all(_kept(_canon(x), _canon(y)) for x, y in zip(pa, pb)):
+    if (pa is not None and pb is not None and len(pa) <= len(pb)
+            and inline_numbers(old) == inline_numbers(new)
+            and all(_kept(_canon(x), _canon(y)) for x, y in zip(pa, pb))):
         return "added", f"every published value kept; {sum(added.values())} numbers added"
     return "DATA", f"{sum(gone.values())} numbers gone, {sum(added.values())} new"
 

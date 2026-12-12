@@ -108,7 +108,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Only ticks on a living player before the wipe count.</li><li>Axes pile up through the stage, so the later seconds are worth more ticks. <b>vs night</b> compares like with like in {{bucket_s}}-second slices.</li><li>Both tanks sit at the top: they stand where Zul&rsquo;jan is, and the table does not know whether the axes route through there, so read their rows against each other rather than against the raid.</li></ul></details></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P1"></svg><figcaption>Pulls left to right; reset pulls, and pulls with under {{ax_min_alive}} raid-minutes alive in the stage, are left out.</figcaption></figure>
   <p class="lede" id="axd-P1"></p>
-  <div class="tblwrap"><table id="t-ax-P1"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-ax-P1" data-median><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th data-bar="lower">Ticks / min</th><th data-bar="lower">Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P1"></table></div></details>
 </section>
 
@@ -144,7 +144,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <p>Evidence, not a verdict: all nine contacts checked against a recording were right, but over 19&ndash;29 Nov {{false_pct}}% of quiet 0.7-second windows with a purple out show a contact with no explosion, because the frontals&rsquo; cones are guessed and a carrier&rsquo;s position comes from the hits they take. The per-player table puts each name against the purples they carried that night (greyed under ten: one explosion swings it).</p>
   </details>
   <div class="tblwrap"><table id="t-ex"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">How</th><th>Stacks</th><th>Killed</th><th class="l">Contact</th><th class="l">Holding a purple</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
-  <details class="lgwrap"><summary>Named in a contact, per player, all stages</summary><div class="tblwrap"><table id="t-named"><thead><tr><th class="l">Player</th><th>Only one named</th><th>With others</th><th>Purples carried</th><th>Greens carried</th><th>Per 100 purples</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div></details>
+  <details class="lgwrap"><summary>Named in a contact, per player, all stages</summary><div class="tblwrap"><table id="t-named"><thead><tr><th class="l">Player</th><th>Only one named</th><th>With others</th><th>Purples carried</th><th>Greens carried</th><th data-bar="lower">Per 100 purples</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div></details>
   <h3>Orbs per frontal</h3>
   <dl class="defs"><dt>1, 2, 3&hellip;</dt><dd>the Severs in order; a cell is the orbs that Sever set off. A column of seven or more at the end (145&ndash;162s) is the push into stage two, where every orb left goes off at once</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Sever detonates the orbs in it and puts one Venom Rupture stack per orb on the raid, so the stacks are the orb count.</li><li>Explosions are not in this grid.</li></ul></details>
@@ -190,7 +190,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Same rules as stage one.</li><li>A player being walked by Dreadmarch is not in control, so their ticks are dropped.</li><li>Axes left from stage one keep spinning into the first forty-odd seconds; after that they are rare.</li></ul></details></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P2"></svg></figure>
   <p class="lede" id="axd-P2"></p>
-  <div class="tblwrap"><table id="t-ax-P2"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-ax-P2" data-median><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th data-bar="lower">Ticks / min</th><th data-bar="lower">Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P2"></table></div></details>
 </section>
 
@@ -204,7 +204,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <p class="lede">Stages two and three together, pulls played in a damage or tank spec only.</p>
   <dl class="defs"><dt>Total</dt><dd>every hit on Malacrass while a shield was up, absorbed or not</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A healer&rsquo;s stray damage is not a share of the burn.</li><li>The spec is read per pull, so anyone who swapped mid-night counts only for their damage pulls, and the swap is noted by their name.</li></ul></details>
-  <div class="tblwrap"><table id="t-veilp"><thead><tr><th class="l">Player</th><th>Total</th><th>Shields</th><th>Per shield</th><th class="l">Share</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-veilp" data-median="dps"><thead><tr><th class="l">Player</th><th>Total</th><th>Shields</th><th data-med>Per shield</th><th class="l">Share</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -235,7 +235,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <p class="lede"><b>{{gb_avoid}}</b> hits that could have been dodged, before the wipe.</p>
   <dl class="defs"><dt>Marked</dt><dd>their own bomb: the marked player can&rsquo;t dodge it</dd><dt>Soul Sever, not tank</dt><dd>the tank can&rsquo;t dodge the frontal; the rest could have. Blighted Sever the same</dd><dt>Avoidable</dt><dd>bombs not marked plus frontals not tank</dd><dt>Casts alive for</dt><dd>the Gloombombs and frontals cast while the player was alive</dd><dt>Per 10 casts</dt><dd>avoidable hits against those casts, so a night that gets further isn&rsquo;t read as worse</dd><dt>Second bomb</dt><dd>kept out of the avoidable count: stacking bombs on the Soulcoiler strips its shield, so it may be the plan</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>If a frontal hit no tank, whoever it hit first was its target.</li><li>Hits are read off Gravebound going on, so a hit that was immuned or absorbed still counts: it still left souls.</li></ul></details>
-  <div class="tblwrap"><table id="t-gb-p"><thead><tr><th class="l">Player</th><th>Marked</th><th>Bomb, not marked</th><th>Soul Sever, not tank</th><th>Blighted Sever, not tank</th><th>Avoidable</th><th>Casts alive for</th><th>Per 10 casts</th><th>Second bomb</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap"><table id="t-gb-p" data-median><thead><tr><th class="l">Player</th><th>Marked</th><th>Bomb, not marked</th><th>Soul Sever, not tank</th><th>Blighted Sever, not tank</th><th>Avoidable</th><th>Casts alive for</th><th data-bar="lower">Per 10 casts</th><th>Second bomb</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Every Gloombomb</summary><div class="tblwrap"><table id="t-gb"><thead><tr><th class="l">Pull</th><th>Time</th><th>Stage</th><th class="l">Marked</th><th class="l">Also hit</th><th class="l">Second bomb</th></tr></thead><tbody></tbody></table></div></details>
   <h3>The souls</h3>
   <p class="lede"><b>{{gb_collected}} of {{gb_sets}}</b> sets of souls before the wipe were collected in full. {{gb_left}} players died to souls left out ({{gb_left_surv}} more lived through it), {{gb_collecting}} died on a pickup and {{gb_holding}} to something else with souls still out.</p>
@@ -430,6 +430,8 @@ function heat(id,rows,cols,cell,total){
   t.innerHTML=`<thead><tr><th>Player</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td>${who(r.name)}</td>${cols.map(c=>cell(r,c)).join('')}<td class="tot">${total(r)}</td></tr>`).join('')+'</tbody>';
 }
+// a rate over too few minutes alive is shown muted, without a bar, and kept out of the raid median
+const few=r=>r.alive_min<D.few_min?` class="few" title="only ${f1(r.alive_min)} minutes alive: too few to compare"`:'';
 ['P1','P2'].forEach(ph=>{
   const A=Object.assign({},D.axes[ph],{pulls:D.axes[ph].pulls.filter(p=>p.alive_min>=D.ax_min_alive)});
   const X=(D.axe_deaths||{})[ph]||{killed:0,with:0,deaths:0,players:{}};
@@ -445,7 +447,7 @@ function heat(id,rows,cols,cell,total){
     hook(r,`<b>Pull ${p.pull}</b><br>${p.ticks} ticks, ${p.bouts} axes in ${f1(p.alive_min)} minutes alive<br>${f2(p.per_min)} ticks / min (night average for these seconds ${f2(exp)})<br>vs night ${f2(p.index)} · ${M(p.dmg)} damage`);
     txt(s,x+cw/2,H-B+14,p.pull,{size:9.5});});
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  body('t-ax-'+ph,A.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.ticks}</td><td>${r.bouts}</td><td>${f1(r.alive_min)}</td><td>${f2(r.per_min)}</td><td>${f2(r.bouts_per_min)}</td>
+  body('t-ax-'+ph,A.players.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${r.ticks}</td><td>${r.bouts}</td><td>${f1(r.alive_min)}</td><td${few(r)}>${f2(r.per_min)}</td><td${few(r)}>${f2(r.bouts_per_min)}</td>
     <td${idxCls(r.index)}>${f2(r.index)}</td><td${idxCls(r.first_half)}>${f2(r.first_half)}</td><td${idxCls(r.second_half)}>${f2(r.second_half)}</td><td>${M(r.dmg)}</td><td${(X.players[r.name]||{}).killed?' class="neg"':''}>${axd(r.name)}</td></tr>`).join(''),'No axes.',11);
   // deaths with the axes in them: killed by one, or an axe hit in the seconds before
   const ad=document.getElementById('axd-'+ph);
@@ -489,7 +491,7 @@ function heat(id,rows,cols,cell,total){
   const carr=Object.fromEntries(O.carriers.map(r=>[r.name,r]));
   body('t-named',Object.entries(named).sort((a,b)=>(b[1].clear+b[1].shared)-(a[1].clear+a[1].shared)||b[1].clear-a[1].clear).map(([n,r])=>`<tr><td class="l">${who(n)}</td><td><b>${r.clear}</b></td><td>${r.shared||'–'}</td>
     <td>${(carr[n]||{}).purple||'–'}</td><td>${(carr[n]||{}).green||'–'}</td>
-    <td${((carr[n]||{}).purple||0)<10?' class="muted"':''}>${(carr[n]||{}).purple?f1(100*(r.clear+r.shared)/carr[n].purple):'–'}</td><td class="l muted">${[...new Set(r.pulls)].join(', ')}</td></tr>`).join(''),'No explosion before a wipe names anyone.',7);
+    <td${((carr[n]||{}).purple||0)<10?` class="few" title="under 10 purples carried: too few to compare"`:''}>${(carr[n]||{}).purple?f1(100*(r.clear+r.shared)/carr[n].purple):'–'}</td><td class="l muted">${[...new Set(r.pulls)].join(', ')}</td></tr>`).join(''),'No explosion before a wipe names anyone.',7);
   // severs: per pull, in order
   const by={};O.severs.filter(s=>s.phase==='P1').forEach(s=>(by[s.pull]=by[s.pull]||[]).push(s));
   const n=Math.max(0,...Object.values(by).map(v=>v.length));
@@ -586,7 +588,7 @@ function heat(id,rows,cols,cell,total){
   const z=v=>v?v:'–';
   body('t-gb-p',P.map(r=>`<tr><td class="l">${who(r.name)}</td><td>${z(r.marked)}</td><td${r.bystander?' class="neg"':''}>${z(r.bystander)}</td>
     <td${r['Soul Sever caught']?' class="neg"':''}>${z(r['Soul Sever caught'])}</td><td${r['Blighted Sever caught']?' class="neg"':''}>${z(r['Blighted Sever caught'])}</td>
-    <td><b>${z(r.avoidable)}</b></td><td>${r.ex}</td><td>${r.avoidable?f1(r.per):'–'}</td><td class="muted">${z(r['double bomb'])}</td></tr>`).join(''),'Nobody hit.',9);
+    <td><b>${z(r.avoidable)}</b></td><td>${r.ex}</td><td${r.ex<D.few_casts?` class="few" title="alive for only ${r.ex} casts: too few to compare"`:''}>${r.avoidable?f1(r.per):'–'}</td><td class="muted">${z(r['double bomb'])}</td></tr>`).join(''),'Nobody hit.',9);
   const B=SO.bombs.filter(b=>b.before_wipe);
   const names=L=>L.length?L.map(nm).join(' '):'<span class="muted">–</span>';
   body('t-gb',B.map(b=>`<tr><td class="l">${b.pull}</td><td>${f1(b.t)}s</td><td>${b.phase}</td><td class="l names">${names(b.marked)}</td>

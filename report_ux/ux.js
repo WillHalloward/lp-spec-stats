@@ -361,6 +361,81 @@
     }
   }
 
+  /* ---------- rate bars and the raid median ---------- */
+  // A builder marks a rate column with th[data-bar="lower"|"higher"] (which
+  // way is better), a median-only column with th[data-med], and the table
+  // with data-median. Each number in a data-bar column gets a bar scaled to
+  // the column's top value; the table gets a pinned median row over the
+  // marked columns. Cells marked td.few (too small a sample to trust) get no
+  // bar and stay out of the median. Tanks stay out of it too, since their
+  // numbers measure a different job; data-median="dps" keeps damage dealers
+  // only, for damage columns where healers would drag it down.
+  const roleOf = tr => { const e = tr.cells[0] && tr.cells[0].querySelector(".ux-ri"); return e ? e.getAttribute("aria-label") : null; };
+  function median(xs) {
+    const s = xs.slice().sort((a, b) => a - b), n = s.length;
+    return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null;
+  }
+  function decimals(cells) {
+    let d = 0;
+    for (const td of cells) { const m = td.textContent.trim().match(/\.(\d+)/); if (m) d = Math.max(d, m[1].length); }
+    return d;
+  }
+  function rateBars() {
+    for (const t of $$("table")) {
+      const hr = headerRow(t), body = t.tBodies[0];
+      if (!hr || !body) continue;
+      const cols = [...hr.cells].map((th, i) => [i, th]).filter(([, th]) => th.dataset.bar !== undefined || th.dataset.med !== undefined);
+      if (!cols.length) continue;
+      const old = body.querySelector("tr.ux-median");
+      if (old) body.removeChild(old);
+      const rows = [...body.rows].filter(r => r !== hr && !pinned(r));
+      const dps = t.dataset.median === "dps";
+      const counts = r => dps ? roleOf(r) === "damage" : roleOf(r) !== "tank";
+      const meds = [];
+      for (const [i, th] of cols) {
+        const cells = rows.map(r => r.cells[i]);
+        const vals = cells.map(td => !td || td.classList.contains("few") ? null : cellValue(td));
+        if (th.dataset.bar !== undefined) {
+          const top = Math.max(0, ...vals.filter(v => typeof v === "number"));
+          cells.forEach((td, k) => {
+            if (!td) return;
+            let bar = td.querySelector(":scope > .ux-rbar");
+            const v = vals[k];
+            if (typeof v !== "number" || !top) { if (bar) bar.style.width = "0"; return; }
+            if (!bar) {
+              const wrap = document.createElement("span"); wrap.className = "ux-bv";
+              while (td.firstChild) wrap.appendChild(td.firstChild);
+              bar = document.createElement("span"); bar.className = "ux-rbar"; bar.setAttribute("aria-hidden", "true");
+              td.append(bar, wrap); td.classList.add("ux-bc", "ux-rb-" + (th.dataset.bar || "n"));
+            }
+            bar.style.width = "calc(" + (100 * Math.max(0, v) / top).toFixed(1) + "% - 6px)";
+          });
+        }
+        if (t.dataset.median !== undefined) {
+          const m = median(vals.filter((v, k) => typeof v === "number" && counts(rows[k])));
+          const sample = cells.find(td => td && typeof cellValue(td) === "number");
+          const unit = sample ? (sample.textContent.trim().match(/(%|[kKMB])$/) || [""])[0] : "";
+          const scale = { k: 1e3, K: 1e3, M: 1e6, B: 1e9 }[unit] || 1;
+          meds.push([i, m == null ? "–" : (m / scale).toFixed(decimals(cells.filter(Boolean))) + unit]);
+        }
+      }
+      if (t.dataset.median === undefined || rows.length < 4) continue;
+      const hasRoles = rows.some(r => roleOf(r));
+      const tr = document.createElement("tr");
+      tr.className = "total ux-median";
+      for (let i = 0; i < hr.cells.length; i++) {
+        const td = document.createElement("td");
+        const hit = meds.find(([j]) => j === i);
+        if (i === 0) {
+          td.className = "l";
+          td.textContent = dps && hasRoles ? "DPS median" : rows.some(r => roleOf(r) === "tank") ? "Raid median, tanks left out" : "Raid median";
+        } else if (hit) td.textContent = hit[1];
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+  }
+
   /* ---------- sticky headers, zebra rows ---------- */
   // Long tables keep their header row in view while you scroll (desktop
   // only: a .tblwrap must stop clipping sideways for that, so only tables
@@ -478,12 +553,13 @@
   });
 
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); rateBars(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
   function boot() {
     roleIcons();
     addEventListener("resize", () => tables());
     document.addEventListener("click", () => setTimeout(tables, 0));
     anchors();
+    rateBars();
     $$("table").forEach(sortable);
     tables();
     pullLinks();

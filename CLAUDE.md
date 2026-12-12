@@ -146,6 +146,16 @@ has three parts, each optional, in this order:
 `report_builders/ulatek_mythic/template.html` is the reference; copy its markup and CSS (`p.lede`, `dl.defs`, `details.how`) are what to copy. A table
 that explains itself gets no text at all.
 
+## Rates in per-player tables
+
+Mark the markup and `report_ux` draws the rest: `th data-bar="lower"` (or
+`"higher"`: which way is better) puts a bar behind each number in that column;
+`th data-med` is a median-only column; `table data-median` adds a pinned median
+row (tanks left out; `data-median="dps"` keeps damage dealers only). A rate
+over too small a sample gets `td class="few"` with a `title` saying the n: it
+is shown muted, with no bar, and stays out of the median. Don't add a second
+bar where the builder already draws one (`span.bar`).
+
 ## Common edits
 
 - **Add a chart:** new file under `frontend/src/charts/`, import + call in

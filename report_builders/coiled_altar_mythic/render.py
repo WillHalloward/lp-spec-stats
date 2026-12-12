@@ -29,6 +29,8 @@ def payload(a: Analysis) -> dict:
     ]
     d["cls_color"] = {c: f"var(--cls-{c})" for c in CLASSES}
     d["ax_min_alive"] = S.AXE_MIN_ALIVE_MIN
+    d["few_min"] = 5  # minutes alive below which a per-minute rate is too noisy to compare
+    d["few_casts"] = 10  # casts alive for, below which a per-cast rate is too noisy to compare
     d["axe_death_s"] = f"{S.AXE_DEATH_MS / 1000:g}"
     return d
 
