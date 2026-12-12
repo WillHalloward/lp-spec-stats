@@ -145,7 +145,7 @@ details.how li{margin-bottom:4px}
 <section>
   <div class="head"><h2>Vipers</h2>
   <p class="lede">Every Viper in stage one and the egg it came from. <b>{{vipers_nolog}} of {{vipers}}</b> had no carrier event at all.</p>
-  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Viper is matched one to one to the latest carried egg that came off badly, or whose carrier died, in the six seconds before it. A Viper is first seen when it takes damage, which can trail the hatch by several seconds.</li><li>A carrier who died counts as &ldquo;egg hatched&rdquo; when a Viper is matched to the egg.</li><li>After the wipe call: carriers dying in the wipe drop eggs that hatch. They are counted, but they say little about the pull.</li><li>With no carrier event, an egg still on the floor caught by a wave or a slam is the likely case, but the log doesn&rsquo;t show it, so no cause is named for those.</li></ul></details></div>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Viper is matched one to one to the latest carried egg that came off badly, or whose carrier died, in the six seconds before it. A Viper is first seen when it takes damage, which can trail the hatch by several seconds.</li><li>A carrier who died counts as &ldquo;egg hatched&rdquo; when a Viper is matched to the egg.</li><li>After the wipe call: carriers dying in the wipe drop eggs that hatch. They are counted, but they say little about the pull.</li><li>Left on the floor: the eggs land on fixed spots, and every hit on an egg logs where it sits. A Viper that appears within 1.5 yards of an egg&rsquo;s spot, in a set where fewer eggs were picked up than landed, hatched from an egg nobody carried.</li><li>No carrier drop logged: neither of those. No cause is named for them.</li></ul></details></div>
   <div class="tblwrap"><table data-t="vipers"></table></div>
 </section>
 <section>
@@ -160,8 +160,8 @@ details.how li{margin-bottom:4px}
 <div class="panel" id="tab-map">
 <section>
   <div class="head"><h2>Where eggs broke</h2>
-  <p class="lede">Every carried egg that broke badly, at the spot it broke. Seen from above: Ula&rsquo;tek starts at the top (north), east is right. Before the wipe only.</p>
-  <dl class="defs"><dt>Zones</dt><dd>the eight sides of the platform plus its middle, darker where more of the shown layers landed; the table counts them</dd></dl>
+  <p class="lede">Every carried egg that broke badly, at the spot it broke, and every egg nobody picked up, where it hatched. Seen from above: Ula&rsquo;tek starts at the top (north), east is right. Before the wipe only.</p>
+  <dl class="defs"><dt>+</dt><dd>the spots the eggs land on: each set drops on 8 of them</dd><dt>Zones</dt><dd>the eight sides of the platform plus its middle, darker where more of the shown layers landed; the table counts them</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Ula&rsquo;tek moves at 77s, so the second egg set is split by where she went. Pulls are never mirrored onto each other.</li><li>Waves, the venom pool and the Coils soaks use the position on the hit itself. Two carriers touching uses the Noxious Splash hit. A carrier who died uses their last logged position.</li><li>East is checked against a pull-one screenshot. {{map_unplaced}}</li></ul></details></div>
   <div class="chips" id="mapwhen"><span class="lab">When</span>
     <button data-w="all">All</button><button data-w="1">First set, she&rsquo;s north</button><button data-w="2R">Second set, she went east</button><button data-w="2L">Second set, she went west</button></div>
@@ -414,13 +414,14 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
     {k:'collision',name:'Two carriers touching',col:'var(--s2)',shape:'tri',on:1},
     {k:'pool',name:'Venom pool',col:'var(--s3)',shape:'square',on:1},
     {k:'died',name:'Carrier died',col:'var(--ink)',shape:'diamond',on:1},
+    {k:'floor',name:'Left on the floor',col:'var(--s4)',shape:'vtri',on:1},
     {k:'soaked',name:'Soaked (good)',col:'var(--muted)',shape:'ring',on:0},
     {k:'death',name:'Every death',col:'var(--muted)',shape:'x',on:0}];
   const on={}; LAY.forEach(l=>on[l.k]=!!l.on);
   let when='all', who='';
   const sel=document.getElementById('mapplayer');
   const bad=new Set(['wave','collision','pool','died']);
-  const per={};M.points.filter(p=>p.bw).forEach(p=>{per[p.p]=per[p.p]||0;if(bad.has(p.k))per[p.p]++;});
+  const per={};M.points.filter(p=>p.bw&&p.p).forEach(p=>{per[p.p]=per[p.p]||0;if(bad.has(p.k))per[p.p]++;});
   sel.innerHTML='<option value="">Everyone</option>'+Object.keys(per).sort((a,b)=>a.localeCompare(b))
     .map(p=>`<option value="${p}">${p} (${per[p]} bad egg${per[p]===1?'':'s'})</option>`).join('');
   sel.onchange=()=>{who=sel.value;draw();};
@@ -432,6 +433,7 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
     if(sh==='circle'||sh==='ring')return `M${x-r},${y}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0`;
     if(sh==='square'){const q=r*0.9;return `M${x-q},${y-q}h${2*q}v${2*q}h${-2*q}z`;}
     if(sh==='tri'){const q=r*1.25;return `M${x},${y-q}L${x+q*0.95},${y+q*0.7}L${x-q*0.95},${y+q*0.7}z`;}
+    if(sh==='vtri'){const q=r*1.25;return `M${x},${y+q}L${x+q*0.95},${y-q*0.7}L${x-q*0.95},${y-q*0.7}z`;}
     if(sh==='diamond'){const q=r*1.25;return `M${x},${y-q}L${x+q},${y}L${x},${y+q}L${x-q},${y}z`;}
     const q=r*0.85;return `M${x-q},${y-q}L${x+q},${y+q}M${x+q},${y-q}L${x-q},${y+q}`;};
   const el=(n,a,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;};
@@ -475,8 +477,10 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
     bossAt.forEach(([k,lab])=>{const b=M.boss[k];if(!b)return;const x=b[0],y=-b[1];
       svg.appendChild(el('ellipse',{cx:x,cy:y,rx:5.5,ry:5.5,fill:'color-mix(in srgb,var(--s5) 35%,transparent)',stroke:'var(--s5)','stroke-width':0.6,'stroke-dasharray':when==='all'&&k!=='start'?'1.4 1':'none'}));
       svg.appendChild(el('text',{x,y:k==='start'?y-7:y+9.5,'text-anchor':'middle','font-size':3.4,fill:'var(--ink-2)'},lab));});
+    // the fixed spots the eggs land on
+    (M.spots||[]).forEach(([x,y])=>svg.appendChild(el('path',{d:`M${x-0.9},${-y}h1.8M${x},${-y-0.9}v1.8`,stroke:'var(--muted)','stroke-width':0.35})));
     // dots, drawn in layer order so the rare ones sit on top
-    const order=['soaked','death','wave','collision','died','pool'];
+    const order=['soaked','death','wave','collision','died','pool','floor'];
     let off=0;
     order.forEach(k=>{const l=LAY.find(x=>x.k===k);if(!on[k])return;
       shown.filter(p=>p.k===k).forEach(p=>{
@@ -485,7 +489,7 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
         const d=el('path',{d:shapePath(l.shape,x,y,1.05),fill:hollow?'none':l.col,stroke:hollow?l.col:'var(--surface)','stroke-width':hollow?0.45:0.3,class:'dot'});
         d.addEventListener('mouseenter',ev=>{
           const what=p.k==='death'?`died to ${p.by} (${p.src})`:l.name.toLowerCase()+(p.k==='died'?(p.hatched?', egg hatched':', no hatch logged'):'');
-          tip.innerHTML=`<b>${p.p}</b> · pull ${p.pull} · ${p.t.toFixed(1)}s<br>${what}<br><span style="color:var(--muted)">${zone(p)}, ${Math.round(oct(p.x,p.y))} yd out</span>`;
+          tip.innerHTML=`<b>${p.p||'Nobody picked it up'}</b> · pull ${p.pull} · ${p.t.toFixed(1)}s<br>${what}<br><span style="color:var(--muted)">${zone(p)}, ${Math.round(oct(p.x,p.y))} yd out</span>`;
           tip.style.display='block';});
         d.addEventListener('mousemove',ev=>{const r=svg.parentNode.getBoundingClientRect();
           let lx=ev.clientX-r.left+12,ly=ev.clientY-r.top+12;if(lx>r.width-200)lx-=220;tip.style.left=lx+'px';tip.style.top=ly+'px';});

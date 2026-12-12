@@ -237,37 +237,78 @@ class Analysis(Heroic):
         return self._hatches[1]
 
     @cached_property
+    def eggs(self) -> dict:
+        """Every egg that landed in stage one, from the damage into it: eggs
+        never move, and a hit fetched with resources logs the egg's own x/y.
+        They land on fixed spots (28 on 10 Dec, 8 per set). "short" is, per
+        (fight, set), how many landed and were never picked up."""
+        eggs = {}
+        for tid in self.spawn_ids:
+            for e in self.all(f"spawnres_{tid}", "DamageDone", target=tid, resources=True):
+                sec = self.t(e)
+                if sec > S.STAGE_ONE_END:
+                    continue
+                k = (e["fight"], tid, e.get("targetInstance", 0))
+                g = eggs.setdefault(k, {"first": sec, "xy": None})
+                g["first"] = min(g["first"], sec)
+                if e.get("resourceActor") == 2 and e.get("x") is not None:
+                    g["xy"] = self._xy(e)
+        for g in eggs.values():
+            g["set"] = 2 if g["first"] >= S.EGG_SET2 else 1
+        landed = Counter((k[0], g["set"]) for k, g in eggs.items())
+        picked = Counter((e["fight"], 2 if self.t(e) >= S.EGG_SET2 else 1) for e in self._shell
+                         if e["type"] == "applydebuff" and self.player_of(e.get("targetID")) and self.t(e) <= S.STAGE_ONE_END)
+        return {"eggs": eggs, "short": {k: n - picked[k] for k, n in landed.items() if n > picked[k]}}
+
+    @cached_property
     def _hatches(self) -> tuple[list[dict], list[dict]]:
         carries = [dict(c) for c in self._carries_raw]
-        ev = []
+        first, where = {}, {}
         for tid in self.viper_ids:
-            ev += self.all(f"viper_{tid}", "DamageDone", target=tid)
-        first = {}
-        for e in ev:
-            k = (e["fight"], e.get("targetID"), e.get("targetInstance", 0))
-            first[k] = min(first.get(k, 1e9), self.t(e))
+            for e in self.all(f"viperres_{tid}", "DamageDone", target=tid, resources=True):
+                k = (e["fight"], e.get("targetID"), e.get("targetInstance", 0))
+                sec = self.t(e)
+                first[k] = min(first.get(k, 1e9), sec)
+                if e.get("resourceActor") == 2 and e.get("x") is not None and sec < where.get(k, (1e9,))[0]:
+                    where[k] = (sec, self._xy(e))
         # a dead carrier's egg may or may not hatch: the Viper says which
         bad = [c for c in carries if c["fate"] in S.BAD_FATES or c["fate"] == "died"]
+        eggs, short = self.eggs["eggs"], dict(self.eggs["short"])
         used: set[int] = set()
+        floor_used: set = set()
         out = []
         for (fid, tid, inst), sec in sorted(first.items(), key=lambda kv: (kv[0][0], kv[1])):
             if sec > S.STAGE_ONE_END:
                 continue
             eset = 2 if sec >= S.EGG_SET2 + 10 else 1
-            # one Viper per egg: the latest drop before it, not yet used. "off" is
-            # rounded to 0.1s, so a same-instant hatch can read a hair early
-            cands = [i for i, c in enumerate(bad) if i not in used and c["fid"] == fid
-                     and -S.VIPER_SLACK <= sec - c["off"] <= S.VIPER_LAG]
-            if cands:
-                i = max(cands, key=lambda i: bad[i]["off"])
-                used.add(i)
-                if bad[i]["fate"] == "died":
-                    bad[i]["fate"] = "died, egg hatched"
-                cause, who = bad[i]["fate"], bad[i]["player"]
+            # an egg nobody picked up hatches where it sits: a Viper on an egg's
+            # spot, in a set with fewer pickups than eggs
+            xy = where.get((fid, tid, inst), (None, None))[1]
+            floor = None
+            if xy is not None:
+                fl = [(math.dist(xy, g["xy"]), k) for k, g in eggs.items()
+                      if k[0] == fid and k not in floor_used and g["xy"] and g["first"] <= sec
+                      and short.get((fid, g["set"]), 0) > 0 and math.dist(xy, g["xy"]) <= S.FLOOR_R]
+                floor = min(fl)[1] if fl else None
+            if floor:
+                floor_used.add(floor)
+                short[(fid, eggs[floor]["set"])] -= 1
+                cause, who, eset = "floor", None, eggs[floor]["set"]
             else:
-                cause, who = "no carrier drop logged", None
+                # one Viper per egg: the latest drop before it, not yet used. "off" is
+                # rounded to 0.1s, so a same-instant hatch can read a hair early
+                cands = [i for i, c in enumerate(bad) if i not in used and c["fid"] == fid
+                         and -S.VIPER_SLACK <= sec - c["off"] <= S.VIPER_LAG]
+                if cands:
+                    i = max(cands, key=lambda i: bad[i]["off"])
+                    used.add(i)
+                    if bad[i]["fate"] == "died":
+                        bad[i]["fate"] = "died, egg hatched"
+                    cause, who = bad[i]["fate"], bad[i]["player"]
+                else:
+                    cause, who = "no carrier drop logged", None
             out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset, "tid": tid, "inst": inst,
-                        "cause": cause, "player": who,
+                        "cause": cause, "player": who, "xy": xy,
                         "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid]})
         return carries, out
 
@@ -279,7 +320,7 @@ class Analysis(Heroic):
         dmg = defaultdict(lambda: {"shell": 0.0, "after": 0.0})
         landed = defaultdict(dict)
         for tid in self.spawn_ids:
-            for e in self.all(f"spawn_{tid}", "DamageDone", target=tid):
+            for e in self.all(f"spawnres_{tid}", "DamageDone", target=tid, resources=True):
                 if e.get("type") != "damage" or self.t(e) > S.STAGE_ONE_END:
                     continue
                 p = self.name(e.get("sourceID"))
@@ -678,8 +719,14 @@ class Analysis(Heroic):
             pts.append({"k": "death", "x": xy[0], "y": xy[1], "pull": d["pull"], "t": d["t"], "p": d["player"],
                         "set": 2 if d["t"] >= S.EGG_SET2 + 7 else 1, "side": self.side[fid],
                         "by": d["by"], "src": d["src"], "bw": True})
+        eggs = self.eggs["eggs"]
+        for v in self.vipers:
+            if v["cause"] == "floor" and v["xy"]:
+                pts.append({"k": "floor", "x": v["xy"][0], "y": v["xy"][1], "pull": v["pull"], "t": v["t"], "p": "",
+                            "set": v["set"], "side": self.side[v["fid"]], "hatched": True, "bw": v["before_wipe"]})
+        spots = sorted({g["xy"] for g in eggs.values() if g["xy"]})
         boss = self._boss_spots()
-        return {"points": pts, "unplaced": dict(lost), "boss": boss, "apothem": S.ARENA_APOTHEM}
+        return {"points": pts, "unplaced": dict(lost), "boss": boss, "apothem": S.ARENA_APOTHEM, "spots": spots}
 
     def _boss_spots(self) -> dict:
         """Where Ula'tek sits: at the start, and after the 77s move to each side."""

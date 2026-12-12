@@ -22,6 +22,7 @@ FATE_LABEL = {
     "collision": "Hatched: touched a carrier",
     "died, egg hatched": "Carrier died, egg hatched",
     "died": "Carrier died, no hatch",
+    "floor": "Left on the floor",
     "hatched, cause not logged": "Hatched, cause not logged",
     "pull ended": "Still carried at the end",
     "other": "Came off, no cause logged",
