@@ -125,6 +125,18 @@ td.cellwrap{white-space:normal;min-width:220px}
 #t-grid td,#t-grid th{padding-left:2px;padding-right:2px}
 #t-grid td.c{min-width:48px;white-space:normal}
 .bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
+/* section heads: result, column key, how it's counted (CLAUDE.md) */
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
+/* a head part-way down a section, over its next chart or table */
+.subhead{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 </style>
 <div class="wrap">
 <header>
@@ -154,8 +166,9 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>The night on one clock</h2>
-  <p>Every pull of Mythic Twin Fangs runs to the same script, so every pull can share one time axis, running to the length of the longest pull ({{tmax}} seconds). A pull&#39;s row ends where it ended. <b>The wipe</b> starts at the first death of the first run of {{cascade_n}} deaths within {{cascade_s}} seconds. Deaths from there on are drawn small and faded and are not held against anyone. Pick a pull to see it player by player, with soaks, kicks and Feast hits.</p>
-  <p>Where the pulls broke: {{walls}}. What started the wipes, by the first death of each: {{ended_top}}. {{reach_r2_line}}</p></div>
+  <p class="lede">What started the wipes, by the first death of each: {{ended_top}}. Where the pulls broke: {{walls}}.</p>
+  <dl class="defs"><dt>The wipe</dt><dd>the shaded tail of a row. Deaths in it are drawn small and faded and are not held against anyone</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The wipe starts at the first death of the first run of {{cascade_n}} deaths within {{cascade_s}} seconds.</li><li>Every pull of Mythic Twin Fangs runs to the same script, so every pull shares one time axis, running to the length of the longest pull ({{tmax}} seconds). A pull&#39;s row ends where it ended.</li><li>A pull reached the second Rouse if it began before the wipe did. {{reach_r2_line}}</li><li>Pick a pull to see it player by player, with soaks, kicks and Feast hits.</li></ul></details></div>
   <figure>
     <div class="chips" id="tl-pick"></div>
     <details class="lgwrap" id="lg-box" open><summary>Legend</summary><div class="legend" id="lg-tl"></div></details>
@@ -182,43 +195,57 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>Rouse the Brood: who kicked what</h2>
-  <p>{{rouses}} Rouses before a wipe, with {{broodlings}} Broodlings. {{went_off_line}} Nothing after a wipe started is counted. {{late_line}}{{miss_r2_line}} {{miss_spots_line}}</p>
-  <p><b>Fixed spots.</b> A Broodling is placed at the nearest of the ten spots by where it first took damage. {{spot_unknown}} were kicked before anything hit them, so the log has no position for them. Sides always alternate, so their side is known. {{spot_inferred}} of them could also be placed, because only one spot fits the spawn rules (the first Rouse at each boss position, before Submerge and again in the corner after it, uses every spot once). The other {{spot_side_only}} are known by side only. {{fixed_line}} {{rare_line}}</p>
-  {{kick_ready_para}}</div>
+  <p class="lede">{{went_off_line}} {{miss_spots_line}}</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>{{rouses}} Rouses before a wipe, with {{broodlings}} Broodlings. Nothing after a wipe started is counted.</li><li>A Broodling is placed at the nearest of the ten fixed spots by where it first took damage.</li><li>{{spot_unknown}} were kicked before anything hit them, so the log has no position for them. Sides always alternate, so their side is known.</li><li>{{spot_inferred}} of them could also be placed, because only one spot fits the spawn rules (the first Rouse at each boss position, before Submerge and again in the corner after it, uses every spot once). The other {{spot_side_only}} are known by side only.</li></ul></details></div>
   <figure>
     <svg id="c-spots" viewBox="0 0 900 330" role="img" aria-label="Broodling spots and who kicked them"></svg>
     <figcaption>The ten spots in room order, drawn evenly spaced (in the room, neighbours are 8 to 22 yards apart), bosses at the top. After Submerge the bosses and the arc move together, and the spots are read relative to them. Under each spot: who kicked there most and how many times. The red number is how many Broodlings went off from that spot.</figcaption>
   </figure>
-  <p class="key">One row per Rouse, spots left to right as in the room. A cell is who kicked that Broodling. The small number after the name is the kick order in that Rouse, so <i>Vesemirr 4</i> means Vesemirr kicked the 4th Broodling to be kicked; it is not seconds. Red cells went off. After the ✗ is when the first kick aimed at that Broodling came, measured from the Burst: <i>✗ +0.03s</i> missed by a hair, <i>✗ +2.5s</i> was sent after the Burst was seen and landed on its next cast. A name after the ✗ means someone else tried first. <i>✗ no kick</i>: nobody aimed one at it. <span class="inf">Dotted underline</span>: there is no position in the log, so the spot is the only one the spawn rules allow. &ldquo;?&rdquo; holds the ones even the rules cannot place, with their side (L or R). <span style="color:var(--crit)">wipe</span> after a row: a missed kick in that Rouse started the wipe.</p>
+  <div class="subhead"><h3>Every Broodling, Rouse by Rouse</h3>
+  <p class="lede">One row per Rouse, spots left to right as in the room.</p>
+  <dl class="defs"><dt>Cell</dt><dd>who kicked that Broodling. The small number after the name is the kick order in that Rouse, so <i>Name 4</i> means that player kicked the 4th Broodling to be kicked; it is not seconds. Red cells went off</dd><dt>&#x2717; +0.03s</dt><dd>when the first kick aimed at that Broodling came, measured from the Burst: <i>&#x2717; +0.03s</i> missed by a hair, <i>&#x2717; +2.5s</i> was sent after the Burst was seen and landed on its next cast. A name after the &#x2717; means someone else tried first</dd><dt>&#x2717; no kick</dt><dd>nobody aimed one at it</dd><dt><span class="inf">Dotted underline</span></dt><dd>there is no position in the log, so the spot is the only one the spawn rules allow</dd><dt>?</dt><dd>the ones even the rules cannot place, with their side (L or R)</dd><dt><span style="color:var(--crit)">wipe</span></dt><dd>after a row: a missed kick in that Rouse started the wipe</dd></dl></div>
   <div class="tblwrap"><table class="grid" id="t-grid" aria-label="Who kicked each Broodling"><thead></thead><tbody></tbody></table></div>
-  <p><b>Where the second Rouse doubles up.</b> The first Rouse at each boss position puts one Broodling on every spot; the second can reuse one, but only from three or more Broodlings back on that side, so only the 4th and 5th on a side ever land on a used spot. Across 80 Mythic kills a side only ever runs one of the five sequences below (see <a href="/reports/twin-fangs-rouse-spawns">Rouse spawn pattern</a>). This night {{seq_repeat}} of the {{seq_sides}} sides read in full had a repeat.{{seq_other_line}} Tags read pull and side: <i>P3 L</i> is the left side of pull 3&rsquo;s second Rouse.</p>
+  <div class="subhead"><h3>Where the second Rouse doubles up</h3>
+  <p class="lede">This night <b>{{seq_repeat}} of the {{seq_sides}}</b> sides read in full had a repeat.{{seq_other_line}}</p>
+  <dl class="defs"><dt>Tags</dt><dd>pull and side: <i>P3 L</i> is the left side of pull 3&rsquo;s second Rouse</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The first Rouse at each boss position puts one Broodling on every spot; the second can reuse one, but only from three or more Broodlings back on that side, so only the 4th and 5th on a side ever land on a used spot.</li><li>Across 80 Mythic kills a side only ever runs one of the five sequences below (see <a href="/reports/twin-fangs-rouse-spawns">Rouse spawn pattern</a>).</li></ul></details></div>
   <figure>
     <svg id="c-seq" viewBox="0 0 900 290" role="img" aria-label="Spot sequences of each side in the second Rouse"></svg>
     <figcaption>One side of a second Rouse at a time. Letters are spots in the order they were first used, so ABCDA means the 5th Broodling came back to the 1st one's spot (red, with an arc back to it). The bar is this night&rsquo;s count; the grey mark is the count the 80 kills' shares would give for this many sides. Hover a tag for that side's spots.</figcaption>
   </figure>
-  <p class="key"><b>Kickers.</b> Main spot: where they kicked most, with its share. Same side: share of their kicks on their usual side. Median order: which Broodling of the Rouse they usually kicked (1 = the first kicked). Order spread: how much that varied. Pattern: a one-line reading of the three.</p>
+  <div class="subhead"><h3>Kickers</h3>
+  <p class="lede"{{kickers_hidden}}>{{fixed_line}} {{rare_line}}</p>
+  <dl class="defs"><dt>Main spot</dt><dd>where they kicked most, with its share</dd><dt>Same side</dt><dd>share of their kicks on their usual side</dd><dt>Median order</dt><dd>which Broodling of the Rouse they usually kicked (1 = the first kicked)</dd><dt>Order spread</dt><dd>how much that varied</dd><dt>Pattern</dt><dd>a one-line reading of the three</dd></dl></div>
   <div class="tblwrap"><table id="t-kickers" aria-label="Kickers">
     <thead><tr><th class="l">Kicker</th><th class="l">Interrupt</th><th>Kicks</th><th>Rouses alive</th><th>Main spot</th><th>Same side</th><th>Median order</th><th>Order spread</th><th class="l">Pattern</th></tr></thead>
     <tbody></tbody></table></div>
   <div id="plan-block"{{plan_hidden}}>
-  <p><b>Against the kick plan.</b> Each pair of spots has an early kicker, who takes the first Broodling to surface there, a late kicker for the second, and a backup for a third or any whose kicker is dead. The tanks share the front pair however the mechanics let them, so they count as one. Centre backups cover a side and the front. {{plan_line}}</p>
-  <p class="key">Theirs: the placed Broodlings the plan gave this player, by spawn order in their pair; a dead kicker&rsquo;s go to the backup, then the centre backup. Broodlings with no spot (&ldquo;?&rdquo;) are left out{{plan_skipped_line}}. Kicked: theirs they kicked. Taken: theirs someone else kicked; &hellip;ready: of those, how many came while their own interrupt was off cooldown (cooldown only: the log cannot tell whether they were in range). Off: theirs that finished a Visceral Burst. Helped: kicks on Broodlings the plan gave someone else. Speed: median seconds from a Broodling surfacing to their kick, on their own ones.</p>
+  <div class="subhead"><h3>Against the kick plan</h3>
+  <p class="lede">{{plan_line}}</p>
+  <dl class="defs"><dt>Job</dt><dd>each pair of spots has an early kicker, who takes the first Broodling to surface there, a late kicker for the second, and a backup for a third or any whose kicker is dead. The tanks share the front pair however the mechanics let them, so they count as one. Centre backups cover a side and the front</dd><dt>Theirs</dt><dd>the placed Broodlings the plan gave this player, by spawn order in their pair</dd><dt>Kicked</dt><dd>theirs they kicked</dd><dt>Taken</dt><dd>theirs someone else kicked</dd><dt>&hellip;ready</dt><dd>of those, how many came while their own interrupt was off cooldown</dd><dt>Off</dt><dd>theirs that finished a Visceral Burst</dd><dt>Helped</dt><dd>kicks on Broodlings the plan gave someone else</dd><dt>Speed</dt><dd>median seconds from a Broodling surfacing to their kick, on their own ones</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A dead kicker&rsquo;s Broodlings go to the backup, then the centre backup.</li><li>Broodlings with no spot (&ldquo;?&rdquo;) are left out{{plan_skipped_line}}.</li><li><b>&hellip;ready</b> is cooldown only: the log cannot tell whether they were in range.</li>{{plan_more}}</ul></details></div>
   <div class="tblwrap"><table id="t-plan" aria-label="Kicks against the plan">
     <thead><tr><th class="l">Kicker</th><th class="l">Job</th><th>Theirs</th><th>Kicked</th><th>Taken</th><th>&hellip;ready</th><th>Off</th><th>Helped</th><th>Speed</th><th class="l">Taken most by</th></tr></thead>
     <tbody></tbody></table></div>
   </div>
   <div id="causes-block"{{causes_hidden}}>
-  <p><b>Why they went off, by group.</b> Every Broodling that finished a Visceral Burst before a wipe, put on the group the kick plan gave it to, with the reason its kicker didn&rsquo;t stop it. {{cause_line}}</p>
+  <div class="subhead"><h3>Why they went off, by group</h3>
+  <p class="lede">{{cause_line}}</p>
+  <dl class="defs"><dt>Kicker dead</dt><dd>dead or out of the pull when it surfaced or went off; the backup&rsquo;s part is in the details</dd><dt>Kick just too late</dt><dd>they aimed an interrupt at it from half a second before the Burst to 1.5 seconds after</dd><dt>Kicked before it began casting</dt><dd>their interrupt hit it a fraction of a second before the cast started, so there was nothing to interrupt and the kick went on cooldown</dd><dt>Kicked pair-mate&rsquo;s Broodling</dt><dd>their interrupt was on cooldown at the Burst because it had gone into their pair-mate&rsquo;s; the next four say where else it went</dd><dt>Kicked another group&rsquo;s Broodling</dt><dd>into one another group was given</dd><dt>Double kick</dt><dd>into one someone had kicked already, or within a second</dd><dt>Kick went into the boss</dt><dd>into the boss</dd><dt>Kick went into a snake</dt><dd>into a snake</dd><dt>No kick, kick was ready</dt><dd>alive, interrupt ready, nothing aimed</dd><dt>Out of kicks, backup didn&rsquo;t cover</dt><dd>a third or fourth Broodling on a pair whose kickers had already, correctly, used their interrupts on that pair&rsquo;s earlier ones: that one was the backup&rsquo;s, and the row says what the backups were doing</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every Broodling that finished a Visceral Burst before a wipe is put on the group the kick plan gave it to, with the reason its kicker didn&rsquo;t stop it.</li><li>The kicker judged is the one the plan gave the Broodling to (early, late or backup by spawn order in the pair; the tanks as one).</li><li>The log has no range or line-of-sight check.</li>{{cause_more}}</ul></details></div>
   <figure>
     <div class="legend" id="lg-causes"></div>
     <svg id="c-causes" viewBox="0 0 900 200" role="img" aria-label="Broodlings that went off, by kick group and cause"></svg>
     <figcaption>One block per Broodling that went off, on its group&rsquo;s row, coloured by cause; the tag is pull and Rouse, and a red outline means its Rouse started the wipe. Hover for what each kicker was doing.</figcaption>
   </figure>
-  <p class="key">The kicker judged is the one the plan gave the Broodling to (early, late or backup by spawn order in the pair; the tanks as one). <b>Kicker dead</b>: dead or out of the pull when it surfaced or went off; the backup&rsquo;s part is in the details. <b>Kick just too late</b>: they aimed an interrupt at it from half a second before the Burst to 1.5 seconds after. <b>Kicked before it began casting</b>: their interrupt hit it a moment before the cast started, so it interrupted nothing. <b>Kicked pair-mate&rsquo;s / another group&rsquo;s Broodling</b>, <b>double kick</b> (someone had kicked that one already, or within a second), <b>into the boss / a snake</b>: where their interrupt went when it was on cooldown at the Burst. <b>No kick</b>: alive, interrupt ready, nothing aimed. The log has no range or line-of-sight check.</p>
   <div class="tblwrap"><table id="t-causes" aria-label="Why each Broodling went off">
     <thead><tr><th class="l">Pull &middot; Rouse</th><th>Spot</th><th class="l">Group</th><th class="l">Whose</th><th class="l">Cause</th><th class="l">What happened</th><th>Started the wipe</th></tr></thead>
     <tbody></tbody></table></div>
   </div>
+  <div class="subhead"><h3>Was a kick available?</h3>
+  {{kick_ready_para}}
+  <dl class="defs"><dt>Ready on that side</dt><dd>kickers who normally kick the side the Broodling was on, alive with their interrupt off cooldown when it went off</dd><dt>Ready elsewhere</dt><dd>the same, for kickers from the other side</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The log has no range check, so &ldquo;ready&rdquo; means the cooldown was up, not that the Broodling was in reach.</li><li{{missed_hidden}}>{{late_line}}{{miss_r2_line}}</li></ul></details></div>
   <div class="tblwrap"><table id="t-missed" aria-label="Broodlings that went off">
     <thead><tr><th class="l">Pull &middot; Rouse</th><th>Spot</th><th>Went off at</th><th>Surfaced</th><th class="l">Kicked after</th><th class="l">Ready on that side</th><th class="l">Ready elsewhere</th><th>Started the wipe</th></tr></thead>
     <tbody></tbody></table></div>
@@ -226,12 +253,14 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>Ravenous Feast and the founts</h2>
-  <p><b>Soaks.</b> {{feasts}} Feasts before a wipe. {{feast_short_line}}{{feast_wipe_line}}{{feast_order_line}} {{feast_soak_line}}{{feast_heavy_line}} Every soak takes one Eternal Venom stack off, so a skipped Feast is a stack kept. Players who die in a smash that went to the raid are often the ones who did go in; they count in the deaths below.</p>
-  <p><b>Tainted Blood.</b> {{tainted_bursts}} of the {{feasts}} Feasts ended in Tainted Burst. Healing into the founts came from {{tb_healers}}; everyone else together gave {{tb_nonhealer}}%.</p></div>
+  <p class="lede"><b>{{tainted_bursts}} of the {{feasts}}</b> Feasts before a wipe ended in Tainted Burst. Healing into the founts came from {{tb_healers}}; everyone else together gave {{tb_nonhealer}}%.</p></div>
   <figure>
     <svg id="c-tb" viewBox="0 0 900 200" role="img" aria-label="Healing into Tainted Blood by player"></svg>
     <figcaption>Healing into the founts across the night, in millions. Each bar is split per Feast; red segments are Feasts that ended in Tainted Burst. Hover a segment for the pull.</figcaption>
   </figure>
+  <div class="subhead"><h3>Soaks</h3>
+  <p class="lede">{{feast_short_line}}</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Players who die in a smash that went to the raid are often the ones who did go in; they count in the deaths below.{{feast_wipe_line}}{{feast_order_line}}</li><li>Every soak takes one Eternal Venom stack off, so a skipped Feast is a stack kept. {{feast_soak_line}}{{feast_heavy_line}}</li></ul></details></div>
   <div class="tblwrap"><table id="t-feast" aria-label="Feasts">
     <thead><tr><th class="l">Pull</th><th>Feast at</th><th>Players hit per smash</th><th>Founts</th><th class="l">Healed most</th></tr></thead>
     <tbody></tbody></table></div>
@@ -239,25 +268,30 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>Globules, shields and Eternal Venom</h2>
-  <p>{{boom_line}} {{shield_verdict}}{{shield_strips}} of the {{shield_total}} Barbed Bulwarks were stripped by crowd control, mostly by {{shield_top}}.{{shield_left_line}} {{booms_after_line}}</p>
-  <p>Each globule is one stack for one player. With about {{alive_med}} alive and 15 globules a wave, about {{skip_n}} people go without one in every wave by design, so these lists only mean something when the same name keeps coming up. Tanks are left out. <b>Most important &mdash; alive and without a globule in a wave where one exploded:</b> {{soak_idle}}. <b>Soaked in under half the waves they were alive for:</b> {{soak_low}}. <b>Took two or more in one wave:</b> {{soak_over}}; usually someone covering a gap, at the cost of the extra stack.</p>
-  <p><b>The count.</b> {{waves}} globule waves came before a wipe. Each dropped {{glob_n}} globules{{glob_extra}}.{{glob_loose}} That makes {{globules}} in all.</p>
-  <p><b>Where the stacks came from.</b> {{ev_total}} stacks before a wipe: {{ev_emergence_pct}}% from Venomous Emergence, which everyone takes, {{ev_soak_pct}}% from globule soaks, and {{ev_burst_pct}}% from globules exploding. {{ev_wave_pct}}% came from waves, {{ev_spit_pct}}% from snake spit on its target and {{ev_cleave_pct}}% from spit cleaving someone next to the target, and Vile Flood ({{ev_flood_pct}}%) and globules landing on someone as they dropped ({{ev_deluge_pct}}%) gave the rest.{{ev_other_line}} Most wave and spit-cleave stacks, from not dodging during mechanics: {{ev_avoid_top}}. (The spit&rsquo;s target can&rsquo;t dodge the beam, so their stacks are left out.){{ev_flood_top}} {{venom_line}}</p></div>
+  <p class="lede">{{boom_line}}</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>{{waves}} globule waves came before a wipe. Each dropped {{glob_n}} globules{{glob_extra}}.{{glob_loose}} That makes {{globules}} in all.</li><li>Only explosions before a wipe count here. {{booms_after_line}}</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--cls-Hunter)"></i>soaked</span><span><i style="background:var(--rule)"></i>globules in the wave</span><span><i style="background:var(--ink-2);height:3px"></i>of them shielded</span><span><i style="background:var(--crit)"></i>exploded</span></div>
     <svg id="c-waves" viewBox="0 0 900 220" role="img" aria-label="Globules soaked per wave"></svg>
     <figcaption>One bar per wave before a wipe. Soaks can outnumber globules when two players walk into the same one, or when a dead player&#39;s globules land in the wave window.</figcaption>
   </figure>
+  <div class="subhead"><h3>Shields</h3>
+  <p class="lede">{{shield_verdict}}<b>{{shield_strips}} of the {{shield_total}}</b> Barbed Bulwarks were stripped by crowd control, mostly by {{shield_top}}.{{shield_left_line}}</p></div>
   <figure>
     <svg id="c-shields" viewBox="0 0 900 200" role="img" aria-label="Barbed Bulwarks stripped by class"></svg>
     <figcaption>Barbed Bulwarks stripped, by the class whose crowd control landed on the globule as the shield dropped. Hover for the spells.</figcaption>
   </figure>
+  <div class="subhead"><h3>Globules and stacks by player</h3>
+  <p class="lede"><b>{{ev_total}}</b> Eternal Venom stacks before a wipe: {{ev_emergence_pct}}% from Venomous Emergence, which everyone takes, {{ev_soak_pct}}% from globule soaks, and {{ev_burst_pct}}% from globules exploding. Alive and without a globule in a wave where one exploded, the list that matters most: {{soak_idle}}.</p>
+  <dl class="defs"><dt>Waves soaked</dt><dd>waves with at least one globule, not globules, so taking two in a wave doesn&rsquo;t raise it</dd><dt>Globules per wave</dt><dd>wave globules soaked divided by waves alive; 15 globules over about {{alive_med}} people is about {{per_wave_fair}} each</dd><dt>Death globules soaked</dt><dd>a dead player&rsquo;s globules are extra work, not a missed soak, so they are kept out of the other columns</dd><dt>spit target</dt><dd>snake spit on its target</dd><dt>spit cleave</dt><dd>spit cleaving someone next to the target</dd><dt>landed on</dt><dd>globules landing on someone as they dropped</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each globule is one stack for one player. With about {{alive_med}} alive and 15 globules a wave, about {{skip_n}} people go without one in every wave by design, so the soak lists only mean something when the same name keeps coming up. Tanks are left out of them.</li><li>Soaked in under half the waves they were alive for: {{soak_low}}.</li><li>Took two or more in one wave: {{soak_over}}; usually someone covering a gap, at the cost of the extra stack.</li><li>The rest of the stacks: {{ev_wave_pct}}% came from waves, {{ev_spit_pct}}% from snake spit on its target and {{ev_cleave_pct}}% from spit cleaving someone next to the target, and Vile Flood ({{ev_flood_pct}}%) and globules landing on someone as they dropped ({{ev_deluge_pct}}%) gave the rest.{{ev_other_line}}</li><li>Most wave and spit-cleave stacks, from not dodging during mechanics: {{ev_avoid_top}}. (The spit&rsquo;s target can&rsquo;t dodge the beam, so their stacks are left out.){{ev_flood_top}}</li><li>{{venom_line}}</li><li>The log doesn&rsquo;t say which globule a soak was. In a wave where someone died, a player&rsquo;s 2nd or later soak after the death drop counts as a death globule, up to the number dropped. Outside a wave, any soak 2&ndash;15 s after a death counts.</li></ul></details></div>
   <div class="tblwrap"><table id="t-glob" aria-label="Globules and stacks by player">
     <thead><tr><th colspan="8"></th><th colspan="7" style="text-align:center;border-bottom:1px solid var(--rule)">Eternal Venom stacks by source</th></tr>
     <tr><th class="l">Player</th><th>Waves alive</th><th>Waves soaked</th><th>Globules per wave</th><th>Waves with 2+</th><th>Death globules soaked</th><th>No soak, one exploded</th><th>Feasts soaked</th><th>soaks</th><th>spit target</th><th>spit cleave</th><th>waves</th><th>Vile Flood</th><th>landed on</th><th>other</th></tr></thead>
     <tbody></tbody></table></div>
-  <p class="key"><b>Waves soaked</b> is waves with at least one globule, not globules, so taking two in a wave doesn&rsquo;t raise it. <b>Globules per wave</b> is wave globules soaked divided by waves alive; 15 globules over about {{alive_med}} people is about {{per_wave_fair}} each. <b>Death globules soaked</b>: a dead player&rsquo;s globules are extra work, not a missed soak, so they are kept out of the other columns. The log doesn&rsquo;t say which globule a soak was. In a wave where someone died, a player&rsquo;s 2nd or later soak after the death drop counts as a death globule, up to the number dropped. Outside a wave, any soak 2&ndash;15 s after a death counts.</p>
-  <p><b>Double soaks.</b> {{dsoak_line}}</p>
+  <div class="subhead"><h3>Double soaks</h3>
+  <p class="lede">{{dsoak_line}}</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A double soak is a damaging globule soak within {{dsoak_window}} seconds of that player&rsquo;s previous one. Soaks during an immunity do no damage and are not counted.</li>{{dsoak_more}}</ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--crit)"></i>died, before the wipe</span><span><i style="background:var(--fatal)"></i>died, started the wipe</span><span><i style="background:var(--crit);opacity:.4"></i>died inside a wipe</span><span><i style="background:var(--rule)"></i>double soak survived</span></div>
     <svg id="c-dsoak" viewBox="0 0 900 200" role="img" aria-label="Double globule soaks and the deaths they caused, by player"></svg>
@@ -270,8 +304,9 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>The snakes</h2>
-  <p>{{emergences}} Venomous Emergences before a wipe. All three snakes died in {{snake_full}} of them, the last at a median of {{snake_kill_med}} seconds after they surfaced. They got off {{snake_spits}} Corrosive Spits, a median of {{snake_spits_med}} per Emergence. Every spit that lands is a stack: {{ev_spit_pct}}% of the night&rsquo;s stacks were on the spit&rsquo;s target, and {{ev_cleave_pct}}% on players caught in the cleave.</p>
-  <p>The table shows how much of each dps player&#39;s damage went into the snakes while any were alive. <b>DPS</b> is all their damage per second alive while snakes were up, on any target; <b>Snake DPS</b> is the part that hit snakes. Most of it: {{snake_top}}. {{snake_low_line}}</p></div>
+  <p class="lede">All three snakes died in <b>{{snake_full}} of the {{emergences}}</b> Venomous Emergences before a wipe, the last at a median of {{snake_kill_med}} seconds after they surfaced. Biggest share of a player&rsquo;s damage into the snakes: {{snake_top}}.</p>
+  <dl class="defs"><dt>Share of damage into snakes</dt><dd>how much of each dps player&rsquo;s damage went into the snakes while any were alive</dd><dt>DPS</dt><dd>all their damage per second alive while snakes were up, on any target</dd><dt>Snake DPS</dt><dd>the part that hit snakes</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The snakes got off {{snake_spits}} Corrosive Spits, a median of {{snake_spits_med}} per Emergence. Every spit that lands is a stack: {{ev_spit_pct}}% of the night&rsquo;s stacks were on the spit&rsquo;s target, and {{ev_cleave_pct}}% on players caught in the cleave.</li><li>Only dps players are in the table. {{snake_low_line}}</li></ul></details></div>
   <div class="tblwrap"><table id="t-snakes" aria-label="Damage into the snakes">
     <thead><tr><th class="l">Player</th><th>Emergences</th><th>Hit a snake</th><th class="l">Share of damage into snakes</th><th>DPS</th><th>Snake DPS</th><th>First hit (median)</th></tr></thead>
     <tbody></tbody></table></div>
@@ -279,7 +314,8 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>Deaths</h2>
-  <p>{{pre_deaths}} deaths came before a wipe started, and {{post_deaths}} after. {{deaths_line}} Most deaths before a wipe: {{death_top}}. First to die in a pull: {{first_top}}. A death by Toxic Fumes (the room&#39;s constant damage) is counted as the biggest hit in the five seconds before it.</p></div>
+  <p class="lede">{{deaths_line}}</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>{{pre_deaths}} deaths came before a wipe started, and {{post_deaths}} after.{{deaths_sub_line}}</li><li>Most deaths before a wipe: {{death_top}}. First to die in a pull: {{first_top}}.</li><li>A death by Toxic Fumes (the room&#39;s constant damage) is counted as the biggest hit in the five seconds before it.</li></ul></details></div>
   <div class="tblwrap"><table id="t-deaths" aria-label="Deaths by player">
     <thead><tr><th class="l">Player</th><th>Deaths before a wipe</th><th>First to die</th><th class="l">Causes</th></tr></thead>
     <tbody></tbody></table></div>

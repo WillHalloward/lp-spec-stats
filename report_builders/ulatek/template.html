@@ -87,7 +87,7 @@ header .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono
 .tile .n small{font-size:14px;color:var(--muted);font-weight:400}
 .tile .lab{font-size:11px}
 section{display:flex;flex-direction:column;gap:14px}
-section > .head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:14px}
+section > .head{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--rule);padding-top:14px}
 figure{margin:0;background:var(--surface);border:1px solid var(--rule);padding:16px 14px 10px}
 figcaption{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);padding-top:6px}
 svg{display:block;width:100%;height:auto;overflow:visible}
@@ -154,6 +154,18 @@ select{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--sur
 .muted{color:var(--muted)}
 .bar-key{margin:2px 0 10px;max-width:100%}
 footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
+details.how li p{font-size:inherit;max-width:none}
+/* a bullet whose token is empty on this night is not shown */
+details.how li:empty,p.lede:empty{display:none}
 </style>
 <div class="wrap">
 <header>
@@ -172,7 +184,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The night, pull by pull</h2>
-  <p>{{pulls_caption_lead}} Bar colour is the number of heart windows the pull reached. Reaching a second window means getting past the {{shelf_pct}}% shelf.</p></div>
+  <p class="lede"><b>{{best_line}}</b>. A pull reaches a second heart window by getting past the {{shelf_pct}}% shelf.</p>
+  <dl class="defs"><dt>Bar</dt><dd>{{pulls_caption_lead}} Its colour is the number of heart windows the pull reached</dd></dl></div>
   <figure>
     <div class="legend">{{pull_legend}}</div>
     <svg id="c-pulls" viewBox="0 0 900 300" role="img" aria-label="Boss health remaining per pull"></svg>
@@ -182,7 +195,15 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The burn windows</h2>
-  <p>{{expose_name}} exposed the Venomous Heart {{n_windows}} times. {{window_full_note}} The boss stays cleavable through an exposure, so both targets count: the heart takes double damage, Ula&#39;tek takes normal. Across the night the split is {{heart_pct}}% heart, {{boss_share_pct}}% boss. {{window_avgs}} The {{drop_pct}}% drop from the first window to the second tracks lust, which went out {{lust_lo}} to {{lust_hi}} seconds before the first exposure on every pull that reached one and is not up again for the second.{{third_window_note}}</p></div>
+  <p class="lede">Second windows did <b>{{drop_pct}}%</b> less damage than first windows. The drop tracks lust, which covers the first window and is not up again for the second.</p>
+  <dl class="defs"><dt>Solid</dt><dd>damage onto the Venomous Heart, which takes double damage</dd><dt>Pale</dt><dd>damage onto Ula&#39;tek, at normal damage. The boss stays cleavable through an exposure, so both targets count</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>{{expose_name}} exposed the Venomous Heart {{n_windows}} times. {{window_full_note}}{{third_window_note}}</li>
+    <li>{{window_avgs}} Across the night the split is {{heart_pct}}% heart, {{boss_share_pct}}% boss.</li>
+    <li>Lust went out {{lust_lo}} to {{lust_hi}} seconds before the first exposure on every pull that reached one.</li>
+    <li>Burn damage is every damage event inside an exposure window landing on either the Venomous Heart or Ula&#39;tek herself, absorbs included, with pet and guardian damage credited to the owner. A hit parked on the heart is worth two of the same hit on the boss.</li>
+    <li>Exposure windows were rebuilt by clustering those events and breaking at gaps over five seconds; all {{n_windows}} came out at {{window_len}} seconds, against {{expose_casts}} {{expose_name}} casts, less the pulls that died before the first exposure ({{no_window_pulls_word}}).</li>
+  </ul></details></div>
   <figure>
     <div class="legend">{{window_legend}}</div>
     <svg id="c-windows" viewBox="0 0 900 300" role="img" aria-label="Damage to the Venomous Heart per exposure window per pull"></svg>
@@ -192,7 +213,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Inside the window</h2>
-  <p>A running total of burn damage, heart plus Ula&#39;tek, second by second, each window laid end to end. The target switch isolates one or the other. Slope is output; the gap between two lines at a given second is the difference between those players. Resetting the total at each window compares a player&#39;s windows against each other, with window 1 carrying the lust.</p></div>
+  <p class="lede">A running total of burn damage, second by second, each window laid end to end.</p>
+  <dl class="defs"><dt>Target</dt><dd>heart plus Ula&#39;tek, or either one on its own</dd><dt>Running total</dt><dd>reset at each window to compare a player&#39;s windows against each other, with window 1 carrying the lust</dd><dt>Slope</dt><dd>output. The gap between two lines at a given second is the difference between those players</dd></dl></div>
   <div class="controls">
     <label class="ctl"><span class="lab">Pull</span>
       <select id="pull-sel"></select></label>
@@ -215,12 +237,12 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 </section>
 <section>
   <div class="head"><h2>Best heart windows</h2>
-  <p>Each player&#39;s highest window 1, highest window 2, and highest combined pull, with the pull
-  each came from. Third windows are excluded, since only the deepest pulls have one and it runs
-  short. The point is the pull number: open that pull in the chart above, or in the log, to see
-  what the player did in it. Theoretical best adds the two best windows together even when they
-  came from different pulls, so it is a ceiling nobody hit rather than a pull that happened. The
-  totals row adds each column down the roster, on the same terms.</p></div>
+  <p class="lede">Each player&#39;s best windows and the pull each came from. Open that pull in the chart above, or in the log, to see what the player did in it.</p>
+  <dl class="defs"><dt>Best pull, both windows</dt><dd>the best single pull, windows 1 and 2 added</dd><dt>Theoretical best</dt><dd>best window 1 plus best window 2, even when they came from different pulls: a ceiling nobody hit rather than a pull that happened</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>Third windows are excluded, since only the deepest pulls have one and it runs short.</li>
+    <li>The totals row adds each column down the roster, on the same terms.</li>
+  </ul></details></div>
   <div class="tblwrap"><table id="t-best"><thead><tr>
     <th>Player</th><th>Spec</th><th>Best window 1</th><th>Best window 2</th>
     <th title="the best single pull, both windows added">Best pull, both windows</th>
@@ -228,7 +250,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 </section>
 <section>
   <div class="head"><h2>Who burns the window</h2>
-  <p>Damage per player across the {{window_secs}} seconds of exposure: solid onto the heart at double damage, pale into Ula&#39;tek, beside their share of the night&#39;s damage. A positive delta means a bigger share of the burn than of the night, which is burst rather than sustained output. Heart share across the damage dealers runs {{heart_best_pct}}% down to {{heart_worst_pct}}%.</p></div>
+  <p class="lede">Across the damage dealers, the share of burn damage put onto the heart runs from <b>{{heart_best_pct}}%</b> down to <b>{{heart_worst_pct}}%</b>.</p>
+  <dl class="defs"><dt>Burn damage</dt><dd>damage across the {{window_secs}} seconds of exposure; in the chart, the heart part first, then Ula&#39;tek</dd><dt>On heart</dt><dd>how much of a player&#39;s burn went onto the heart, the target that pays double</dd><dt>Burn DPS</dt><dd>burn damage per second of exposure</dd><dt>Share</dt><dd>of the raid&#39;s burn damage</dd><dt>Night share</dt><dd>of the raid&#39;s damage over the whole night</dd><dt>&Delta;</dt><dd>Share minus Night share. Positive means a bigger share of the burn than of the night, which is burst rather than sustained output</dd></dl></div>
   <figure>
     <svg id="c-heart" viewBox="0 0 900 520" role="img" aria-label="Damage to the Venomous Heart by player"></svg>
     <figcaption>Bars are total burn damage, heart first then Ula&#39;tek; the number beside each is damage per second of exposure.</figcaption>
@@ -239,16 +262,15 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Consistency in the heart windows</h2>
-  <p>One dot per window, placed at what that window was worth against the player&#39;s own best window
-  of the same number. A player whose dots sit together near the right repeats their ceiling; dots
-  strung out to the left mean the best pull was the exception. Measuring each window against the
-  best of its own number keeps the lust out of it, since window 1 and window 2 are not comparable
-  on this fight. Typical is the median of a player&#39;s dots, not the average, so one bad pull does
-  not set it.</p>
-  <p>Windows worth under a fifth of a player&#39;s own best are counted as missed rather than low and
-  left out of the median: those are pulls they were dead or absent for, which is worth knowing but
-  is not the same as uneven output. Healers are left out of this chart, since their window damage is
-  small enough that ordinary noise swamps the signal.</p></div>
+  <p class="lede" id="consistency-lede"></p>
+  <dl class="defs"><dt>Dot</dt><dd>one window, as a share of the player&#39;s own best window of the same number</dd><dt>Typical</dt><dd>the median of a player&#39;s dots, not the average, so one bad pull does not set it</dd><dt>Missed</dt><dd>windows worth under a fifth of the player&#39;s own best: pulls they were dead or absent for</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>Dots together near the right mean the player repeats their ceiling; dots strung out to the left mean the best pull was the exception.</li>
+    <li>The figure above the chart is the median of the players&#39; typical values, and the count of their missed windows.</li>
+    <li>Measuring each window against the best of its own number keeps the lust out of it, since window 1 and window 2 are not comparable on this fight.</li>
+    <li>Missed windows are counted as missed rather than low and left out of the median. They are worth knowing but are not the same as uneven output.</li>
+    <li>Healers are left out of this chart, since their window damage is small enough that ordinary noise swamps the signal.</li>
+  </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>window 1</span><span><i style="background:var(--s2)"></i>window 2</span><span class="chip">tick = median</span></div>
     <svg id="c-consistency" viewBox="0 0 900 520" role="img" aria-label="Spread of each player's heart window damage against their own best"></svg>
@@ -257,7 +279,12 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 </section>
 <section>
   <div class="head"><h2>Damage onto the boss</h2>
-  <p>Ula&#39;tek, Gore Rattle and the Venomous Heart share one health bar, so progress on the boss is the sum of the three. This counts every pull start to finish, not only the {{window_secs}} seconds of exposure the burn charts measure. {{boss_dmg_total}} went into the pool across {{pulls}} pulls: {{boss_ulatek_pct}}% Ula&#39;tek, {{boss_heart_pct}}% heart, {{boss_gore_pct}}% Gore Rattle. {{boss_top}} led it with {{boss_top_dmg}}.{{boss_vs_burn}}</p></div>
+  <p class="lede"><b>{{boss_dmg_total}}</b> went into the boss&#39;s health pool across {{pulls}} pulls: {{boss_ulatek_pct}}% Ula&#39;tek, {{boss_heart_pct}}% heart, {{boss_gore_pct}}% Gore Rattle. {{boss_top}} led it with {{boss_top_dmg}}.</p>
+  <dl class="defs"><dt>Total</dt><dd>Ula&#39;tek, Gore Rattle and the Venomous Heart share one health bar, so progress on the boss is the sum of the three</dd><dt>DPS</dt><dd>total damage per second of pull time, so a player who sat a pull is measured on the same clock</dd><dt>Share</dt><dd>of the raid&#39;s damage into the pool</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>Every pull, start to finish, not only the {{window_secs}} seconds of exposure the burn charts measure.</li>
+    <li>{{boss_vs_burn}}</li>
+  </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>Ula&#39;tek</span><span><i style="background:var(--s3)"></i>Venomous Heart</span><span><i style="background:var(--s4)"></i>Gore Rattle</span></div>
     <svg id="c-boss-pulls" viewBox="0 0 900 260" role="img" aria-label="Damage to the boss health pool per pull"></svg>
@@ -278,8 +305,15 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Caustic Waves</h2>
-  <p>{{wave_casts}} waves went out; {{wave_hits}} of them clipped somebody, and {{wave_deaths}} of those hits killed. Tank contacts are the cost of holding Ula'tek in melee; the other {{wave_nontank}} are the avoidable ones.</p>
-  <p>{{wave_phase_note}}</p></div>
+  <p class="lede">{{wave_casts}} waves went out; <b>{{wave_hits}}</b> of them clipped somebody, and <b>{{wave_deaths}}</b> of those hits killed. {{wave_nontank}} of the hits were on non-tanks, the avoidable ones.</p>
+  <dl class="defs"><dt>P1 cast</dt><dd>waves cast in phase one, before the split phase</dd><dt>P2 cast</dt><dd>waves cast in phase two, after the split phase</dd><dt>P1 hits</dt><dd>non-tank hits in phase one</dd><dt>P2 hits</dt><dd>non-tank hits in phase two</dd><dt>Hits (tank)</dt><dd>tank contacts, the cost of holding Ula&#39;tek in melee</dd><dt>Non&#8209;tank per wave</dt><dd>non-tank hits per wave cast</dd><dt>Vipers</dt><dd>Blightscale Vipers that took damage in the pull, a proxy for eggs hatched wrong</dd><dt>Burn dmg</dt><dd>damage in the pull&#39;s heart windows, heart plus Ula&#39;tek</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>{{wave_phase_note}}</li>
+    <li>Wave hits are damage events from {{wave_name}} (spell {{wave_dmg_ids}}), grouped per player when they land within two seconds of each other, so one wave passing through a player counts once. Wave casts count the boss&#39;s {{wave_name}} casts.</li>
+    <li>A wave death is a death whose killing blow is the wave itself. Damage taken and then dying to something else a second later is not counted here.</li>
+    <li>Phase one is everything before the split phase and phase two everything after it, the split phase being dated from the coordinates as described under Left and right; casts within ten seconds of each other count as one volley.</li>
+    <li>Viper counts are distinct Blightscale Viper instances that took damage in a pull; on this night they track the early pulls more than the deep ones.</li>
+  </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>hit in phase one</span><span><i style="background:var(--s2)"></i>hit in phase two</span><span><i style="background:var(--fatal)"></i>hits that killed</span><span class="chip">hatched = tank</span></div>
     <svg id="c-waves" viewBox="0 0 900 520" role="img" aria-label="Caustic Waves hits taken by player"></svg>
@@ -291,8 +325,16 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Left and right</h2>
-  <p>The raid splits ten seconds after the first heart closes, into two groups either side of the platform, thousands of coordinate units apart. The phase opens at {{split_start_range}} on every pull and runs {{split_dur_range}}; the boss is untargetable until about {{boss_back_avg}}s in, which is the deadline for getting back. Across the {{split_pulls_word}} pulls that reached it the sides were {{split_shape}}. {{split_change_sentence}} Deaths inside the phase are listed per player.</p>
-  <p>{{split_damage_note}}</p></div>
+  <p class="lede">Across the {{split_pulls_word}} pulls that reached the split, the sides were {{split_shape}}.</p>
+  <dl class="defs"><dt>Phase</dt><dd>when the split began and how long it ran</dd><dt>West DPS</dt><dd>damage per second inside the phase, with the adds that side was handed. The East and HPS columns read the same way</dd><dt>West back (median)</dt><dd>seconds into the phase when half the side was back in the middle, then the last one back. Red means the median was late</dd><dt>Boss back</dt><dd>when the boss can be damaged again, about {{boss_back_avg}}s in: the deadline for getting back</dd><dt>Deaths W/E</dt><dd>deaths inside the phase, west/east. The cards above list them per player</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>{{split_change_sentence}}</li>
+    <li>The raid splits ten seconds after the first heart closes, into two groups either side of the platform, thousands of coordinate units apart. The phase opens at {{split_start_range}} on every pull and runs {{split_dur_range}}.</li>
+    <li>{{split_damage_note}}</li>
+    <li>Sides are read from position, not assignment: every cast event carries the caster&#39;s coordinates, so each player&#39;s median x while the two clusters are apart says which side they stood on. A few samples on the far side in the opening seconds are the walk out, not a wrong turn.</li>
+    <li>West and east are the log&#39;s axis, not the screen: west is whichever side {{west_tank}} tanks.</li>
+    <li>Side counts per pull ran from {{split_size_min}} to {{split_size_max}}.</li>
+  </ul></details></div>
   <div class="teams" id="split-teams"></div>
   <div class="tiles" id="split-tiles"></div>
   <figure>
@@ -321,14 +363,20 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
   </figure>
   <div class="tblwrap"><table id="t-split"><thead><tr>
     <th>Pull</th><th>Phase</th><th>West DPS</th><th>East DPS</th><th>West HPS</th><th>East HPS</th><th>West back (median)</th><th>East back (median)</th><th>Boss back</th><th>Deaths W/E</th></tr></thead><tbody></tbody></table></div>
-  <div class="note">
-    <p><b>Reading the sides:</b> a player&#39;s side is their median x while the two groups are apart, so a few samples on the far side in the opening seconds are the walk out, not a wrong turn. Side counts per pull ran from {{split_size_min}} to {{split_size_max}}.</p>
-    <p><b>Sides are read from position, not assignment:</b> every cast event carries the caster&#39;s coordinates, so each player&#39;s median x while the two clusters are apart says which side they stood on. West and east are the log&#39;s axis, not the screen: west is whichever side {{west_tank}} tanks.</p>
-  </div>
 </section>
 <section>
   <div class="head"><h2>Damage taken, second by second</h2>
-  <p>Incoming damage on the raid across a pull, tanks excluded, since their intake is the job and would bury everyone else. The axis is fixed at {{maxdur}} seconds, the longest attempt, so every pull reads against the same clock. Drag the handles to a stretch of the fight and everything below recalculates for it: damage taken, how much was mitigated, and every cooldown, stone and potion spent inside it.</p></div>
+  <p class="lede">Of the damage that came at the {{n_nontank}} non-tanks across the night, <b>{{raid_reduced}}%</b> was reduced and <b>{{raid_absorbed}}%</b> absorbed before it reached them.</p>
+  <dl class="defs"><dt>Window</dt><dd>drag the handles to a stretch of the fight; everything below recalculates for it</dd><dt>Damage taken</dt><dd>health actually lost</dd><dt>Reduced</dt><dd>armour, versatility, Stagger, class passives and any damage-reduction cooldown that happened to be up</dd><dt>Absorbed</dt><dd>shields, from healers or the player&#39;s own</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>The window covers damage taken, how much was mitigated, and every cooldown, stone and potion spent inside it.</li>
+    <li>{{tank_names}} are left out of this section entirely, chart and table alike, since their intake is the job and would bury everyone else; the {{n_nontank}} non-tanks are what you see.</li>
+    <li>Every hit in the log carries what it was worth before mitigation, and the difference splits two ways: reduced and absorbed.</li>
+    <li>The log does not separate passive reduction from a pressed cooldown, so read these as &ldquo;how much of the swing never reached them&rdquo;, not as a defensive-usage score: most of the {{raid_reduced}}% reduced is passive.</li>
+    <li>The axis is fixed at {{maxdur}} seconds, the longest attempt, so every pull reads against the same clock.</li>
+    <li>The curve is a seven-second centred average so the shape reads; the tooltip gives the raw second. Per-player figures bucket in five seconds, which is why the handles move in fives; the chart itself is per second.</li>
+    <li>Rows are fixed, damage dealers first and then healers, alphabetically, so a name stays in the same place as you move the window.</li>
+  </ul></details></div>
   <div class="controls">
     <label class="ctl"><span class="lab">Pull</span><select id="dt-pull"></select></label>
     <div class="ctl grow"><span class="lab">Window <em id="dt-range"></em>
@@ -345,22 +393,33 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
   <div class="tiles" id="dt-tiles"></div>
   <div class="tblwrap"><table id="t-dtps"><thead><tr>
     <th>Player</th><th>Damage taken</th><th>Reduced</th><th>Absorbed</th><th>Majors</th><th>Minor</th><th>Externals</th><th>Stones</th><th>Potions</th><th>Deaths</th></tr></thead><tbody></tbody></table></div>
-  <figcaption id="dt-note">{{tank_names}} are left out of this section entirely, chart and table alike; the {{n_nontank}} non-tanks are what you see. Damage taken is health actually lost. Every hit in the log carries what it was worth before mitigation, and the difference splits two ways. <b>Reduced</b> is armour, versatility, Stagger, class passives and any damage-reduction cooldown that happened to be up; <b>absorbed</b> is shields, from healers or the player&#39;s own. The log does not separate passive reduction from a pressed cooldown, so read these as "how much of the swing never reached them", not as a defensive-usage score: for the {{n_nontank}} non-tanks across the night it is {{raid_reduced}}% reduced and {{raid_absorbed}}% absorbed, and most of that 24% is passive. The curve is a seven-second centred average so the shape reads; the tooltip gives the raw second. Per-player figures bucket in five seconds, which is why the handles move in fives; the chart itself is per second. Rows are fixed, damage dealers first and then healers, alphabetically, so a name stays in the same place as you move the window.</figcaption>
 </section>
 <section>
   <div class="head"><h2>Defensives in the heavy seconds</h2>
-  <p>{{n_spans}} spans across the night ran at twice the pull&#39;s median damage taken or more. They are {{heavy_time_pct}}% of the time on the boss and {{heavy_dmg_pct}}% of the damage. This is who pressed something in them.</p></div>
+  <p class="lede"><b>{{n_spans}}</b> heavy spans across the night took <b>{{heavy_dmg_pct}}%</b> of the damage in {{heavy_time_pct}}% of the time on the boss. This is who pressed something in them.</p>
+  <dl class="defs"><dt>Majors</dt><dd>major personal cooldowns</dd><dt>In heavy</dt><dd>majors used inside a heavy span: three seconds or more at twice the pull&#39;s median damage taken</dd><dt>Coverage</dt><dd>share of the {{n_spans}} heavy spans in which the player used at least one major</dd><dt>Minor / rotational</dt><dd>the spammables</dd><dt>Externals given</dt><dd>external cooldowns cast on somebody else</dd><dt>HP at use</dt><dd>average health when pressing a stone or potion, before the heal landed</dd><dt>Solo deaths</dt><dd>deaths with the raid still up and nobody going down beside them</dd><dt>&hellip;with nothing pressed</dt><dd>solo deaths with no major defensive in the ten seconds before: {{early_no_def}} of the {{early_deaths}}</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>Majors are {{major_list}}. Minor covers {{minor_list}}. Externals are {{external_list}}.</li>
+    <li>A solo death has the raid still standing, at least 70% of it alive, and fewer than three people down within three seconds. Everything else is the raid falling over, whether a mechanic killing half the room at once or the last tank dropping a minute after everyone else.</li>
+    <li>Heavy spans are computed, not hand-picked: raid damage taken binned per second, and every run of three or more seconds at twice the pull&#39;s median rate or above. Necrotic Vapors, Blight Vein and Acidic Expulsion dominate them.</li>
+    <li>The {{brew_spec}} bar sits low because that spec mitigates with a short cooldown rather than a saved one: {{brew_count}} casts of {{brew_spell}}, which is not a major by this count. The {{blood_spec}} bar is the opposite, where {{blood_majors}} majors is a rotation rather than {{blood_majors}} saves.</li>
+    <li>{{deaths_no_consum}} deaths happened in pulls where that player never used a stone or a potion.</li>
+    <li>{{spirit_note}}</li>
+  </ul></details></div>
   <div class="tiles" id="tiles-mit"></div>
   <figure>
     <svg id="c-cover" viewBox="0 0 900 520" role="img" aria-label="Share of heavy damage spans covered by a major personal defensive, per player"></svg>
     <figcaption>Share of the {{n_spans}} heavy spans in which the player used at least one major personal cooldown. Labels give the raw count of majors used in heavy spans, out of everything they pressed all night.</figcaption>
   </figure>
-  <div class="note">
-    <p><b>Two bars that don&#39;t mean what they look like.</b> The {{brew_spec}} bar sits low because that spec mitigates with a short cooldown rather than a saved one: {{brew_count}} casts of {{brew_spell}}, which is not a major by this count. The {{blood_spec}} bar is the opposite, where {{blood_majors}} majors is a rotation rather than {{blood_majors}} saves.</p>
-  </div>
 
   <div class="head" style="border:0;padding-top:8px"><h3>Healthstones &amp; health potions</h3>
-  <p>{{stones}} healthstones and {{potions}} health potions went down across {{pulls}} pulls, and they went down late rather than early: {{hp_under40}} of the {{consum_total}} at under 40% health, {{hp_under20}} of those under 20%, {{hp_over80}} above 80%. Average {{hp_avg}}%, median {{hp_median}}%. {{never_hs_word_cap}} of the roster used no healthstone at all; the chart marks them. The potion count is every health potion on the shared cooldown: {{potion_breakdown}}; the stones are {{stone_breakdown}}.</p></div>
+  <p class="lede"><b>{{hp_under40}} of the {{consum_total}}</b> healthstones and health potions went down at under 40% health, {{hp_under20}} of those under 20%, and {{hp_over80}} above 80%. {{never_hs_word_cap}} of the roster used no healthstone at all; the chart marks them.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>{{stones}} healthstones and {{potions}} health potions across {{pulls}} pulls, and they went down late rather than early: health at use averaged {{hp_avg}}%, median {{hp_median}}%.</li>
+    <li>The potion count is every health potion on the shared cooldown: {{potion_breakdown}}; the stones are {{stone_breakdown}}.</li>
+    <li>Stones and potions are counted from the cast, not the heal, so an overheal still counts as a use.</li>
+    <li>Health at use is the value before the heal landed: WCL stamps the health on both the cast and the heal event as the figure <i>after</i> healing (casts that read 100% health while reporting real, non-overhealed healing give it away), so the effective heal is subtracted back off.</li>
+  </ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s1)"></i>healthstones</span><span><i style="background:var(--s2)"></i>health potions</span><span><i style="background:var(--muted)"></i>average health when used</span><span><i style="background:var(--crit)"></i>under 25%, cutting it fine</span></div>
     <svg id="c-consum" viewBox="0 0 900 520" role="img" aria-label="Healthstone and health potion use per player"></svg>
@@ -368,19 +427,6 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
   </figure>
   <div class="tblwrap"><table id="t-mit"><thead><tr>
     <th>Player</th><th>Majors</th><th>In heavy</th><th>Coverage</th><th>Minor / rotational</th><th>Externals given</th><th>Stones</th><th>Potions</th><th>HP at use</th><th title="deaths with the raid still up and nobody going down beside them">Solo deaths</th><th>&hellip;with nothing pressed</th></tr></thead><tbody></tbody></table></div>
-  <div class="note">
-    <p><b>Solo deaths</b> are the {{early_deaths}} deaths where the raid was still standing, at least 70% of it alive, and fewer than three people went down within three seconds. Everything else is the raid falling over, whether that is a mechanic killing half the room at once or the last tank dropping a minute after everyone else. {{early_no_def}} of the solo deaths had no major defensive in the ten seconds before, and {{deaths_no_consum}} deaths happened in pulls where that player never used a stone or a potion.</p>
-    {{spirit_note}}
-    <p><b>Heavy spans</b> are computed, not hand-picked: raid damage taken binned per second, and every run of three or more seconds at twice the pull's median rate or above. Necrotic Vapors, Blight Vein and Acidic Expulsion dominate them. <b>Majors</b> are personal cooldowns ({{major_list}}). <b>Minor</b> covers the spammables: {{minor_list}}. <b>Stones and potions</b> are counted from the cast, not the heal, so an overheal still counts as a use. Health at use is the value before the heal landed: WCL stamps the health on both the cast and the heal event as the figure <i>after</i> healing (casts that read 100% health while reporting real, non-overhealed healing give it away), so the effective heal is subtracted back off. <b>Externals</b> are the ones cast on somebody else: {{external_list}}.</p>
-  </div>
-</section>
-<section>
-  <div class="head"><h3>How this was counted</h3></div>
-  <div class="note">
-    <p>Burn damage is every damage event inside an exposure window landing on either the Venomous Heart or Ula&#39;tek herself, absorbs included, with pet and guardian damage credited to the owner. The heart takes 100% increased damage, so a hit parked there is worth two of the same hit on the boss. The &ldquo;on heart&rdquo; column is how much of a player&#39;s burn went to the target that pays double. Exposure windows were rebuilt by clustering those events and breaking at gaps over five seconds; all {{n_windows}} came out at {{window_len}} seconds, against {{expose_casts}} {{expose_name}} casts minus the {{no_window_pulls_word}} pulls that died before the first exposure.</p>
-    <p>Wave hits are damage events from {{wave_name}} (spell {{wave_dmg_ids}}), grouped per player when they land within two seconds of each other, so one wave passing through a player counts once. Wave casts count the boss's {{wave_name}} casts. A wave death is a death whose killing blow is the wave itself. Damage taken and then dying to something else a second later is not counted here. Phase one is everything before the split phase and phase two everything after it, the split phase being dated from the coordinates as described below; casts within ten seconds of each other count as one volley.</p>
-    <p>Viper counts are distinct Blightscale Viper instances that took damage in a pull, a proxy for eggs hatched wrong; on this night they track the early pulls more than the deep ones.</p>
-  </div>
 </section>
 
 <footer>Built from the Warcraft Logs v2 API &middot; report {{report}} &middot; {{pulls}} pulls, {{outcome}}.</footer>
@@ -557,6 +603,12 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
     const rs=dots.map(x=>x.r);
     rows.push({d,dots,missed,typ:med(rs),worst:Math.min(...rs)});});
   rows.sort((a,b)=>b.typ-a.typ);
+  if(rows.length){
+    const missed=rows.reduce((a,r)=>a+r.missed,0);
+    document.getElementById('consistency-lede').innerHTML=
+      `Across the ${rows.length} players charted, the typical window came to `+
+      `<b>${Math.round(100*med(rows.map(r=>r.typ)))}%</b> of the player’s own best. `+
+      (missed?`${missed} window${missed==1?' was':'s were'} missed.`:'No window was missed.');}
 
   const s=document.getElementById('c-consistency');
   const W=900,L=150,R=258,T=26,rh=24,H=T+rows.length*rh+26;

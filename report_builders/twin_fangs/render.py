@@ -489,19 +489,21 @@ def tokens(
     early_p = [p for p in pulls if not reached_flood(p)]
     if clean * 2 > len(pulls):
         t["deaths_line"] = (
-            f"Most wipes were sudden: {clean} of {len(pulls)} pulls had nobody dead before the wipe started, "
+            f"Most wipes were sudden: <b>{clean} of {len(pulls)}</b> pulls had nobody dead before the wipe started, "
             "so they were lost to one mechanic rather than to players dying one by one."
         )
     elif clean * 2 == len(pulls):
-        t["deaths_line"] = f"Half the wipes were sudden: {clean} of {len(pulls)} pulls had nobody dead before the wipe started."
+        t["deaths_line"] = f"Half the wipes were sudden: <b>{clean} of {len(pulls)}</b> pulls had nobody dead before the wipe started."
     else:
         t["deaths_line"] = (
-            f"Players were dying before most wipes: in {len(pulls) - clean} of {len(pulls)} pulls someone died before the wipe started."
+            f"Players were dying before most wipes: in <b>{len(pulls) - clean} of {len(pulls)}</b> pulls someone died before the wipe started."
         )
+    # the Submerge comparison goes under "How it's counted"; it leads with a space
+    t["deaths_sub_line"] = ""
     if late_p and early_p and sum(map(pre_n, late_p)):
         lr = sum(map(pre_n, late_p)) / sum(map(pre_min, late_p))
         er = sum(map(pre_n, early_p)) / sum(map(pre_min, early_p)) if sum(map(pre_min, early_p)) else 0
-        t["deaths_line"] += (
+        t["deaths_sub_line"] = (
             f" Pulls that reached Submerge averaged {fmt(sum(map(pre_n, late_p)) / len(late_p))} deaths before the wipe and the rest "
             f"{fmt(sum(map(pre_n, early_p)) / len(early_p))}, mostly because they ran longer: per minute it is {fmt(lr, 2)} against {fmt(er, 2)}."
         )
@@ -520,7 +522,7 @@ def tokens(
         f" ({t['bursts']} Bursts in all, since a Broodling nobody kicks keeps casting)" if t["bursts"] > t["went_off"] else ""
     )
     t["went_off_line"] = (
-        f"{plural(t['went_off'], 'Broodling')} got a Visceral Burst off{note}, in {t['burst_rouses']} of the {len(R)} Rouses; "
+        f"<b>{plural(t['went_off'], 'Broodling')}</b> got a Visceral Burst off{note}, in {t['burst_rouses']} of the {len(R)} Rouses; "
         f"the other {t['clean_rouses']} had none."
         if t["went_off"] else "No Broodling got a Visceral Burst off."
     )
@@ -578,17 +580,20 @@ def tokens(
         + (". Check these against the night's assignments; a player kept on something else will show low here." if not plan else ".")
         if rare else ""
     )
+    t["kickers_hidden"] = "" if t["fixed_line"] or t["rare_line"] else " hidden"
     # Was a kick available? Only when something went off.
     near_n = sum(1 for m in M if m["near"])
     ended_m = [m for m in M if m["ended"]]
+    # the lede over the table of Broodlings that went off; the column key and the
+    # range caveat are in the template
+    t["missed_hidden"] = "" if M else " hidden"
     if not M:
         t["kick_ready_para"] = ""
     else:
-        lead_in = f"For all {len(M)}" if near_n == len(M) else f"For {near_n} of the {len(M)}"
+        lead_in = f"For <b>all {len(M)}</b>" if near_n == len(M) else f"For <b>{near_n} of the {len(M)}</b>"
         line = (
-            "<p><b>Was a kick available?</b> For each Broodling that went off, the table at the end of this section lists every "
-            "kicker who was alive with their interrupt off cooldown. &ldquo;On that side&rdquo; means a kicker who normally kicks "
-            f"the side the Broodling was on. {lead_in}, at least one such kicker was ready. "
+            f'<p class="lede">{lead_in} Broodlings that went off, at least one kicker on that side was alive '
+            "with their interrupt ready. "
         )
         if ended_m and plan:
             pair_of = {sp: g for g in plan.get("groups", []) for sp in g["spots"]}
@@ -608,8 +613,7 @@ def tokens(
                     "these kickers had their interrupt ready for the most of those Broodlings on that side: "
                     + names(f"{n} ({plural(c, 'Broodling')})" for n, c in near) + ". "
                 )
-        line += "The log has no range check, so &ldquo;ready&rdquo; means the cooldown was up, not that the Broodling was in reach.</p>"
-        t["kick_ready_para"] = line
+        t["kick_ready_para"] = line.rstrip() + "</p>"
 
     # feast / tainted blood
     F = raw["feasts"]
@@ -740,7 +744,7 @@ def tokens(
     if other_b:
         parts.append(names(f"pull {b['pull']} at {round(b['t'])}s" for b in other_b) + " outside a wave")
     t["boom_line"] = (
-        f"{plural(t['booms'], 'globule')} exploded unsoaked before a wipe: {'; '.join(parts)}."
+        f"<b>{plural(t['booms'], 'globule')}</b> exploded unsoaked before a wipe: {'; '.join(parts)}."
         if t["booms"] else "No globule exploded before a wipe."
     )
     t["shield_strips"] = sum(w["stripped"] for w in W)
@@ -861,7 +865,7 @@ def tokens(
         if stone_d else "Nobody died to it before a wipe."
     )
     t["stir_times"] = times("waves")
-    t["plan_line"] = plan_line(payload["kicks"]["plan"])
+    t["plan_line"], t["plan_more"] = plan_line(payload["kicks"]["plan"])
     sk = (payload["kicks"]["plan"] or {}).get("skipped", 0)
     t["plan_skipped_line"] = (
         f", and so are {sk} that came after one on the same side, since the unplaced one may have been the first in their pair"
@@ -869,67 +873,64 @@ def tokens(
     )
     t["plan_hidden"] = "" if payload["kicks"]["plan"] else " hidden"
     t["causes_hidden"] = "" if payload["kicks"]["causes"] else " hidden"
-    t["cause_line"] = cause_line(payload["kicks"]["causes"])
-    t["dsoak_line"] = dsoak_line(payload["dsoak"])
+    t["cause_line"], t["cause_more"] = cause_line(payload["kicks"]["causes"])
+    t["dsoak_line"], t["dsoak_more"] = dsoak_line(payload["dsoak"])
     t["dsoak_window"] = f"{payload['dsoak']['window']:g}"
     t["after_sub_card"] = after_submerge(pulls)
     t["lead"] = lead_points(a, pulls, raw, t, ended, prev, prev_date)
     return t
 
 
-def cause_line(rows: list[dict] | None) -> str:
-    """One paragraph on why the Broodlings that went off weren't kicked."""
+def cause_line(rows: list[dict] | None) -> tuple[str, str]:
+    """Why the Broodlings that went off weren't kicked: the lede, and the
+    split by group as a "How it's counted" bullet. What each cause means is
+    in the template's column key."""
     if not rows:
-        return "No Broodling got a Visceral Burst off before a wipe."
+        return "No Broodling got a Visceral Burst off before a wipe.", ""
     c = Counter(r["cause"] for r in rows)
     g = Counter(r["group"] for r in rows)
     wiped = [r for r in rows if r["ended"]]
     out = (
-        f"{plural(len(rows), 'Broodling')} finished a Visceral Burst before a wipe"
+        f"<b>{plural(len(rows), 'Broodling')}</b> finished a Visceral Burst before a wipe"
         + (f", and the Rouse {'they were' if len(wiped) > 1 else 'it was'} in started the wipe for {len(wiped)} of them" if wiped else "")
         + ". By cause: "
         + names(f"{CAUSE_LABEL[k][0].lower()} ({n})" for k, n in sorted(c.items(), key=lambda kv: (-kv[1], CAUSE_ORDER.index(kv[0]))))
-        + ". By group: "
-        + names(f"{k} ({n})" for k, n in g.most_common())
-        + ". "
+        + "."
     )
-    if c.get("early"):
-        out += (
-            "&ldquo;Kicked before it began casting&rdquo; means the interrupt landed a fraction of a second before the "
-            "Broodling started its cast, so there was nothing to interrupt and the kick went on cooldown. "
-        )
-    if c.get("spent"):
-        out += (
-            "&ldquo;Out of kicks&rdquo; is a third or fourth Broodling on a pair whose kickers had already, correctly, used "
-            "their interrupts on that pair&rsquo;s earlier ones: that one was the backup&rsquo;s, and the row says what the backups were doing. "
-        )
-    return out
+    more = "<li>By group: " + names(f"{k} ({n})" for k, n in g.most_common()) + ".</li>"
+    return out, more
 
 
-def dsoak_line(d: dict) -> str:
-    """One paragraph on deaths to soaking a second globule too soon."""
+def dsoak_line(d: dict) -> tuple[str, str]:
+    """Deaths to soaking a second globule too soon: the lede, and the rest as
+    "How it's counted" bullets."""
     dd = d["deaths"]
     if not dd:
-        return f"Nobody died to a second globule within {d['window']:g} seconds of a first."
+        return f"Nobody died to a second globule within {d['window']:g} seconds of a first.", ""
     pre = [r for r in dd if r["when"] in ("pre", "start")]
     single_pre = [r for r in d["single"] if r["when"] in ("pre", "start")]
     started = [r for r in dd if r["when"] == "start"]
     top = [p for p in d["players"] if p["pre"] + p["start"] + p["wipe"]][:4]
     out = (
-        f"One globule soak takes most of a health bar, so a second one inside {d['window']:g} seconds, before the healers have "
-        f"caught up, kills. {plural(len(dd), 'player')} died that way, {len(pre)} of them before a wipe or as its first death"
+        f"<b>{plural(len(dd), 'player')}</b> died to a second globule within {d['window']:g} seconds of a first, "
+        f"{len(pre)} of them before a wipe or as its first death"
         + (f" ({plural(len(started), 'wipe')} started with one)" if started else "")
-        + f". That is {len(pre)} of the {len(pre) + len(single_pre)} soak deaths before a wipe; the other {len(single_pre)} died to a single globule. "
-        + f"The median gap between the two soaks was {statistics.median(r['gap'] for r in dd):.1f} seconds. "
-        + "Most: " + names(f"{p['player']} ({p['pre'] + p['start'] + p['wipe']})" for p in top) + "."
+        + f". That is {len(pre)} of the {len(pre) + len(single_pre)} soak deaths before a wipe; the other {len(single_pre)} died to a single globule."
     )
-    return out
+    more = (
+        f"<li>One globule soak takes most of a health bar, so a second one inside {d['window']:g} seconds, before the healers have "
+        "caught up, kills.</li>"
+        f"<li>The median gap between the two soaks was {statistics.median(r['gap'] for r in dd):.1f} seconds.</li>"
+        "<li>Most: " + names(f"{p['player']} ({p['pre'] + p['start'] + p['wipe']})" for p in top) + ".</li>"
+    )
+    return out, more
 
 
-def plan_line(plan: dict | None) -> str:
-    """One paragraph on how the night went against the kick plan."""
+def plan_line(plan: dict | None) -> tuple[str, str]:
+    """How the night went against the kick plan: the lede (kept share, best
+    and worst pair), and the rest as "How it's counted" bullets."""
     if not plan or not plan["rows"]:
-        return ""
+        return "", ""
     rows = plan["rows"]
     main = [r for r in rows if r["role"].startswith(("early", "late")) and r["theirs"] >= 10]
     theirs = sum(r["theirs"] for r in rows)
@@ -942,28 +943,29 @@ def plan_line(plan: dict | None) -> str:
             v[1] += r["theirs"]
             v[2].append(r)
     pairs = sorted(((k / n, p, rs) for p, (k, n, rs) in by_pair.items() if n), key=lambda x: -x[0])
-    out = f"{kicked} of the {theirs} placed Broodlings ({pct(kicked, theirs)}%) were kicked by the player the plan gave them to. "
+    out = f"<b>{kicked} of the {theirs}</b> placed Broodlings ({pct(kicked, theirs)}%) were kicked by the player the plan gave them to."
+    more = ""
     if len(pairs) > 1:
         out += (
-            f"Best-kept pair: {pairs[0][1]} ({round(100 * pairs[0][0])}% kicked by the assigned player); "
-            f"least: {pairs[-1][1]} ({round(100 * pairs[-1][0])}%). "
+            f" Best-kept pair: {pairs[0][1]} ({round(100 * pairs[0][0])}% kicked by the assigned player); "
+            f"least: {pairs[-1][1]} ({round(100 * pairs[-1][0])}%)."
         )
         _, pair, rs = pairs[-1]
         mates = {r["player"] for r in rs}
         swaps = sorted(((c, n, r["player"]) for r in rs for n, c in r["lost_to"] if n in mates), key=lambda x: -x[0])
         if swaps and swaps[0][0] >= 5:
-            out += (
-                f"On {pair} the kicks moved between {names(sorted(mates))} with no settled order: "
+            more += (
+                f"<li>On {pair} the kicks moved between {names(sorted(mates))} with no settled order: "
                 + names(f"{n} took {c} of {o}&rsquo;s" for c, n, o in swaps[:3])
-                + f". That is a spot pair the {len(mates)} of them need to settle, not one player&rsquo;s miss. "
+                + f". That is a spot pair the {len(mates)} of them need to settle, not one player&rsquo;s miss.</li>"
             )
     tight = sorted(main, key=lambda r: -r["kicked"] / r["theirs"])
     if tight:
-        out += "Kicked most of their own: " + names(f"{r['player']} ({r['kicked']} of {r['theirs']})" for r in tight[:3]) + ". "
+        more += "<li>Kicked most of their own: " + names(f"{r['player']} ({r['kicked']} of {r['theirs']})" for r in tight[:3]) + ".</li>"
     backs = sorted((r for r in rows if r["role"].startswith(("backup", "centre")) and r["helped"]), key=lambda r: -r["helped"])
     if backs:
-        out += "Backups filling in: " + names(f"{r['player']} ({r['helped']})" for r in backs[:4]) + "."
-    return out
+        more += "<li>Backups filling in: " + names(f"{r['player']} ({r['helped']})" for r in backs[:4]) + ".</li>"
+    return out, more
 
 
 def after_submerge(pulls) -> str:
