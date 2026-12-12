@@ -18,6 +18,7 @@ from report_builders.twin_fangs.build import SITE, standalone
 
 from .analyze import Analysis
 from .render import payload, render, tokens
+from ..pull_links import with_pull_links
 
 REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "reports"
@@ -47,6 +48,7 @@ def main() -> None:
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, d, date_long=date_long, night_title=args.night)
     page = render(d, tok)
+    page = with_pull_links(page, args.report, {n: f for f, n in a.num.items()})
 
     slug = args.slug or f"the-coiled-altar-{tok['difficulty'].lower()}-prog-{date}"
     team_bit = f" — {args.team}" if args.team else ""

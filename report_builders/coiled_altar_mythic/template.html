@@ -19,7 +19,8 @@ __SHARED_CSS__
 .panel[hidden],.tabs button[hidden]{display:none}
 dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:6px 0 10px;max-width:78ch;font-size:14px}
 /* no sideways scroll at 1920 (CLAUDE.md): text columns of the wide tables wrap */
-#t-wipes td.l,#t-int td.l,#t-g3 td.l,#t-g td.l,#t-gb-d td.l,#t-p3 td.l{white-space:normal}
+#t-wipes td.l,#t-int td.l,#t-g3 td.l,#t-g td.l,#t-gb-d td.l,#t-p3 td.l,#t-pre-p td.l:last-child{white-space:normal}
+#h-orbs td{min-width:22px}
 #t-wipes td.l:nth-child(5){min-width:260px}
 #t-wipes td.l:nth-child(4) span{display:inline-block;max-width:170px}
 #t-wipes td.l:nth-child(7){white-space:nowrap}
@@ -57,20 +58,26 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 <div class="panel" id="tab-overview">
 <section>
   <div class="head"><h2>The pulls</h2>
-  <p>Each bar is one pull, coloured by stage. The black tick is where the wipe started (see How this is read at the bottom), labelled with what caused it (see What ended the pulls). Pulls marked &times; were reset inside the first half-minute; each carries Malacrass&rsquo;s Unworthy, a big hit at about ten seconds on some of the raid (what triggers it is not known yet). They are left out of every number below.</p></div>
+  <p class="lede"><b>{{reached_p2}} of {{counted}}</b> pulls reached stage two, {{reached_p3}} stage three. Quick resets ({{resets}}, marked &times;) are left out of every number below.</p>
+  <dl class="defs"><dt>Bar</dt><dd>one pull, coloured by stage</dd><dt>Black tick</dt><dd>where the wipe started (see How this is read at the bottom), labelled with what caused it (see What ended the pulls)</dd><dt>&times;</dt><dd>reset inside the first half-minute</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every reset pull carries Malacrass&rsquo;s Unworthy, a big hit at about ten seconds on some of the raid. What triggers it is not known yet.</li></ul></details></div>
   <figure><div class="legend" id="lg-pulls"></div><svg id="c-pulls"></svg></figure>
 </section>
 
 <section>
   <div class="head"><h2>What ended the pulls</h2>
-  <p>Every wipe gets one cause: what killed the raid in the first {{w_open}} seconds after the wipe started. A purple explosion or a missed Guillotine in that opening names it outright when it did most of the killing (an axe that lands out of position is a miss too: the zone it leaves, Death&rsquo;s Embrace, lands where the raid can&rsquo;t run from it, and its deaths count as Guillotine), and a shield not broken shows as Eternal Nightfall deaths. <b>Called reset</b> is a wipe that opens with the raid jumping off (deaths with no killing blow, nobody walked off by Dreadmarch or caught by a ghost); it is shown with what it was called for (&ldquo;Guillotine soakers died &rarr; called reset&rdquo;): the last thing that killed people before the jump, read like a wipe&rsquo;s cause from the last run of deaths (each within three seconds of the next), and the detail lists everyone already dead. <b>Wail of Terror got through</b> is a wipe within half a minute of a Soulcoiler fear landing on {{fear_min}} or more of the raid at once (a Wail nobody kicked): no pull has lived more than about twenty seconds past one, so it is the cause whatever killed people after it. <b>Bled out</b> is a wipe that started with {{w_bled}} or more of the raid dead, or {{w_bled_nobrez}} or more with no battle res ready (one at the pull, one more every {{brez_min}} minutes, less each one used; a rezzed player is counted alive again): the pull was lost to those deaths, and what finished it is in the detail. Of {{w_count}} wipes, {{w_top_n}} were a {{w_top}} and {{w_second_n}} a {{w_second}}.</p></div>
+  <p class="lede">Of {{w_count}} wipes, <b>{{w_top_n}}</b> were a {{w_top}} and {{w_second_n}} a {{w_second}}.</p>
+  <dl class="defs"><dt>Cause</dt><dd>one per wipe: what killed the raid in the first {{w_open}} seconds after the wipe started</dd><dt>Called reset</dt><dd>the wipe opens with the raid jumping off. Shown with what it was called for (&ldquo;Guillotine soakers died &rarr; called reset&rdquo;); the detail lists everyone already dead</dd><dt>Wail of Terror got through</dt><dd>a wipe within half a minute of a Soulcoiler fear landing on {{fear_min}} or more of the raid at once (a Wail nobody kicked)</dd><dt>Bled out</dt><dd>the wipe started with {{w_bled}} or more of the raid dead, or {{w_bled_nobrez}} or more with no battle res ready. The pull was lost to those deaths; what finished it is in the detail</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A purple explosion or a missed Guillotine in the opening names the cause outright when it did most of the killing.</li><li>An axe that lands out of position is a miss too: the zone it leaves, Death&rsquo;s Embrace, lands where the raid can&rsquo;t run from it, and its deaths count as Guillotine.</li><li>A shield not broken shows as Eternal Nightfall deaths.</li><li>Jumping off is deaths with no killing blow, nobody walked off by Dreadmarch or caught by a ghost. What a reset was called for is the last thing that killed people before the jump, read like a wipe&rsquo;s cause from the last run of deaths (each within three seconds of the next).</li><li>No pull has lived more than about twenty seconds past an unkicked Wail, so it is the cause whatever killed people after it.</li><li>Battle res for Bled out: one at the pull, one more every {{brez_min}} minutes, less each one used. A rezzed player is counted alive again.</li></ul></details></div>
   <div class="tblwrap"><table id="t-wc"><thead><tr><th class="l">Cause</th><th>Wipes</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Every wipe</summary><div class="tblwrap"><table id="t-wipes"><thead><tr><th class="l">Pull</th><th>Stage</th><th>Wipe at</th><th class="l">Cause</th><th class="l">Detail</th><th>Dead before</th><th class="l">First to die</th></tr></thead><tbody></tbody></table></div></details>
 </section>
 
 <section>
   <div class="head"><h2>Deaths before the wipe</h2>
-  <p>Every death before its pull&rsquo;s wipe started, by the mechanic behind the killing blow; a battle-rezzed player who dies again counts twice. Deaths with no killing blow are people going off the platform, split into walked off by Dreadmarch, caught by a ghost and walked off, knocked off when Malacrass hands over, or a plain fall. <b>Souls</b> is Gravebound: a soul left uncollected, or one collected while already low. {{pre_deaths}} deaths before a wipe; the most common was {{pre_top}}, {{pre_top_n}} deaths in {{pre_top_pulls}} pulls.</p></div>
+  <p class="lede"><b>{{pre_deaths}}</b> deaths before a wipe. The most common was {{pre_top}}: {{pre_top_n}} deaths in {{pre_top_pulls}} pulls.</p>
+  <dl class="defs"><dt>Mechanic</dt><dd>the mechanic behind the killing blow</dd><dt>Deaths</dt><dd>a battle-rezzed player who dies again counts twice</dd><dt>Souls (Gravebound)</dt><dd>a soul left uncollected, or one collected while already low</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every death before its pull&rsquo;s wipe started.</li><li>Deaths with no killing blow are people going off the platform, split into walked off by Dreadmarch, caught by a ghost and walked off, knocked off when Malacrass hands over, or a plain fall.</li></ul></details></div>
   <div class="tblwrap"><table id="t-pre"><thead><tr><th class="l">Mechanic</th><th>Deaths</th><th>Pulls</th><th class="l">Who</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Per player</summary><div class="tblwrap"><table id="t-pre-p"><thead><tr><th class="l">Player</th><th>Deaths</th><th class="l">To</th></tr></thead><tbody></tbody></table></div></details>
 </section>
@@ -82,28 +89,32 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Spinning axes, stage one</h2>
-  <p><b>A tick</b> is one Axegrinder hit; standing in an axe ticks every quarter-second, so <b>an axe eaten</b> is a run of ticks with no gap longer than {{bout_gap}}s. Only ticks on a living player before the wipe count, and everything is per <b>minute alive</b>, so a pull where people died early is not flattered. {{ax1_ticks}} ticks, {{ax1_bouts}} axes, {{ax1_per_min}} ticks per minute alive.</p>
-  <p>Axes pile up through the stage, so the later seconds are worth more ticks. <b>vs night</b> divides what a player or pull took by what the night&rsquo;s average would give for the same seconds of the stage ({{bucket_s}}-second slices): 1.0 is the night average, 2.0 is twice it. Against that, the raid took {{ax1_first}}&times; the night average in the first half of the night and {{ax1_second}}&times; in the second. Both tanks sit at the top: they stand where Zul&rsquo;jan is, and the table does not know whether the axes route through there, so read their rows against each other rather than against the raid.</p></div>
+  <p class="lede"><b>{{ax1_per_min}}</b> ticks per minute alive ({{ax1_ticks}} ticks, {{ax1_bouts}} axes). The raid took {{ax1_first}}&times; the night average in the first half of the night and {{ax1_second}}&times; in the second.</p>
+  <dl class="defs"><dt>Ticks</dt><dd>Axegrinder hits; standing in an axe ticks every quarter-second</dd><dt>Axes eaten</dt><dd>a run of ticks with no gap longer than {{bout_gap}}s</dd><dt>Min alive</dt><dd>the per-minute columns divide by it, so a pull where people died early is not flattered</dd><dt>vs night</dt><dd>what a player or pull took, over what the night&rsquo;s average gives for the same seconds of the stage: 1.0 is the night average, 2.0 is twice it</dd><dt>Axe deaths</dt><dd>killed by an axe / killed by something else with an axe hit in the {{axe_death_s}} seconds before</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Only ticks on a living player before the wipe count.</li><li>Axes pile up through the stage, so the later seconds are worth more ticks. <b>vs night</b> compares like with like in {{bucket_s}}-second slices.</li><li>Both tanks sit at the top: they stand where Zul&rsquo;jan is, and the table does not know whether the axes route through there, so read their rows against each other rather than against the raid.</li></ul></details></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P1"></svg><figcaption>Pulls left to right; reset pulls, and pulls with under {{ax_min_alive}} raid-minutes alive in the stage, are left out.</figcaption></figure>
-  <p id="axd-P1"></p>
+  <p class="lede" id="axd-P1"></p>
   <div class="tblwrap"><table id="t-ax-P1"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P1"></table></div></details>
 </section>
 
 <section>
   <div class="head"><h2>The poison pool, stage one</h2>
-  <p>After the Deluge at about 87 seconds the ground goes bad: Noxious Ground ticks from about 1:28 to 1:56 on anyone in it, {{pool_tick}} a tick. Orbs often spawn in it, so a tick on an <b>orb run</b> is part of the job: carrying an orb, in the {{pool_pre}} seconds before picking one up, or the {{pool_post}} seconds after putting one down (slower classes, and stepping in to dodge an axe or an orb already down). Every other tick is <b>avoidable</b>: standing elsewhere would have saved it. Only pulls that reached the pool before a wipe, and only living players. {{pool_avoid}} avoidable ticks ({{pool_avoid_dmg}} damage) against {{pool_run}} on orb runs. <b>Total</b> is every pool tick a player took; <b>not orb running</b> is the avoidable part. <b>Per pull</b> is over the pulls the player was alive for the pool in.</p></div>
+  <p class="lede"><b>{{pool_avoid}}</b> avoidable ticks ({{pool_avoid_dmg}} damage), against {{pool_run}} on orb runs.</p>
+  <dl class="defs"><dt>Total damage</dt><dd>every pool tick a player took, orb runs included</dd><dt>Not orb running</dt><dd>the avoidable part: standing elsewhere would have saved it</dd><dt>Total per pull</dt><dd>over the pulls the player was alive for the pool in (<b>Pulls</b>); <b>Not orb running per pull</b> the same</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>After the Deluge at about 87 seconds the ground goes bad: Noxious Ground ticks from about 1:28 to 1:56 on anyone in it, {{pool_tick}} a tick.</li><li>Orbs often spawn in it, so a tick on an orb run is part of the job: carrying an orb, in the {{pool_pre}} seconds before picking one up, or the {{pool_post}} seconds after putting one down (slower classes, and stepping in to dodge an axe or an orb already down). Every other tick is avoidable.</li><li>Only pulls that reached the pool before a wipe, and only living players.</li></ul></details></div>
   <div class="tblwrap"><table id="t-pool"><thead><tr><th class="l">Player</th><th>Total damage</th><th>Total per pull</th><th>Not orb running</th><th class="l">Not orb running per pull</th><th>Ticks not orb running</th><th>Pulls</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Avoidable ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-pool"></table></div></details>
 </section>
 
 <section>
   <div class="head"><h2>Orb runners</h2>
-  <p><b>A carry</b> is one pick-up: Volatile Venom for a green orb, Mutagenic Venom for a purple Virulent Mutation. Counted up to the wipe. {{green}} green and {{purple}} purple carries over the night.</p></div>
+  <p class="lede"><b>{{green}}</b> green and <b>{{purple}}</b> purple carries over the night, counted up to the wipe.</p>
+  <dl class="defs"><dt>Green</dt><dd>one pick-up of a green orb (Volatile Venom)</dd><dt>Purple</dt><dd>one pick-up of a purple Virulent Mutation (Mutagenic Venom)</dd></dl></div>
   <div class="tblwrap"><table id="t-orbs"><thead><tr><th class="l">Player</th><th>Green</th><th>Purple</th><th>Total</th><th class="l">Pulls carried in</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Carries per pull, per player (green / purple)</summary><div class="tblwrap"><table class="hm" id="h-orbs"></table></div></details>
   <h3>The explosions, stages one and two</h3>
-  <p>A purple touching another orb puts 20 Venom Rupture stacks on everyone at once. {{contact_line}}</p>
+  <p class="lede">A purple touching another orb puts 20 Venom Rupture stacks on everyone at once. {{contact_line}}</p>
   <dl class="defs">
     <dt>Explosion</dt><dd>A Venom Rupture jump of {{explosion_stacks}}+ stacks, or any gain away from a frontal or the push. With no stacks out the log gives no count ({{explosions_small}} tonight): shown as &ldquo;–&rdquo;.</dd>
     <dt>Left at a Deluge</dt><dd>Within {{deluge_grace}}s of a Toxic Deluge cast with nobody carrying: a Mutation left on the ground. Lists every purple put down since the last Deluge still on the ground, who put it there and how long before.</dd>
@@ -121,20 +132,26 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <div class="tblwrap"><table id="t-ex"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">How</th><th>Stacks</th><th>Killed</th><th class="l">Contact</th><th class="l">Holding a purple</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Named in a contact, per player, all stages</summary><div class="tblwrap"><table id="t-named"><thead><tr><th class="l">Player</th><th>Only one named</th><th>With others</th><th>Purples carried</th><th>Greens carried</th><th>Per 100 purples</th><th class="l">Pulls</th></tr></thead><tbody></tbody></table></div></details>
   <h3>Orbs per frontal</h3>
-  <p>Each Sever detonates the orbs in it and puts one Venom Rupture stack per orb on the raid, so the stacks are the orb count. Columns are the Severs in order; a column of seven or more at the end (145&ndash;162s) is the push into stage two, where every orb left goes off at once. Explosions are not in this grid.</p>
+  <dl class="defs"><dt>1, 2, 3&hellip;</dt><dd>the Severs in order; a cell is the orbs that Sever set off. A column of seven or more at the end (145&ndash;162s) is the push into stage two, where every orb left goes off at once</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Sever detonates the orbs in it and puts one Venom Rupture stack per orb on the raid, so the stacks are the orb count.</li><li>Explosions are not in this grid.</li></ul></details>
   <div class="tblwrap"><table class="hm" id="h-sever"></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Guillotine soaks</h2>
-  <p>One player is marked, and the axe lands on them five seconds later; everyone it hits shares it. If too few are under it, it becomes Execution on the whole raid (a miss). Two per stage one, at 48s and 133s (stage three&rsquo;s Grim Guillotines have their own tab). {{g_windows}} soaks before a wipe, {{g_misses}} missed; the median soak had {{g_median_soak}} players and none with {{g_min_soak}} or more failed. Of the {{g_misses_all}} misses over the night, those after the wipe had started are a raid that had already fallen apart, not a cause.</p></div>
+  <p class="lede"><b>{{g_misses}} of {{g_windows}}</b> soaks before a wipe missed. The median soak had {{g_median_soak}} players, and none with {{g_min_soak}} or more failed.</p>
+  <dl class="defs"><dt>Soak</dt><dd>two per stage one, at 48s and 133s (stage three&rsquo;s Grim Guillotines have their own tab)</dd><dt>Marked</dt><dd>the axe lands on them five seconds later; everyone it hits shares it</dd><dt>Result</dt><dd>too few under it and it becomes Execution on the whole raid (a miss)</dd><dt>Landed</dt><dd>how far from the night&rsquo;s usual spot for the same axe; more than {{g_off_yd}} yards is out of position (see Where they landed)</dd><dt>Team absent</dt><dd>see Against the soak teams</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Of the {{g_misses_all}} misses over the night, those after the wipe had started are a raid that had already fallen apart, not a cause.</li></ul></details></div>
   <div class="tblwrap"><table id="t-g"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th>Landed</th><th class="l">Team absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
   <h3>Where they landed</h3>
-  <p>The hits carry no position, so each soaker is placed from their other hits around the landing; an axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it. <b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed (or two or more, when that makes three axes where four doesn&rsquo;t). An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams. {{g_off_n}} did before a wipe{{g_off_list}}.</p>
+  <p class="lede"><b>{{g_off_n}}</b> axes landed out of position before a wipe{{g_off_list}}.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The hits carry no position, so each soaker is placed from their other hits around the landing. An axe&rsquo;s spot is where its soakers stood (they stack within a few yards), or where the marked player stood when nobody soaked it.</li><li><b>Landed</b> is how far that is from the night&rsquo;s usual spot for the same axe: the median of the axes with {{g_spot_min}} or more soakers placed (or two or more, when that makes three axes where four doesn&rsquo;t).</li><li>An axe more than {{g_off_yd}} yards off it landed out of position and hit whoever it hit, so it is not checked against the soak teams.</li></ul></details>
   <figure><div class="legend" id="lg-gmap"></div><svg id="c-gmap" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>The platform from above in the log&rsquo;s own coordinates (it may be mirrored against the game): the box is the platform, from where the raid stood over the night, and the marks are every axe that landed. A cross is a miss, a ring an axe out of position; faded marks landed after the wipe started. The grey square is Zul&rsquo;jan at the axes.</figcaption></figure>
   <div id="plan-box">
   <h3>Against the soak teams</h3>
-  <p>Team 1 takes the first Guillotine of stage one, team 2 the second. The tanks join when they are free and are never counted as missing, and the marked player soaks whoever they are. <b>Absent</b> is a team member alive when the axe landed who was not under it; <b>dead</b> had already died; <b>had the debuff</b> is a team member still carrying the 100-second Guillotine debuff from soaking the earlier axe (marked for it, or joined it), so they could not soak this one and are not counted absent; <b>off-team</b> is a soak by someone on neither the team nor a tank. An axe the raid called out of position is not checked against the teams. Soaks after the wipe started are left out. {{plan_absent}} absences over {{plan_windows}} soaks.</p>
+  <p class="lede"><b>{{plan_absent}}</b> absences over {{plan_windows}} soaks.</p>
+  <dl class="defs"><dt>Team</dt><dd>team 1 takes the first Guillotine of stage one, team 2 the second</dd><dt>Absent</dt><dd>a team member alive when the axe landed who was not under it</dd><dt>Dead before</dt><dd>had already died</dd><dt>Had the debuff</dt><dd>still carrying the 100-second Guillotine debuff from soaking the earlier axe (marked for it, or joined it), so they could not soak this one; not counted absent</dd><dt>Off-team soaks</dt><dd>a soak by someone on neither the team nor a tank</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The tanks join when they are free and are never counted as missing, and the marked player soaks whoever they are.</li><li>An axe the raid called out of position is not checked against the teams.</li><li>Soaks after the wipe started are left out.</li></ul></details>
   <div class="tblwrap"><table id="t-plan"><thead><tr><th class="l">Player</th><th>Team</th><th>Soaked</th><th>Absent</th><th class="l">Absent on pulls</th><th>Dead before</th><th>Had the debuff</th><th>Off-team soaks</th></tr></thead><tbody></tbody></table></div>
   </div>
   <h3>Who soaked</h3>
@@ -143,7 +160,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Frontal deaths, stage one</h2>
-  <p>Deaths whose killing blow was Sever, before the wipe. {{f_deaths}} over the night across all stages, {{f_tank}} of them tanks; {{f_vuln}} of the tank deaths came with the previous frontal&rsquo;s vulnerability still on them. <b>Caught</b> counts a non-tank hit by a frontal at all.</p></div>
+  <p class="lede">Deaths whose killing blow was Sever, before the wipe. Over the night the frontals of all stages killed <b>{{f_deaths}}</b>: {{f_tank}} tanks, {{f_vuln}} of them with the previous frontal&rsquo;s vulnerability still on them.</p></div>
   <div class="tblwrap"><table id="t-f-P1"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">Player</th><th class="l">Frontal</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -154,51 +171,65 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Spinning axes, stage two</h2>
-  <p>Same rules as stage one, and a player being walked by Dreadmarch is not in control, so their ticks are dropped. Axes left from stage one keep spinning into the first forty-odd seconds; after that they are rare. {{ax2_ticks}} ticks, {{ax2_bouts}} axes, {{ax2_per_min}} per minute alive; {{ax2_first}}&times; the night average in the first half of the night, {{ax2_second}}&times; in the second.</p></div>
+  <p class="lede"><b>{{ax2_per_min}}</b> ticks per minute alive ({{ax2_ticks}} ticks, {{ax2_bouts}} axes): {{ax2_first}}&times; the night average in the first half of the night, {{ax2_second}}&times; in the second.</p>
+  <dl class="defs"><dt>vs night</dt><dd>against the night&rsquo;s average for the same seconds of the stage: 1.0 is average</dd><dt>Axe deaths</dt><dd>killed by an axe / killed by something else with an axe hit in the {{axe_death_s}} seconds before</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Same rules as stage one.</li><li>A player being walked by Dreadmarch is not in control, so their ticks are dropped.</li><li>Axes left from stage one keep spinning into the first forty-odd seconds; after that they are rare.</li></ul></details></div>
   <figure><div class="legend"><span><i style="background:var(--s2)"></i>ticks per minute alive</span><span><i style="background:var(--ink);height:3px"></i>night average for the same seconds</span></div><svg id="c-ax-P2"></svg></figure>
-  <p id="axd-P2"></p>
+  <p class="lede" id="axd-P2"></p>
   <div class="tblwrap"><table id="t-ax-P2"><thead><tr><th class="l">Player</th><th>Ticks</th><th>Axes eaten</th><th>Min alive</th><th>Ticks / min</th><th>Axes / min</th><th>vs night</th><th>First half</th><th>Second half</th><th>Damage</th><th>Axe deaths</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap" open><summary>Ticks per pull, per player</summary><div class="tblwrap"><table class="hm" id="h-ax-P2"></table></div></details>
 </section>
 
 <section>
   <div class="head"><h2>The shield burn</h2>
-  <p>Malacrass puts up Veil of Twilight, a {{veil_shield}} absorb, and channels Eternal Nightfall. Break the absorb and the channel stops; if not, the cast finishes about seventeen seconds in and kills most of the raid. {{veils_broken}} of {{veils}} broken in stage two (fastest {{veil_fastest}}s, slowest {{veil_slowest}}s); the closest miss was {{veil_closest}}. Shields that went up after the wipe had started are left out. <b>Into the shield</b> is every hit on Malacrass while it was up, absorbed or not; pets bill to their owner.</p></div>
+  <p class="lede"><b>{{veils_broken}} of {{veils}}</b> shields broken in stage two (fastest {{veil_fastest}}s, slowest {{veil_slowest}}s). The closest miss was {{veil_closest}}.</p>
+  <dl class="defs"><dt>Shield</dt><dd>Veil of Twilight, a {{veil_shield}} absorb, while Malacrass channels Eternal Nightfall</dd><dt>Result</dt><dd>break the absorb and the channel stops; if not, the cast finishes about seventeen seconds in and kills most of the raid</dd><dt>Of the shield</dt><dd>how much of a full shield was taken off</dd><dt>Most into it</dt><dd>every hit on Malacrass while the shield was up, absorbed or not; pets bill to their owner</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Shields that went up after the wipe had started are left out.</li></ul></details></div>
   <div class="tblwrap"><table id="t-veil"><thead><tr><th class="l">Pull</th><th>Shield</th><th>Stage</th><th>Up at</th><th>Seconds</th><th class="l">Result</th><th>Of the shield</th><th>Alive</th><th>Deaths</th><th class="l">Most into it</th></tr></thead><tbody></tbody></table></div>
   <h3>Into the shield, per player</h3>
-  <p>Stages two and three together. Only pulls a player spent in a damage or tank spec count here; a healer&rsquo;s stray damage is not a share of the burn. The spec is read per pull, so anyone who swapped mid-night counts only for their damage pulls, and the swap is noted by their name.</p>
+  <p class="lede">Stages two and three together, pulls played in a damage or tank spec only.</p>
+  <dl class="defs"><dt>Total</dt><dd>every hit on Malacrass while a shield was up, absorbed or not</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A healer&rsquo;s stray damage is not a share of the burn.</li><li>The spec is read per pull, so anyone who swapped mid-night counts only for their damage pulls, and the swap is noted by their name.</li></ul></details>
   <div class="tblwrap"><table id="t-veilp"><thead><tr><th class="l">Player</th><th>Total</th><th>Shields</th><th>Per shield</th><th class="l">Share</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>The Soulcoiler</h2>
-  <p>Each Spiritcackle calls one Spiteful Soulcoiler behind a two-stack Spirit Shield (99% less damage taken) that only overlapping Gloombombs strip. {{adds_killed}} of {{adds}} in stage two before a wipe died, median {{add_ttk}}s from the call. <b>Shield</b> is how long its Spirit Shield held, <b>after strip</b> is how long it lived once the shield was gone.</p></div>
+  <p class="lede">Each Spiritcackle calls one Spiteful Soulcoiler. <b>{{adds_killed}} of {{adds}}</b> in stage two before a wipe died, a median {{add_ttk}}s from the call.</p>
+  <dl class="defs"><dt>Shield</dt><dd>how long its Spirit Shield held: two stacks, 99% less damage taken, stripped only by overlapping Gloombombs</dd><dt>After strip</dt><dd>how long it lived once the shield was gone</dd></dl></div>
   <div class="tblwrap"><table id="t-adds"><thead><tr><th class="l">Pull</th><th>Add</th><th>Called</th><th>Shield</th><th>After strip</th><th>Dead at</th><th class="l">Most into it</th></tr></thead><tbody></tbody></table></div>
   <h3>Damage into the Soulcoiler, per player</h3>
-  <p>Stages two and three together. As with the shield, only pulls played in a damage or tank spec count.</p>
+  <p class="lede">Stages two and three together; as with the shield, pulls played in a damage or tank spec only.</p>
   <div class="tblwrap"><table id="t-addp"><thead><tr><th class="l">Player</th><th>Total</th><th>While shielded</th><th>After strip</th><th>Adds</th><th class="l">Share</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Frontal deaths, stage two</h2>
-  <p>Deaths to Soul Sever, before the wipe.</p></div>
+  <p class="lede">Deaths to Soul Sever, before the wipe.</p></div>
   <div class="tblwrap"><table id="t-f-P2"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">Player</th><th class="l">Frontal</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
   <h3>Non-tanks caught by a frontal, all stages</h3>
+  <p class="lede">A non-tank hit by a frontal at all counts as caught.</p>
   <div class="tblwrap"><table id="t-caught"><thead><tr><th class="l">Player</th><th>Sever</th><th>Soul Sever</th><th>Blighted Sever</th><th>Total</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Gloombomb and the souls</h2>
-  <p>Gloombomb marks four players; five seconds later each one explodes on everyone near them. Anyone it hits, and anyone a Soul Sever or Blighted Sever hits, is Gravebound: three souls to collect, each one costing health as it is picked up, and whatever is still out after {{gb_secs}} seconds kills. Stage two, the intermission and stage three together, before the wipe. {{gb_bombs}} Gloombombs went off ({{gb_marks}} marked players). Besides their own targets they hit {{gb_by}} other players ({{gb_by_per}} a Gloombomb; {{gb_by_bombs}} of them hit someone), and {{gb_double}} times a marked player took a second bomb on top of their own, for six souls. The frontals hit {{gb_fr}} players besides the tank.</p></div>
+  <p class="lede"><b>{{gb_bombs}}</b> Gloombombs went off ({{gb_marks}} marked players) and hit {{gb_by}} other players besides their own targets ({{gb_by_per}} a Gloombomb; {{gb_by_bombs}} of them hit someone). A marked player took a second bomb on top of their own {{gb_double}} times, and the frontals hit {{gb_fr}} players besides the tank.</p>
+  <dl class="defs"><dt>Gloombomb</dt><dd>marks four players; five seconds later each one explodes on everyone near them</dd><dt>Gravebound</dt><dd>anyone a Gloombomb, Soul Sever or Blighted Sever hits: three souls to collect, each one costing health as it is picked up. Whatever is still out after {{gb_secs}} seconds kills</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Stage two, the intermission and stage three together, before the wipe.</li><li>A second bomb on top of their own gives a marked player six souls.</li></ul></details></div>
   <h3>Avoidable hits, per player</h3>
-  <p>The marked player can&rsquo;t dodge their own bomb, and the tank can&rsquo;t dodge the frontal; the rest of these could have been. <b>Per 10 casts</b> is against the Gloombombs and frontals cast while the player was alive, so a night that gets further isn&rsquo;t read as worse. If a frontal hit no tank, whoever it hit first was its target. <b>Second bomb</b> is kept out of the avoidable count: stacking bombs on the Soulcoiler strips its shield, so it may be the plan. Hits are read off Gravebound going on, so a hit that was immuned or absorbed still counts: it still left souls.</p>
+  <p class="lede"><b>{{gb_avoid}}</b> hits that could have been dodged, before the wipe.</p>
+  <dl class="defs"><dt>Marked</dt><dd>their own bomb: the marked player can&rsquo;t dodge it</dd><dt>Soul Sever, not tank</dt><dd>the tank can&rsquo;t dodge the frontal; the rest could have. Blighted Sever the same</dd><dt>Avoidable</dt><dd>bombs not marked plus frontals not tank</dd><dt>Casts alive for</dt><dd>the Gloombombs and frontals cast while the player was alive</dd><dt>Per 10 casts</dt><dd>avoidable hits against those casts, so a night that gets further isn&rsquo;t read as worse</dd><dt>Second bomb</dt><dd>kept out of the avoidable count: stacking bombs on the Soulcoiler strips its shield, so it may be the plan</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>If a frontal hit no tank, whoever it hit first was its target.</li><li>Hits are read off Gravebound going on, so a hit that was immuned or absorbed still counts: it still left souls.</li></ul></details>
   <div class="tblwrap"><table id="t-gb-p"><thead><tr><th class="l">Player</th><th>Marked</th><th>Bomb, not marked</th><th>Soul Sever, not tank</th><th>Blighted Sever, not tank</th><th>Avoidable</th><th>Casts alive for</th><th>Per 10 casts</th><th>Second bomb</th></tr></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Every Gloombomb</summary><div class="tblwrap"><table id="t-gb"><thead><tr><th class="l">Pull</th><th>Time</th><th>Stage</th><th class="l">Marked</th><th class="l">Also hit</th><th class="l">Second bomb</th></tr></thead><tbody></tbody></table></div></details>
   <h3>The souls</h3>
-  <p>{{gb_sets}} sets of souls before the wipe, {{gb_collected}} collected in full. {{gb_left}} players died to souls left out, and {{gb_left_surv}} more lived through that hit on Restitution (the Holy Priest cheat death); {{gb_collecting}} died on a pickup, and {{gb_holding}} died to something else with souls still out. <b>Souls</b> is three a hit, six for two at once.</p>
+  <p class="lede"><b>{{gb_collected}} of {{gb_sets}}</b> sets of souls before the wipe were collected in full. {{gb_left}} players died to souls left out ({{gb_left_surv}} more lived through it), {{gb_collecting}} died on a pickup and {{gb_holding}} to something else with souls still out.</p>
+  <dl class="defs"><dt>Souls</dt><dd>three a hit, six for two at once</dd><dt>Lived through it</dt><dd>souls left out, but the player lived through that hit on Restitution (the Holy Priest cheat death)</dd><dt>Died holding souls</dt><dd>died to something else with souls still out</dd></dl>
   <div class="tblwrap"><table id="t-gb-s"><thead><tr><th class="l">Player</th><th>Sets</th><th>Souls</th><th>Collected</th><th>All collected</th><th>Died, souls left</th><th>Lived through it</th><th>Died collecting</th><th>Died holding souls</th></tr></thead><tbody></tbody></table></div>
   <h3>Every set not collected in full</h3>
-  <p>Sets cut short by the wipe are left out, as are hits that killed outright. <b>Health</b> on a pickup death is what the player had going into that pickup.</p>
+  <dl class="defs"><dt>How it ended</dt><dd>on a pickup death, the health shown is what the player had going into that pickup</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Sets cut short by the wipe are left out, as are hits that killed outright.</li></ul></details>
   <div class="tblwrap"><table id="t-gb-d"><thead><tr><th class="l">Pull</th><th>Time</th><th>Stage</th><th class="l">Player</th><th class="l">From</th><th>Collected</th><th class="l">How it ended</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -210,15 +241,16 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Zul&rsquo;jan comes back</h2>
-  <p>When stage two ends, Zul&rsquo;jan is raised on 1 HP and Malacrass hides behind Deathguard. Ghastly Regeneration heals Zul&rsquo;jan 2% of his health a second, {{int_regen_pct}}% over the {{int_secs}}-second intermission, and the raid&rsquo;s damage is all that holds him down. Whatever he has when it ends is what he starts stage three with. {{int_pulls}} pulls got here; {{int_clean}} were played out, and Zul&rsquo;jan went into stage three on {{int_z_best}}&ndash;{{int_z_worst}}%.</p>
-  <p>All through the intermission <b>Fragments of Malacrass</b> walk at Zul&rsquo;jan. <b>Blocked</b>: body-block one and it is gone, at the cost of a Spirit Erasure hit on every living player (and a stack of the debuff). <b>Missed</b>: one that reaches him casts Reclaim Essence, which heals Zul&rsquo;jan 10% of his health and Malacrass {{int_m_pct}}% of his. About {{int_fragments_each}} fragments came per intermission; {{int_missed}} got through over the night. At the raid&rsquo;s median {{int_dps}} damage per second into Zul&rsquo;jan, <b>one missed fragment undoes {{int_missed_secs}} seconds of the whole raid&rsquo;s damage</b>. Spirit Erasure comes from Malacrass and hits everyone the same, so the log can&rsquo;t say who blocked a fragment or whose lane one came through.</p></div>
+  <p class="lede">{{int_pulls}} pulls got here and {{int_clean}} were played out; Zul&rsquo;jan went into stage three on <b>{{int_z_best}}&ndash;{{int_z_worst}}%</b>. At the raid&rsquo;s median {{int_dps}} damage per second into him, <b>one missed fragment undoes {{int_missed_secs}} seconds of the whole raid&rsquo;s damage</b>; missed over the night: {{int_missed}}.</p>
+  <dl class="defs"><dt>Lust</dt><dd>seconds from the start of the intermission; Zul&rsquo;jan sits on 1 HP for the first four or so</dd><dt>Raid damage</dt><dd>as a share of Zul&rsquo;jan&rsquo;s health; it is all that holds him down</dd><dt>Regen</dt><dd>Ghastly Regeneration heals him 2% of his health a second, {{int_regen_pct}}% over the {{int_secs}}-second intermission; a share of his health</dd><dt>Blocked</dt><dd>a Fragment of Malacrass body-blocked: it is gone, at the cost of a Spirit Erasure hit on every living player (and a stack of the debuff)</dd><dt>Missed</dt><dd>one that reached him and cast Reclaim Essence: Zul&rsquo;jan healed 10% of his health and Malacrass {{int_m_pct}}% of his</dd><dt>Zul&rsquo;jan into P3</dt><dd>whatever he has when the intermission ends is what he starts stage three with</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>When stage two ends, Zul&rsquo;jan is raised on 1 HP and Malacrass hides behind Deathguard. Fragments of Malacrass walk at Zul&rsquo;jan all through the intermission, about {{int_fragments_each}} per intermission.</li><li>Regen plus missed fragments minus raid damage comes to his health at the handover, to within about half a percent.</li><li>Spirit Erasure comes from Malacrass and hits everyone the same, so the log can&rsquo;t say who blocked a fragment or whose lane one came through.</li></ul></details></div>
   <figure><div class="legend" id="lg-int"></div><svg id="c-int"></svg><figcaption>Zul&rsquo;jan&rsquo;s health through each intermission, from the hit points on the raid&rsquo;s hits. A red dot is a fragment that reached him (+10%) before a wipe; grey ticks along the bottom are fragments blocked. Pulls whose wipe had started by the end of the intermission are dashed.</figcaption></figure>
-  <div class="tblwrap"><table id="t-int"><thead><tr><th class="l">Pull</th><th>Started</th><th>Alive</th><th>Lust</th><th>Raid damage</th><th>Regen</th><th>Blocked</th><th>Missed</th><th>Max Erasure</th><th>Deaths</th><th>Zul&rsquo;jan into P3</th><th>Malacrass into P3</th><th class="l">Most into Zul&rsquo;jan</th></tr></thead><tbody></tbody></table></div>
-  <p class="muted sm"><b>Raid damage</b> and <b>Regen</b> are shares of Zul&rsquo;jan&rsquo;s health. Regen plus missed fragments minus raid damage comes to his health at the handover, to within about half a percent. <b>Lust</b> is seconds from the start of the intermission; Zul&rsquo;jan sits on 1 HP for the first four or so.</p>
-  <h3>The fragments that got through</h3>
+  <div class="tblwrap"><table id="t-int"><thead><tr><th class="l">Pull</th><th>Started</th><th>Alive</th><th>Lust</th><th>Raid damage</th><th>Regen</th><th>Blocked</th><th>Missed</th><th>Max Erasure</th><th>Deaths</th><th>Zul&rsquo;jan into P3</th><th>Malacrass into P3</th><th class="l">Most into Zul&rsquo;jan</th></tr></thead><tbody></tbody></table></div>  <h3>The fragments that got through</h3>
   <div class="tblwrap"><table id="t-reclaim"><thead><tr><th class="l">Pull</th><th>Into the intermission</th><th>Zul&rsquo;jan healed</th><th>Malacrass healed</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
   <h3>Damage into Zul&rsquo;jan in the intermission, per player</h3>
-  <p>Only intermissions played out before a wipe, and only pulls in a damage or tank spec; pets bill to their owner. <b>Average</b> is the total over the intermissions a player was alive and dealing damage in (a healer&rsquo;s don&rsquo;t count, nor a swapped player&rsquo;s healing ones); <b>DPS</b> is per second alive in the intermission. Pick a pull to see that intermission alone; its <b>share</b> is of that pull&rsquo;s raid damage into Zul&rsquo;jan. <b>Best theoretical</b> puts every player&rsquo;s best intermission into one: {{int_best_dmg}}, {{int_best_pct}}% of Zul&rsquo;jan&rsquo;s health, against {{int_real_pct}}% on the best real one (pull {{int_real_pull}}). With no fragment missed he would go into stage three on {{int_best_z}}% instead of {{int_real_z}}%.</p>
+  <p class="lede">Every player&rsquo;s best intermission put into one comes to <b>{{int_best_dmg}}</b>, {{int_best_pct}}% of Zul&rsquo;jan&rsquo;s health, against {{int_real_pct}}% on the best real one (pull {{int_real_pull}}). With no fragment missed he would go into stage three on {{int_best_z}}% instead of {{int_real_z}}%.</p>
+  <dl class="defs"><dt>Average</dt><dd>the total over the intermissions a player was alive and dealing damage in (a healer&rsquo;s don&rsquo;t count, nor a swapped player&rsquo;s healing ones)</dd><dt>DPS</dt><dd>per second alive in the intermission</dd><dt>Share</dt><dd>pick a pull to see that intermission alone; its share is of that pull&rsquo;s raid damage into Zul&rsquo;jan</dd><dt>Best theoretical</dt><dd>every player&rsquo;s best intermission put into one</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Only intermissions played out before a wipe, and only pulls in a damage or tank spec.</li><li>Pets bill to their owner.</li></ul></details>
   <div class="chips" id="intp-pick"></div>
   <div class="tblwrap"><table id="t-intp"><thead></thead><tbody></tbody></table></div>
   <details class="lgwrap"><summary>Damage into Zul&rsquo;jan per intermission, per player</summary><div class="tblwrap"><table class="hm" id="h-intp"></table></div></details>
@@ -232,8 +264,9 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Both bosses, pull by pull</h2>
-  <p>Zul&rsquo;jan and Malacrass fight together, and they are Soulbound: one dying alone enrages the other, so the kill needs both low together. {{p3_pulls}} pulls got to stage three before their wipe started; they played a median {{p3_secs}} seconds of it, the longest {{p3_longest}}. Zul&rsquo;jan came in on {{p3_z_in}}% (the intermission decides that) and Malacrass on about {{p3_m_in}}%. {{p3_best}}</p>
-  <p>Health is read off the raid&rsquo;s hits on each boss. Along the top are the Blighted Severs (with the orbs each set off), the Grim Guillotines, the shields and the Soulcoilers; along the bottom, every death. Pick a pull; the table below has them all, with each boss&rsquo;s health when the wipe started (or at the kill).</p></div>
+  <p class="lede"><b>{{p3_pulls}}</b> pulls got to stage three before their wipe started and played a median {{p3_secs}} seconds of it, the longest {{p3_longest}}. {{p3_best}}</p>
+  <dl class="defs"><dt>Zul&rsquo;jan in</dt><dd>{{p3_z_in}}% tonight; the intermission decides it</dd><dt>Malacrass in</dt><dd>about {{p3_m_in}}%</dd><dt>Zul&rsquo;jan at the end</dt><dd>his health when the wipe started, or at the kill; <b>Malacrass at the end</b> the same</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Zul&rsquo;jan and Malacrass fight together, and they are Soulbound: one dying alone enrages the other, so the kill needs both low together.</li><li>Health is read off the raid&rsquo;s hits on each boss.</li><li>In the chart, along the top are the Blighted Severs (with the orbs each set off), the Grim Guillotines, the shields and the Soulcoilers; along the bottom, every death. Pick a pull; the table below has them all.</li></ul></details></div>
   <div class="chips" id="p3-pick"></div>
   <figure><div class="legend" id="lg-p3"></div><svg id="c-p3"></svg></figure>
   <div class="tblwrap"><table id="t-p3"><thead><tr><th class="l">Pull</th><th>Stage three at</th><th>Played</th><th>Zul&rsquo;jan in</th><th>Zul&rsquo;jan at the end</th><th>Malacrass in</th><th>Malacrass at the end</th><th>Deaths</th><th class="l">What ended it</th></tr></thead><tbody></tbody></table></div>
@@ -241,13 +274,16 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Deaths in stage three</h2>
-  <p>Every death in stage three before its pull&rsquo;s wipe, by mechanic, with the orbs split by ability since they are most of it: <b>Venom Rupture</b> is the stacks every orb a frontal sets off puts on the whole raid, <b>Coalesced Venom</b> the ticking damage of carrying a green orb. {{p3_deaths}} deaths before a wipe, {{p3_orb_deaths}} of them to the orbs; the most common was {{p3_top}}, {{p3_top_n}}.</p></div>
+  <p class="lede"><b>{{p3_deaths}}</b> deaths in stage three before a wipe, {{p3_orb_deaths}} of them to the orbs. The most common was {{p3_top}}: {{p3_top_n}}.</p>
+  <dl class="defs"><dt>Mechanic</dt><dd>the orbs are split by ability, since they are most of it</dd><dt>Orbs and venom: Venom Rupture</dt><dd>the stacks every orb a frontal sets off puts on the whole raid</dd><dt>Orbs and venom: Coalesced Venom</dt><dd>the ticking damage of carrying a green orb</dd></dl></div>
   <div class="tblwrap"><table id="t-p3d"><thead><tr><th class="l">Mechanic</th><th>Deaths</th><th>Pulls</th><th class="l">Who</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Orbs per Blighted Sever</h2>
-  <p>As in stage one, each orb in the frontal goes off and puts a stack of Venom Rupture on the raid; the number is the stack jump. {{p3_severs}} Blighted Severs before a wipe, a median {{p3_sever_med}} orbs and at most {{p3_sever_max}}. A <b>&dagger;</b> is someone dying to Venom Rupture inside {{p3_rup_s}} seconds of it: {{p3_rup_deaths}} over the night.</p></div>
+  <p class="lede"><b>{{p3_severs}}</b> Blighted Severs before a wipe, a median {{p3_sever_med}} orbs each and at most {{p3_sever_max}}. {{p3_rup_deaths}} Venom Rupture deaths over the night came right after one.</p>
+  <dl class="defs"><dt>1, 2, 3&hellip;</dt><dd>the Blighted Severs in order; a cell is the orbs it set off</dd><dt>&dagger;</dt><dd>someone dying to Venom Rupture inside {{p3_rup_s}} seconds of it</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>As in stage one, each orb in the frontal goes off and puts a stack of Venom Rupture on the raid; the number is the stack jump.</li></ul></details></div>
   <details class="lgwrap" open><summary>Orbs per Blighted Sever, per pull</summary><div class="tblwrap"><table class="hm" id="h-sever3"></table></div></details>
   <h3>Purple explosions in stage three</h3>
   <div class="tblwrap"><table id="t-ex3"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">How</th><th>Stacks</th><th>Killed</th><th class="l">Contact</th><th class="l">Holding a purple</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
@@ -255,12 +291,15 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Grim Guillotines</h2>
-  <p>Three in stage three, at about 24, 89 and 189 seconds into it; a miss is Grim Execution on the raid, and the zone it leaves, Death&rsquo;s Embrace, lands six seconds later where the axe fell. {{g3_windows}} before a wipe, {{g3_misses}} missed. An axe more than {{g_off_yd}} yards off its usual spot landed out of position and is not checked against the groups; {{g3_off_n}} did before a wipe{{g3_off_list}}.</p></div>
+  <p class="lede"><b>{{g3_misses}} of {{g3_windows}}</b> Grim Guillotines before a wipe missed, and {{g3_off_n}} landed out of position{{g3_off_list}}.</p>
+  <dl class="defs"><dt>Soak</dt><dd>three in stage three, at about 24, 89 and 189 seconds into it</dd><dt>Result</dt><dd>a miss is Grim Execution on the raid, and the zone it leaves, Death&rsquo;s Embrace, lands six seconds later where the axe fell</dd><dt>Landed</dt><dd>more than {{g_off_yd}} yards off its usual spot is out of position, and not checked against the groups</dd></dl></div>
   <div class="tblwrap"><table id="t-g3"><thead><tr><th class="l">Pull</th><th class="l">Soak</th><th>Time</th><th>Soakers</th><th>Alive</th><th class="l">Marked</th><th class="l">Result</th><th>Landed</th><th class="l">Group absent</th><th class="l">Died to it</th></tr></thead><tbody></tbody></table></div>
   <figure><div class="legend" id="lg-gmap3"></div><svg id="c-gmap3" style="max-width:560px;min-width:0;margin:0 auto"></svg><figcaption>Where each Grim landed, as on the stage-one map: a cross is a miss, a ring an axe out of position. The outlined square is Zul&rsquo;jan at the axes.</figcaption></figure>
   <div id="plan-box3">
   <h3>Against the soak groups</h3>
-  <p>The Grims take the stage-one teams in turn (team 1, team 2, team 1) unless the night switched groups.{{plan_grim}} <b>Group</b> lists every group a player was in, in order. The rest reads as on stage one. {{plan3_absent}} absences over {{plan3_windows}} soaks.</p>
+  <p class="lede"><b>{{plan3_absent}}</b> absences over {{plan3_windows}} soaks.</p>
+  <dl class="defs"><dt>Group</dt><dd>every group a player was in, in order</dd><dt>Absent</dt><dd>a group member alive when the axe landed who was not under it</dd><dt>Had the debuff</dt><dd>still carrying the debuff from an earlier axe, so not counted absent</dd><dt>Off-group soaks</dt><dd>a soak by someone on neither the group nor a tank</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The Grims take the stage-one teams in turn (team 1, team 2, team 1) unless the night switched groups.{{plan_grim}}</li><li>The rest reads as on stage one.</li></ul></details>
   <div class="tblwrap"><table id="t-plan3"><thead><tr><th class="l">Player</th><th class="l">Group</th><th>Soaked</th><th>Absent</th><th class="l">Absent on pulls</th><th>Dead before</th><th>Had the debuff</th><th>Off-group soaks</th></tr></thead><tbody></tbody></table></div>
   </div>
   <h3>Who soaked</h3>
@@ -269,14 +308,15 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
 
 <section>
   <div class="head"><h2>Shields and Soulcoilers in stage three</h2>
-  <p>Malacrass keeps casting Veil of Twilight and Spiritcackle in stage three, read the same way as in stage two. {{veils3_broken}} of {{veils3}} shields broken and {{veils3_resolved}} went off; {{adds3_killed}} of {{adds3}} Soulcoilers killed. Per-player damage into both is on the stage-two tab.</p></div>
+  <p class="lede"><b>{{veils3_broken}} of {{veils3}}</b> shields broken and {{veils3_resolved}} went off; {{adds3_killed}} of {{adds3}} Soulcoilers killed. Per-player damage into both is on the stage-two tab.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Malacrass keeps casting Veil of Twilight and Spiritcackle in stage three, read the same way as in stage two.</li></ul></details></div>
   <div class="tblwrap"><table id="t-veil3"><thead><tr><th class="l">Pull</th><th>Shield</th><th>Stage</th><th>Up at</th><th>Seconds</th><th class="l">Result</th><th>Of the shield</th><th>Alive</th><th>Deaths</th><th class="l">Most into it</th></tr></thead><tbody></tbody></table></div>
   <div class="tblwrap"><table id="t-adds3"><thead><tr><th class="l">Pull</th><th>Add</th><th>Called</th><th>Shield</th><th>After strip</th><th>Dead at</th><th class="l">Most into it</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Blighted Sever deaths</h2>
-  <p>Deaths whose killing blow was Blighted Sever, stage three&rsquo;s frontal, before the wipe.</p></div>
+  <p class="lede">Deaths whose killing blow was Blighted Sever, stage three&rsquo;s frontal, before the wipe.</p></div>
   <div class="tblwrap"><table id="t-f-P3"><thead><tr><th class="l">Pull</th><th>Time</th><th class="l">Player</th><th class="l">Frontal</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
@@ -395,7 +435,7 @@ function heat(id,rows,cols,cell,total){
     <td${idxCls(r.index)}>${f2(r.index)}</td><td${idxCls(r.first_half)}>${f2(r.first_half)}</td><td${idxCls(r.second_half)}>${f2(r.second_half)}</td><td>${M(r.dmg)}</td><td${(X.players[r.name]||{}).killed?' class="neg"':''}>${axd(r.name)}</td></tr>`).join(''),'No axes.',11);
   // deaths with the axes in them: killed by one, or an axe hit in the seconds before
   const ad=document.getElementById('axd-'+ph);
-  if(ad)ad.innerHTML=`<b>Deaths with the axes in them:</b> ${X.killed} killed by an axe, and ${X.with} more by something else with an axe hit in the ${D.axe_death_s} seconds before (a poison tick on top of the axes, say): ${X.killed+X.with} of the ${X.deaths} deaths in this stage before a wipe. <b>Axe deaths</b> in the table is the two per player: killed by one / with an axe hit before.`;
+  if(ad)ad.innerHTML=`<b>${X.killed+X.with} of the ${X.deaths}</b> deaths in this stage before a wipe had the axes in them: ${X.killed} killed by an axe, and ${X.with} more by something else with an axe hit in the ${D.axe_death_s} seconds before (a poison tick on top of the axes, say).`;
   const cols=A.pulls.map(p=>p.pull);
   heat('h-ax-'+ph,A.players,cols,(r,c)=>{const v=r.by_pull[c];if(!v)return '<td class="muted">·</td>';
     const [t,b,al,ex]=v;const k=ex?t/ex:0;const a=Math.min(.85,k/3);

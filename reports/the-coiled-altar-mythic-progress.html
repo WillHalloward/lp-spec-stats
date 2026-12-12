@@ -136,7 +136,24 @@ tbody tr:hover td:first-child{background:var(--surface-2)}
 #t-glob td,#t-glob th{padding-left:6px;padding-right:6px}
 td.cellwrap{white-space:normal;min-width:220px}
 .pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;color:var(--ink-2)}
+/* no sideways scroll at 1920 (CLAUDE.md): the causes table wraps its text columns */
+#t-causes td{white-space:normal}
+#t-causes .pill{white-space:normal}
+#t-grid td,#t-grid th{padding-left:2px;padding-right:2px}
+#t-grid td.c{min-width:48px;white-space:normal}
 .bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
+/* section heads: result, column key, how it's counted (CLAUDE.md) */
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
+/* a head part-way down a section, over its next chart or table */
+.subhead{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 
 .hm td{padding:4px 6px;text-align:center;font-size:11px;min-width:54px;font-variant-numeric:tabular-nums}
 .hm th{padding:6px 6px;text-align:center;font-size:11px}
@@ -191,45 +208,57 @@ td.cellwrap{white-space:normal;min-width:220px}
 
 <section>
   <div class="head"><h2>Every pull</h2>
-  <p>One bar per pull, a row per night, in the order they were pulled. Height is how long the pull lived before its wipe started; colour is the furthest stage it reached. Quick resets are left out. Hover for what ended it.</p></div>
+  <p class="lede">One bar per pull, a row per night, in the order they were pulled. Hover for what ended it.</p>
+  <dl class="defs"><dt>Height</dt><dd>how long the pull lived before its wipe started</dd><dt>Colour</dt><dd>the furthest stage it reached</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Quick resets are left out.</li></ul></details></div>
   <figure><div class="legend" id="lg-pulls"></div><svg id="c-pulls"></svg></figure>
 </section>
 
 <section>
   <div class="head"><h2>How far the pulls got</h2>
-  <p>The share of each night&rsquo;s pulls still alive past each point of the fight, before its wipe started: past the opening orbs, past each Guillotine of stage one (48s and 133s), into stage two, through the first shield, into the intermission and into stage three. Where a night&rsquo;s bar drops sharply is the wall that night. Quick resets are left out.</p></div>
+  <p class="lede">6 Dec: <b>89%</b> of pulls into stage three, against 3% on 19 Nov. Where a night&rsquo;s line drops sharply is the wall that night.</p>
+  <dl class="defs"><dt>Checkpoint</dt><dd>past the opening orbs, past each Guillotine of stage one (48s and 133s), into stage two, through the first shield, into the intermission and into stage three</dd><dt>Cell</dt><dd>the share of that night&rsquo;s pulls still alive past the checkpoint, before its wipe started</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Quick resets are left out.</li></ul></details></div>
   <figure><div class="legend" id="lg-fun"></div><svg id="c-fun"></svg></figure>
   <div class="tblwrap"><table class="hm" id="t-fun"><thead></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Night by night</h2>
-  <p>Every number is a rate where the size of the night would otherwise decide it: per pull, per minute of the stage played before the wipe, or per window. The small arrow is the change from the night before, green where that is better and red where it is worse. Only what happened before each wipe counts.</p></div>
+  <dl class="defs"><dt>&#x25B2; &#x25BC;</dt><dd>the change from the night before, green where that is better and red where it is worse</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every number is a rate where the size of the night would otherwise decide it: per pull, per minute of the stage played before the wipe, or per window.</li><li>Only what happened before each wipe counts.</li></ul></details></div>
   <div class="tblwrap"><table class="cmp" id="t-cmp"><thead></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>What ended the pulls</h2>
-  <p>Each wipe&rsquo;s cause, as on the night pages: what killed the raid in the first eight seconds after the wipe started, with a purple explosion or a missed Guillotine named outright when it did most of that killing, <b>called reset</b> for a wipe that opens with the raid jumping off (the rows under it are what each was called for: the last thing that killed people before the jump), <b>Wail of Terror got through</b> for one within half a minute of a raid-wide fear, and <b>bled out</b> for one that started with eight or more dead, or four or more with no battle res ready. Shares are of that night&rsquo;s wipes.</p></div>
+  <p class="lede">6 Dec: <b>50%</b> of wipes to a purple explosion, against 31% on 19 Nov.</p>
+  <dl class="defs"><dt>Cause</dt><dd>as on the night pages: what killed the raid in the first eight seconds after the wipe started</dd><dt>Called reset</dt><dd>a wipe that opens with the raid jumping off. The rows under it are what each was called for: the last thing that killed people before the jump</dd><dt>Wail of Terror got through</dt><dd>a wipe within half a minute of a raid-wide fear</dd><dt>Bled out</dt><dd>a wipe that started with eight or more dead, or four or more with no battle res ready</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A purple explosion or a missed Guillotine is named outright when it did most of the killing in those eight seconds.</li><li>Shares are of that night&rsquo;s wipes.</li></ul></details></div>
   <figure><div class="legend" id="lg-wc"></div><svg id="c-wc"></svg></figure>
   <div class="tblwrap"><table class="hm" id="t-wc"><thead></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Deaths before the wipe</h2>
-  <p>Every death before its pull&rsquo;s wipe started, by mechanic, per ten pulls so the nights compare. Darker is more. Falls with no killing blow are split into Dreadmarch, ghost catch, the handover knockback and a plain fall.</p></div>
+  <p class="lede">6 Dec: <b>2.6</b> deaths before the wipe per pull, against 4.4 on 19 Nov.</p>
+  <dl class="defs"><dt>Cell</dt><dd>deaths per ten pulls, so the nights compare (the small number is the count). Darker is more</dd><dt>Mechanic</dt><dd>falls with no killing blow are split into Dreadmarch, ghost catch, the handover knockback and a plain fall</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every death before its pull&rsquo;s wipe started.</li></ul></details></div>
   <div class="tblwrap"><table class="hm" id="t-pre"><thead></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Explosions per orb carried</h2>
-  <p>How often a player&rsquo;s orb was at the contact of a purple explosion before a wipe, against how many orbs they carried, over all 8 nights. The purple runners carry most of the purples, so the raw count mostly measures that; the rate per hundred purples is the comparison. <b>Alone</b> named only them; <b>with others</b> shared the contact (an orb put down in someone&rsquo;s carried purple names both, as does a contact with two candidates). Rates on fewer than 20 purples are greyed out: one explosion moves them a lot. About one quiet 0.7-second window in ten with a purple out shows a contact with no explosion, so every rate carries some of that noise, in proportion to time spent carrying.</p></div>
+  <p class="lede">How often a player&rsquo;s orb was at the contact of a purple explosion before a wipe, against how many orbs they carried, over all 8 nights. Compare <b>Per 100 purples</b>: the purple runners carry most of the purples, so the raw count mostly measures that.</p>
+  <dl class="defs"><dt>Named alone</dt><dd>the contact named only them</dd><dt>With others</dt><dd>they shared the contact (an orb put down in someone&rsquo;s carried purple names both, as does a contact with two candidates)</dd><dt>Per 100 purples</dt><dd>greyed out on fewer than 20 purples: one explosion moves it a lot</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>About one quiet 0.7-second window in ten with a purple out shows a contact with no explosion, so every rate carries some of that noise, in proportion to time spent carrying.</li></ul></details></div>
   <div class="tblwrap"><table id="t-rate"><thead><tr><th class="l">Player</th><th>Purples carried</th><th>Greens carried</th><th>Named alone</th><th>With others</th><th>Per 100 purples</th><th>Per 100 orbs</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Players</h2>
-  <p>One mechanic at a time, player by player, night by night. A blank is a night they were not in, or had nothing to count. Hover a cell for the raw numbers.</p></div>
+  <p class="lede">One mechanic at a time, player by player, night by night. Hover a cell for the raw numbers.</p>
+  <dl class="defs"><dt>Blank</dt><dd>a night they were not in, or had nothing to count</dd></dl></div>
   <div class="legend" id="pl-pick" style="gap:6px"></div>
   <p class="muted" id="pl-note" style="font-size:13px;margin:4px 0 8px"></p>
   <div class="tblwrap"><table class="hm" id="t-pl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>

@@ -270,6 +270,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "ax2_first": t2a,
         "ax2_second": t2b,
         "bout_gap": f"{S.AXE_BOUT_GAP_MS / 1000:.2f}",
+        "axe_death_s": f"{S.AXE_DEATH_MS / 1000:g}",
         "cascade_n": S.CASCADE_N,
         "w_open": S.WIPE_OPEN_MS // 1000,
         "cascade_s": f"{S.CASCADE_S:g}",
