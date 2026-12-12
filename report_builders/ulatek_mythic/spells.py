@@ -48,6 +48,10 @@ SLAM3_WEST = True  # slam 3 lands west (x<0), slam 4 east, every pull
 # How a carried egg ended, read off what hit the carrier at the moment it came off.
 FATE_TOL = 0.35  # seconds either side of the Shell's removal
 FATES = ["soaked", "wave", "pool", "collision", "died, egg hatched", "died", "hatched, cause not logged", "pull ended", "other"]
+# A Viper is first seen when it takes damage, which trails the hatch by up to
+# ~6s (collision pairs on 10 Dec, 4.7-5.9s), so it is matched to a drop that far back.
+VIPER_LAG = 6.0
+VIPER_SLACK = 0.15  # drop times are rounded to 0.1s
 BAD_FATES = {"wave", "pool", "collision", "died, egg hatched", "hatched, cause not logged"}
 
 # Wipe: the first death of the first run of 4 deaths inside 8s that the raid

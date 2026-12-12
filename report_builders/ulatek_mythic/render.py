@@ -163,10 +163,12 @@ def tables(a: Analysis, d: dict) -> dict:
                                    for p, v in sorted(pick2.items(), key=lambda kv: _med(kv[1]))]}
 
     vc = Counter(v["cause"] for v in d["vipers"])
-    T["vipers"] = {"cols": ["What hatched it", "Vipers", "In eggs 1", "In eggs 2"],
+    T["vipers"] = {"cols": ["What hatched it", "Vipers", "In eggs 1", "In eggs 2", "After the wipe call"],
                    "rows": [[k if k == "no carrier drop logged" else FATE_LABEL.get(k, k), n,
                              sum(1 for v in d["vipers"] if v["cause"] == k and v["set"] == 1),
-                             sum(1 for v in d["vipers"] if v["cause"] == k and v["set"] == 2)] for k, n in vc.most_common()]}
+                             sum(1 for v in d["vipers"] if v["cause"] == k and v["set"] == 2),
+                             sum(1 for v in d["vipers"] if v["cause"] == k and not v["before_wipe"]) or "·"]
+                            for k, n in vc.most_common()]}
 
     sh = d["shells"]
     rows = []

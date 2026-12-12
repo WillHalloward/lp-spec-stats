@@ -160,8 +160,8 @@ class Analysis(Heroic):
                    and (kinds is None or e.get("type") in kinds) for e in evs)
 
     @cached_property
-    def carries(self) -> list[dict]:
-        """Every egg carried, and how it ended."""
+    def _carries_raw(self) -> list[dict]:
+        """Every egg carried, and how it ended, before the Vipers are matched."""
         constr = self.all("constrictor", "Debuffs", ability=S.SOUL_CONSTRICTOR)
         coils = self.all("coils", "DamageTaken", ability=S.COILS_DMG, resources=True)
         splash = self.all("splash", "Debuffs", ability=S.NOXIOUS_SPLASH)
@@ -222,12 +222,23 @@ class Analysis(Heroic):
         return sorted(out, key=lambda c: (c["pull"], c["on"]))
 
     @cached_property
+    def carries(self) -> list[dict]:
+        """Every egg carried, and how it ended. A carrier who died counts as
+        "died, egg hatched" when a Viper is matched to the egg (see vipers)."""
+        return self._hatches[0]
+
+    @cached_property
     def vipers(self) -> list[dict]:
         """Every Viper in stage one, first seen when it took damage, matched one
-        to one to the latest carried egg that came off badly in the 4s before.
-        The rest hatched with no carrier event: an egg on the floor caught by a
-        wave is the likely case, but the log can't show it (many land on the
-        134s slam), so the page doesn't name a cause for them."""
+        to one to the latest carried egg that came off badly (or whose carrier
+        died) in the VIPER_LAG seconds before. The rest hatched with no carrier
+        event: an egg on the floor caught by a wave or a slam is the likely
+        case, but the log can't show it, so the page doesn't name a cause."""
+        return self._hatches[1]
+
+    @cached_property
+    def _hatches(self) -> tuple[list[dict], list[dict]]:
+        carries = [dict(c) for c in self._carries_raw]
         ev = []
         for tid in self.viper_ids:
             ev += self.all(f"viper_{tid}", "DamageDone", target=tid)
@@ -235,25 +246,30 @@ class Analysis(Heroic):
         for e in ev:
             k = (e["fight"], e.get("targetID"), e.get("targetInstance", 0))
             first[k] = min(first.get(k, 1e9), self.t(e))
-        bad = [c for c in self.carries if c["fate"] in S.BAD_FATES]
+        # a dead carrier's egg may or may not hatch: the Viper says which
+        bad = [c for c in carries if c["fate"] in S.BAD_FATES or c["fate"] == "died"]
         used: set[int] = set()
         out = []
         for (fid, tid, inst), sec in sorted(first.items(), key=lambda kv: (kv[0][0], kv[1])):
             if sec > S.STAGE_ONE_END:
                 continue
             eset = 2 if sec >= S.EGG_SET2 + 10 else 1
-            # one Viper per egg: the latest bad drop in the 4s before it, not yet used
-            cands = [i for i, c in enumerate(bad) if i not in used and c["fid"] == fid and 0 <= sec - c["off"] <= 4]
+            # one Viper per egg: the latest drop before it, not yet used. "off" is
+            # rounded to 0.1s, so a same-instant hatch can read a hair early
+            cands = [i for i, c in enumerate(bad) if i not in used and c["fid"] == fid
+                     and -S.VIPER_SLACK <= sec - c["off"] <= S.VIPER_LAG]
             if cands:
                 i = max(cands, key=lambda i: bad[i]["off"])
                 used.add(i)
+                if bad[i]["fate"] == "died":
+                    bad[i]["fate"] = "died, egg hatched"
                 cause, who = bad[i]["fate"], bad[i]["player"]
             else:
                 cause, who = "no carrier drop logged", None
             out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset, "tid": tid, "inst": inst,
                         "cause": cause, "player": who,
                         "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid]})
-        return out
+        return carries, out
 
     # ---- egg shells ----
 
