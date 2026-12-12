@@ -19,6 +19,7 @@ from report_builders.ulatek.build import SITE, standalone
 
 from .analyze import Analysis
 from .render import render, tables, tokens
+from ..pull_links import with_pull_links
 
 REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "reports"
@@ -47,6 +48,7 @@ def main() -> None:
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, d, T, date_long=date_long, night_title=args.night)
     page = render(T, {}, tok)
+    page = with_pull_links(page, args.report, {n: f for f, n in a.pull_no.items()})
 
     team_bit = f" — {args.team}" if args.team else ""
     slug = args.slug or f"ulatek-mythic-prog-{date}"

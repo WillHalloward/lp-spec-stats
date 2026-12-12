@@ -418,6 +418,46 @@
     return rawReplace(st, title, url);
   };
 
+  /* ---------- pull numbers link to the fight on Warcraft Logs ---------- */
+  // Builders write {report, fights: {pull: fightID}} as #wcl-pulls
+  // (report_builders/pull_links.py). The leading number in every cell of a
+  // column headed "Pull" becomes a link to that fight.
+  let pullMap = null;
+  try { pullMap = JSON.parse((document.getElementById("wcl-pulls") || {}).textContent || "null"); } catch (e) { pullMap = null; }
+  function pullLinks() {
+    if (!pullMap || !pullMap.report || !pullMap.fights) return;
+    for (const t of $$("table")) {
+      const head = t.tHead && t.tHead.rows[t.tHead.rows.length - 1];
+      if (!head) continue;
+      let col = -1, x = 0;
+      for (const th of head.cells) {
+        if (/^pull\b/i.test(th.textContent.trim()) && th.colSpan === 1) { col = x; break; }
+        x += th.colSpan || 1;
+      }
+      if (col < 0) continue;
+      for (const tb of t.tBodies) for (const tr of tb.rows) {
+        const td = tr.cells[col];
+        if (!td || td.dataset.uxPull || td.querySelector("a")) continue;
+        td.dataset.uxPull = "1";
+        const tn = [...td.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+        const m = tn && tn.textContent.match(/^(\s*)(\d+)/);
+        if (!m || tn !== td.firstChild && td.firstChild.nodeType === 1) continue;
+        const fid = pullMap.fights[m[2]];
+        if (!fid) continue;
+        const a = document.createElement("a");
+        a.href = `https://www.warcraftlogs.com/reports/${encodeURIComponent(pullMap.report)}#fight=${fid}`;
+        a.target = "_blank"; a.rel = "noopener";
+        a.className = "ux-pull";
+        a.title = `Pull ${m[2]} on Warcraft Logs`;
+        a.textContent = m[2];
+        const rest = tn.textContent.slice(m[0].length);
+        tn.textContent = m[1];
+        tn.after(a);
+        if (rest) a.after(document.createTextNode(rest));
+      }
+    }
+  }
+
   /* ---------- print ---------- */
   // Collapsed "How it's counted" blocks print open; restored afterwards.
   // Pages print in their light theme (paper is white; most browsers drop
@@ -438,7 +478,7 @@
   });
 
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
   function boot() {
     roleIcons();
     addEventListener("resize", () => tables());
@@ -446,6 +486,7 @@
     anchors();
     $$("table").forEach(sortable);
     tables();
+    pullLinks();
     const names = roster();
     if (names.length >= 3) findBar(names);
     if (me) mark();

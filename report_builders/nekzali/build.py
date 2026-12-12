@@ -17,6 +17,7 @@ from pathlib import Path
 from . import baseline
 from .analyze import Analysis
 from .render import payloads, render, tokens
+from ..pull_links import with_pull_links
 
 REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "reports"
@@ -88,6 +89,7 @@ def main() -> None:
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B %Y")
     tok = tokens(a, built, date_long=date_long, night_title=args.night)
     html = render(payloads(built), tok)
+    html = with_pull_links(html, args.report, {n: x["id"] for n, x in enumerate(a.pulls, 1)})
 
     boss_slug = "".join(c.lower() if c.isalnum() else "-" for c in tok["boss"]).strip("-")
     slug = args.slug or f"{boss_slug}-{tok['difficulty'].lower()}-well-{date}"

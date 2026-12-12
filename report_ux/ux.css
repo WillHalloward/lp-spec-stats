@@ -90,3 +90,8 @@ table.ux-zebra>tbody>tr:nth-child(even)>td{background-image:linear-gradient(rgba
   h2, h3 { break-after: avoid; }
   table.ux-zebra > tbody > tr:nth-child(even) > td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* pull numbers linked to the WCL fight (ux.js pullLinks) */
+a.ux-pull{color:inherit;text-decoration:underline;text-decoration-color:rgba(127,127,127,.5);text-underline-offset:2px}
+a.ux-pull:hover{text-decoration-color:currentColor}
+@media print{a.ux-pull{text-decoration:none}}

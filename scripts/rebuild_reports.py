@@ -53,6 +53,8 @@ def numbers(html: str) -> Counter:
     leave it unchanged; a changed analysis result doesn't."""
     out: Counter = Counter()
     for attrs, block in re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.S):
+        if 'id="wcl-pulls"' in attrs:
+            continue  # pull -> fight link map (report_builders/pull_links.py), not analysis output
         if "application/json" in attrs:
             out.update(re.findall(r"-?\d+(?:\.\d+)?", block))
         else:
