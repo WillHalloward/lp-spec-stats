@@ -457,12 +457,16 @@
   const ROLE_ORDER = { tank: 0, healer: 1, damage: 2 };
   function blameFree() {
     for (const t of $$("table")) {
-      if (t.dataset.uxBf || !t.querySelector('th[data-bar="lower"]')) continue;
+      if (!t.querySelector('th[data-bar="lower"]')) continue;
       const hr = headerRow(t), body = t.tBodies[0];
       if (!hr || !body) continue;
+      // once the reader sorts by a header, leave their order alone
+      if ([...hr.cells].some(th => (th.getAttribute("aria-sort") || "none") !== "none")) continue;
       const rows = [...body.rows].filter(r => r !== hr);
       const movable = rows.filter(r => !pinned(r));
-      if (!movable.some(r => roleOf(r))) continue;
+      // a builder that redraws the rows (a toggle, a filter) gets them re-ordered
+      if (!movable.some(r => !r.dataset.uxBf) || !movable.some(r => roleOf(r))) continue;
+      movable.forEach(r => { r.dataset.uxBf = "1"; });
       t.dataset.uxBf = "1";
       const key = r => [ROLE_ORDER[roleOf(r)] ?? 3, r.cells[0].textContent.trim()];
       movable.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1].localeCompare(y[1]); });
