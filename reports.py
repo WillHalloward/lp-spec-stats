@@ -404,10 +404,34 @@ def _with_ux(html: str) -> str:
     return html[:at] + block + html[at:] if at != -1 else html + block
 
 
+def _with_meta(slug: str, html: str) -> str:
+    """Fill in link-preview tags (Discord, Slack) a page was built without,
+    from its index row. Tags the page has are left alone."""
+    row = next((r for r in load_index() if r.get("slug") == slug), None)
+    if not row or "</head>" not in html:
+        return html
+    title = escape(row.get("title") or slug)
+    desc = escape(row.get("summary") or "")
+    want = [
+        ("og:title", f'<meta property="og:title" content="{title}">'),
+        ("og:description", f'<meta property="og:description" content="{desc}">' if desc else ""),
+        ("og:url", f'<meta property="og:url" content="{SITE}/reports/{escape(slug)}">'),
+        ("og:type", '<meta property="og:type" content="article">'),
+        ("og:site_name", '<meta property="og:site_name" content="Low Pressure">'),
+        ("theme-color", '<meta name="theme-color" content="#e0a526">'),
+        ('name="description"', f'<meta name="description" content="{desc}">' if desc else ""),
+    ]
+    add = "".join(tag + "\n" for key, tag in want if tag and key not in html)
+    if not add:
+        return html
+    at = html.index("</head>")
+    return html[:at] + add + html[at:]
+
+
 def report_page(slug: str, path: Path) -> str:
     """A report's HTML with the related-reports strip slotted in under its nav
     bar (or at the top of the body if it has none). The file itself is untouched."""
-    html = _with_ux(path.read_text(encoding="utf-8"))
+    html = _with_ux(_with_meta(slug, path.read_text(encoding="utf-8")))
     strip = related_nav(slug)
     if not strip:
         return html
