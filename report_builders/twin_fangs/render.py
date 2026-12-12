@@ -1037,7 +1037,7 @@ def lead_points(a, pulls, raw, t, ended, prev, prev_date) -> str:
         out.append(
             f"<b>Against {prev_date}.</b> Best pull {fmt(prev['best'])}% &rarr; {fmt(best['pct'])}%. "
             f"Wipes started by a missed kick: {prev['burst_wipes']} of {prev['pulls']} &rarr; {cur['burst_wipes']} of {n}. "
-            f"Wipes started by a Tainted Burst: {prev['tainted_wipes']} &rarr; {cur['tainted_wipes']}. "
+            f"Wipes started by a Tainted Burst: {prev['tainted_wipes']} of {prev['pulls']} &rarr; {cur['tainted_wipes']} of {n}. "
             f"Visceral Bursts per Rouse: {fmt(prev['bursts_per_rouse'], 2)} &rarr; {fmt(cur['bursts_per_rouse'], 2)}. "
             f"Reached Submerge: {prev['submerge']} of {prev['pulls']} &rarr; {cur['submerge']} of {n}. "
             f"Median time to the wipe: {prev['med_end']}s &rarr; {cur['med_end']}s."
