@@ -451,6 +451,12 @@ function renderChartCard(title: string, sub: string, build: () => Element, lede?
       setChartWidth(slot.isConnected && slot.clientWidth ? slot.clientWidth : window.innerWidth - 90);
       slot.replaceChildren(build());
       if (ledeEl && lede) { const t = lede(); ledeEl.innerHTML = t; ledeEl.hidden = !t; }
+      // Screen readers: each chart is an image named by its card's title and result.
+      const name = [title, ledeEl?.textContent?.trim()].filter(Boolean).join(". ");
+      // The chart is the largest svg (legend ramps and swatches are small).
+      const area = (e: SVGSVGElement) => (Number(e.getAttribute("width")) || 0) * (Number(e.getAttribute("height")) || 0);
+      const main = [...slot.querySelectorAll<SVGSVGElement>("svg")].sort((a, b) => area(b) - area(a))[0];
+      if (main) { main.setAttribute("role", "img"); main.setAttribute("aria-label", name); }
     } catch (err) {
       const el = document.createElement("pre");
       el.style.color = "#ef4444";
