@@ -109,3 +109,12 @@ tr.ux-median>td{border-top:1px solid var(--rule,rgba(127,127,127,.4));color:var(
 
 /* a zero count, written as a muted dot on every page */
 td.ux-z{color:var(--muted)}
+
+/* Tiles: label, number and note each on a shared row, so a label that wraps
+   to two lines doesn't push its number below its neighbours'. Every builder's
+   tile is two or three spans in that order. */
+.tiles{grid-auto-rows:auto}
+.tiles>.tile{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:4px;align-content:start}
+
+/* Type floor: nothing on a report under 11px (heatmap grids, tags, notes). */
+.grid td,.grid th,.hm td,.hm th,table.grid td.out,.tag,.sm,.d,.role{font-size:11px}
