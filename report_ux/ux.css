@@ -106,3 +106,6 @@ td.ux-rb-higher{--ux-rb:#2f9e6b}
 td.few{color:var(--muted)}
 tr.ux-median>td{border-top:1px solid var(--rule,rgba(127,127,127,.4));color:var(--muted);font-style:italic;background-image:none!important}
 @media print{td.ux-bc>.ux-rbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* a zero count, written as a muted dot on every page */
+td.ux-z{color:var(--muted)}

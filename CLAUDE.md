@@ -159,6 +159,13 @@ A table with a `data-bar="lower"` column ranks failures, so `report_ux` opens
 it in role order (tanks, healers, damage), then by name; a header click still
 sorts by the rate. Don't pre-sort such a table worst-first expecting it to stick.
 
+## Writing numbers
+
+`report_ux` writes a zero count as a muted `·` and "not applicable" as `–` (en
+dash), and pads a column of decimals to one precision (`0%` beside `12.5%`
+becomes `0.0%`; it never rounds). Builders may write `0` and `—`; new ones
+should write `·` and `–` themselves. A cell with markup in it is left alone.
+
 ## Common edits
 
 - **Add a chart:** new file under `frontend/src/charts/`, import + call in

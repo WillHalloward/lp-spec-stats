@@ -361,6 +361,42 @@
     }
   }
 
+  /* ---------- one way of writing numbers ---------- */
+  // Every page writes a zero count as a muted "·", "not applicable" as "–",
+  // and gives a column of decimals one precision. Only padding: "0%" in a
+  // column of "12.5%" becomes "0.0%"; nothing is ever rounded. A cell that
+  // holds markup (a name, a chip, a bar) is left alone.
+  const NUM = /^(-?[\d,]*\d)(?:\.(\d+))?(%|[kKMB]|s)?$/;
+  function numberStyle() {
+    for (const t of $$("table")) {
+      const hr = headerRow(t), body = t.tBodies[0];
+      if (!hr || !body) continue;
+      const rows = [...body.rows].filter(r => r !== hr);
+      for (let i = 1; i < hr.cells.length; i++) {
+        const cells = rows.map(r => r.cells[i]).filter(td => td && !td.children.length);
+        const nums = cells.map(td => [td, td.textContent.trim().match(NUM)]).filter(([, m]) => m);
+        const units = new Set(nums.map(([, m]) => m[3] || ""));
+        const dec = Math.max(0, ...nums.map(([, m]) => (m[2] || "").length));
+        if (units.size === 1 && dec > 0 && dec <= 2)
+          for (const [td, m] of nums) {
+            const d = (m[2] || "").length;
+            if (d < dec) td.textContent = m[1] + "." + (m[2] || "").padEnd(dec, "0") + (m[3] || "");
+          }
+        for (const td of cells) {
+          const x = td.textContent.trim();
+          if (x === "0" || x === "·") { td.textContent = "·"; td.classList.add("ux-z"); }
+          else if (x === "—" || x === "-") td.textContent = "–";
+        }
+        // a dash beside an empty element (a placeholder span) too
+        for (const r of rows) {
+          const td = r.cells[i];
+          if (!td || !td.children.length || td.textContent.trim() !== "—") continue;
+          for (const n of td.childNodes) if (n.nodeType === 3 && n.nodeValue.includes("—")) n.nodeValue = n.nodeValue.replace("—", "–");
+        }
+      }
+    }
+  }
+
   /* ---------- rate bars and the raid median ---------- */
   // A builder marks a rate column with th[data-bar="lower"|"higher"] (which
   // way is better), a median-only column with th[data-med], and the table
@@ -595,12 +631,13 @@
   });
 
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); rateBars(); blameFree(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); numberStyle(); rateBars(); blameFree(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
   function boot() {
     roleIcons();
     addEventListener("resize", () => tables());
     document.addEventListener("click", () => setTimeout(tables, 0));
     anchors();
+    numberStyle();
     rateBars();
     blameFree();
     $$("table").forEach(sortable);
