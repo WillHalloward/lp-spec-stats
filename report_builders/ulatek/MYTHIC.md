@@ -165,8 +165,10 @@ each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 8 Dec had 7, 4 of the
   Players' DoTs (Moonfire, Flame Shock) are only what's still ticking on the egg.
   Allowing for first-hit lag, the hatch is ~32s after landing. Not checked
   against a tooltip.
-- Left after all of that: 5 Vipers (10 Dec) and 13 (8 Dec, all after the wipe
-  call), away from every spot, mostly at the 134–138s slams.
+- Left after all of that: 4 Vipers (10 Dec) and 11 (8 Dec, all after the wipe
+  call), away from every spot, mostly at the 134–138s slams. The 10 Dec two
+  before the wipe are both pull 19 at slam 4 (137.2s, 137.4s), at the south
+  edge, with every carrier's egg soaked cleanly.
 
 Both carrier errors are real and roughly equal.
 

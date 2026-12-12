@@ -274,7 +274,6 @@ class Analysis(Heroic):
         # a dead carrier's egg may or may not hatch: the Viper says which
         bad = [c for c in carries if c["fate"] in S.BAD_FATES or c["fate"] == "died"]
         eggs, short = self.eggs["eggs"], dict(self.eggs["short"])
-        used: set[int] = set()
         floor_used: set = set()
         out = []
         for (fid, tid, inst), sec in sorted(first.items(), key=lambda kv: (kv[0][0], kv[1])):
@@ -293,23 +292,40 @@ class Analysis(Heroic):
             if floor:
                 floor_used.add(floor)
                 short[(fid, eggs[floor]["set"])] -= 1
-                cause, who, eset = "floor", None, eggs[floor]["set"]
-            else:
-                # one Viper per egg: the latest drop before it, not yet used. "off" is
-                # rounded to 0.1s, so a same-instant hatch can read a hair early
-                cands = [i for i, c in enumerate(bad) if i not in used and c["fid"] == fid
-                         and -S.VIPER_SLACK <= sec - c["off"] <= S.VIPER_LAG]
-                if cands:
-                    i = max(cands, key=lambda i: bad[i]["off"])
-                    used.add(i)
-                    if bad[i]["fate"] == "died":
-                        bad[i]["fate"] = "died, egg hatched"
-                    cause, who = bad[i]["fate"], bad[i]["player"]
-                else:
-                    cause, who = "no carrier drop logged", None
+                eset = eggs[floor]["set"]
             out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset, "tid": tid, "inst": inst,
-                        "cause": cause, "player": who, "xy": xy,
-                        "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid]})
+                        "cause": "floor" if floor else "no carrier drop logged", "player": None, "xy": xy,
+                        "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid], "_sec": sec})
+        # The rest are matched one Viper per egg to a drop in the VIPER_LAG
+        # seconds before it ("off" is rounded to 0.1s, hence the slack). The
+        # Vipers move before anyone hits them, so only timing is used. As many
+        # Vipers as possible get an egg, the shortest gap first: taking the
+        # latest drop for each Viper in turn can leave an earlier drop with
+        # nobody (a wave, then two carriers touching, then three Vipers).
+        cands = {vi: sorted((i for i, c in enumerate(bad) if c["fid"] == v["fid"]
+                             and -S.VIPER_SLACK <= v["_sec"] - c["off"] <= S.VIPER_LAG),
+                            key=lambda i: v["_sec"] - bad[i]["off"])
+                 for vi, v in enumerate(out) if v["cause"] != "floor"}
+        egg_of: dict[int, int] = {}  # drop -> Viper
+
+        def augment(vi, seen):
+            for i in cands[vi]:
+                if i in seen:
+                    continue
+                seen.add(i)
+                if i not in egg_of or augment(egg_of[i], seen):
+                    egg_of[i] = vi
+                    return True
+            return False
+
+        for vi in cands:
+            augment(vi, set())
+        for i, vi in egg_of.items():
+            if bad[i]["fate"] == "died":
+                bad[i]["fate"] = "died, egg hatched"
+            out[vi]["cause"], out[vi]["player"] = bad[i]["fate"], bad[i]["player"]
+        for v in out:
+            del v["_sec"]
         return carries, out
 
     # ---- egg shells ----
