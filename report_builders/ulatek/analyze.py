@@ -86,6 +86,15 @@ class Analysis:
         a = self.actors.get(self._owner.get(actor_id, actor_id))
         return a["name"] if a else None
 
+    def in_pull(self, fid: int, p: str) -> bool:
+        """The player was in this pull (WCL's friendlyPlayers), not sat out.
+        A log without the list counts everyone as in."""
+        ids = self.fight[fid].get("friendlyPlayers")
+        return ids is None or self.players[p]["id"] in ids
+
+    def sat_out(self, p: str) -> list[int]:
+        return [self.pull_no[f] for f in self.ids if not self.in_pull(f, p)]
+
     def player_of(self, actor_id) -> str | None:
         n = self.name(actor_id)
         return n if n in self.players else None
@@ -217,8 +226,11 @@ class Analysis:
                     "burn_total": round(sum(w["h"] + w["b"] for w in wsum)),
                 }
             )
+        win_secs = {fid: sum((b - a) / 1000 for a, b in self.windows(fid)) for fid in self.ids}
+        p_secs = {p: sum(v for fid, v in win_secs.items() if self.in_pull(fid, p)) for p in self.players}
         return {
             "players": players,
+            "p_secs": p_secs,
             "bins": bins,
             "fights": fights_out,
             "windows": windows_out,
@@ -429,7 +441,10 @@ class Analysis:
             per_pull[n] = {
                 p: [round(v["ulatek"]), round(v["heart"]), round(v["gore"])] for p, v in rows.items()
             }
-        return {"per": per, "secs": secs, "per_pull": per_pull, "durs": durs}
+        # each player's own clock: only the pulls they were in
+        p_secs = {p: sum((self.fight[f]["endTime"] - self.fight[f]["startTime"]) / 1000
+                         for f in self.ids if self.in_pull(f, p)) for p in self.players}
+        return {"per": per, "secs": secs, "p_secs": p_secs, "per_pull": per_pull, "durs": durs}
 
     # ---- heavy damage spans ----
 
@@ -925,7 +940,7 @@ class Analysis:
                     "boss_dmg": round(b["boss"]),
                     "heart_pct": round(100 * b["heart"] / total, 1) if total else None,
                     "burn_share": round(100 * total / burn_tot, 2) if burn_tot else 0,
-                    "burn_dps": round(total / burn["secs"]) if burn["secs"] else 0,
+                    "burn_dps": round(total / burn["p_secs"][p]) if burn["p_secs"].get(p) else 0,
                     "overall_dmg": round(overall.get(p, 0)),
                     "overall_share": round(100 * overall.get(p, 0) / overall_tot, 2) if overall_tot else 0,
                     "delta": round(100 * total / burn_tot - 100 * overall.get(p, 0) / overall_tot, 2)
@@ -939,9 +954,10 @@ class Analysis:
                     "boss_gore": round(boss_dmg["per"][p]["gore"]),
                     "boss_heart": round(boss_dmg["per"][p]["heart"]),
                     "boss_total": round(sum(boss_dmg["per"][p].values())),
-                    "boss_dps": round(sum(boss_dmg["per"][p].values()) / boss_dmg["secs"])
-                    if boss_dmg["secs"]
+                    "boss_dps": round(sum(boss_dmg["per"][p].values()) / boss_dmg["p_secs"][p])
+                    if boss_dmg["p_secs"].get(p)
                     else 0,
+                    "sat_out": self.sat_out(p),
                     "wave_hits_p1": w["hits_p1"] if w else 0,
                     "wave_hits_p2": w["hits_p2"] if w else 0,
                     "wave_dmg_p1": round(w["taken_p1"]) if w else 0,

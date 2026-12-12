@@ -294,7 +294,7 @@ details.how li:empty,p.lede:empty{display:none}
 <section>
   <div class="head"><h2>Damage onto the boss</h2>
   <p class="lede"><b>{{boss_dmg_total}}</b> went into the boss&#39;s health pool across {{pulls}} pulls: {{boss_ulatek_pct}}% Ula&#39;tek, {{boss_heart_pct}}% heart, {{boss_gore_pct}}% Gore Rattle. {{boss_top}} led it with {{boss_top_dmg}}.</p>
-  <dl class="defs"><dt>Total</dt><dd>Ula&#39;tek, Gore Rattle and the Venomous Heart share one health bar, so progress on the boss is the sum of the three</dd><dt>DPS</dt><dd>total damage per second of pull time, so a player who sat a pull is measured on the same clock</dd><dt>Share</dt><dd>of the raid&#39;s damage into the pool</dd></dl>
+  <dl class="defs"><dt>Total</dt><dd>Ula&#39;tek, Gore Rattle and the Venomous Heart share one health bar, so progress on the boss is the sum of the three</dd><dt>DPS</dt><dd>total damage per second of the pulls that player was in; a pull they sat out doesn&#39;t count</dd><dt>Share</dt><dd>of the raid&#39;s damage into the pool</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul>
     <li>Every pull, start to finish, not only the {{window_secs}} seconds of exposure the burn charts measure.</li>
     <li>{{boss_vs_burn}}</li>
@@ -671,6 +671,10 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
       else out[p.player]=[p.boss_ulatek,p.boss_heart,p.boss_gore];});
     return out;}
   const secsFor=n=>n?B.durs[n]:pulls.reduce((a,k)=>a+B.durs[k],0);
+  /* a player's own clock: the pulls they sat out don't count against them */
+  const out=(d,n)=>(d.sat_out||[]).includes(n);
+  const ownSecs=(d,n)=>n?(out(d,n)?0:B.durs[n]):pulls.reduce((a,k)=>a+(out(d,k)?0:B.durs[k]),0);
+  const dpsTxt=(d,n,tot)=>{const t=ownSecs(d,n);return t?(tot/t/1e3).toFixed(0)+'k':'out';};
 
   /* raid damage per pull, and the click target for picking one */
   (function(){
@@ -707,7 +711,8 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
       const tip=`<b>${d.player}</b> &middot; ${d.spec} ${d.class}${d.role!=='dps'?` (${d.role})`:''}<br>`+
         PARTS.map(([k,,lab])=>`${lab} ${fmtM(row.r[k])}`).join('<br>')+
         `<br><b>${fmtM(row.tot)}</b> ${pull?`on pull ${pull}`:'across the night'} &middot; `+
-        `${(row.tot/secs/1e3).toFixed(0)}k dps<br>${(100*row.tot/raid).toFixed(1)}% of the raid's`;
+        `${dpsTxt(d,pull,row.tot)} dps`+((!pull&&(d.sat_out||[]).length)?` (sat out pull${d.sat_out.length>1?'s':''} ${d.sat_out.join(', ')})`:'')+
+        `<br>${(100*row.tot/raid).toFixed(1)}% of the raid's`;
       let at=L;
       PARTS.forEach(([k,col])=>{
         const wseg=x(row.r[k])-L;
@@ -716,7 +721,7 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
         hook(r,tip); at+=wseg;});
       txt(s,L-10,yy+12,d.player,{anchor:'end',fill:'var(--ink)',size:12});
       txt(s,Math.max(at,L+2)+8,yy+12,
-        `${fmtM(row.tot)} \u00b7 ${(row.tot/secs/1e3).toFixed(0)}k dps`,{size:11});});
+        `${fmtM(row.tot)} \u00b7 ${dpsTxt(d,pull,row.tot)} dps`,{size:11});});
     txt(s,L,H-4,'0',{});
     txt(s,W-R,H-4,fmtM(max),{anchor:'end'});
 
@@ -724,7 +729,7 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
       ? `Pull ${pull}, ${secs} seconds: ${fmtM(raid)} into the pool, ${fmtM(raid/secs)} a second. `
         +'Bars are split by target and ordered by damage on this pull.'
       : "Each bar is one player's whole night, split by target. The number beside it is the total and "
-        +'damage per second of pull time, so a player who sat a pull is measured on the same clock.';
+        +'damage per second of the pulls that player was in: a pull sat out doesn\u2019t count against them.';
 
     const tb=document.querySelector('#t-boss tbody'); tb.innerHTML='';
     p.forEach(row=>{
@@ -732,7 +737,7 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
       tr.innerHTML=`<td>${d.player}${d.role!=='dps'?` <span class="chip">${d.role}</span>`:''}</td>
         <td>${d.spec}</td><td>${fmtM(row.r[0])}</td><td>${fmtM(row.r[1])}</td>
         <td>${fmtM(row.r[2])}</td><td>${fmtM(row.tot)}</td>
-        <td>${(row.tot/secs/1e3).toFixed(0)}k</td><td>${(100*row.tot/raid).toFixed(1)}%</td>`;
+        <td>${dpsTxt(d,pull,row.tot)}</td><td>${(100*row.tot/raid).toFixed(1)}%</td>`;
       tb.appendChild(tr);});
   }
   draw();
