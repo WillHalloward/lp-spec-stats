@@ -347,12 +347,53 @@
     }
   }
 
+  /* ---------- sticky headers, zebra rows ---------- */
+  // Long tables keep their header row in view while you scroll (desktop
+  // only: a .tblwrap must stop clipping sideways for that, so only tables
+  // that already fit get it). Tables that aren't heatmaps get faint stripes.
+  function opaqueBg(el) {
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      const c = getComputedStyle(el).backgroundColor;
+      if (c && c !== "transparent" && !/rgba\(.*,\s*0\)$/.test(c)) return c;
+    }
+    return getComputedStyle(document.body).backgroundColor || "#111";
+  }
+  function stickyTop() {
+    let top = 0;
+    for (const t of $$("#tabs, nav.tabs, .tabs")) {
+      const cs = getComputedStyle(t);
+      if (cs.position === "sticky" && t.offsetParent && !t.closest("[hidden]")) top = Math.max(top, t.getBoundingClientRect().height);
+    }
+    document.documentElement.style.setProperty("--ux-top", top + "px");
+  }
+  function tables() {
+    const desk = innerWidth >= 1100;
+    for (const t of $$("table")) {
+      const rows = t.tBodies[0] ? t.tBodies[0].rows.length : 0;
+      if (!t.dataset.uxZ && rows >= 6) {
+        const cells = $$("tbody td", t);
+        const painted = cells.filter(td => td.style.background || td.style.backgroundColor).length;
+        if (painted < cells.length * 0.15) t.classList.add("ux-zebra");
+        t.dataset.uxZ = "1";
+      }
+      const wrap = t.parentElement;
+      const sticky = desk && t.tHead && rows >= 10 && t.offsetParent && (!wrap || wrap.scrollWidth <= wrap.clientWidth + 1);
+      t.classList.toggle("ux-sticky", !!sticky);
+      if (wrap && wrap.classList.contains("tblwrap")) wrap.classList.toggle("ux-open", !!sticky);
+      if (sticky) t.style.setProperty("--ux-th-bg", opaqueBg(t));
+    }
+    stickyTop();
+  }
+
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); if (me) mark(); }
   function boot() {
     roleIcons();
+    addEventListener("resize", () => tables());
+    document.addEventListener("click", () => setTimeout(tables, 0));
     anchors();
     $$("table").forEach(sortable);
+    tables();
     const names = roster();
     if (names.length >= 3) findBar(names);
     if (me) mark();
