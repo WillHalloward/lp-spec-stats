@@ -44,7 +44,7 @@ def since(tok: dict, args) -> str:
     prev = previous_recipe("coiled_altar_mythic", args.report)
     if not prev:
         return ""
-    code, date = prev
+    code, date, _ = prev
     pa = Analysis(code, None, args.difficulty)
     pt = tokens(pa, payload(pa), date_long="", night_title="")
     c, p = _rates(tok), _rates(pt)

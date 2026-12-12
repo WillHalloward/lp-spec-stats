@@ -192,6 +192,19 @@ tr.sec td{font-weight:600;color:var(--ink);background:var(--surface-2);border-to
 td.ind{padding-left:28px}
 td.cw.pulls{min-width:120px;max-width:220px}
 td.cw.who{min-width:260px}
+/* verdict + since last night (report_builders/night_compare.py) */.since{margin:22px 0 8px}
+.since .verdict{margin:0 0 10px}
+.since-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.since-lab{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);align-self:center;margin-right:4px}
+.since-chip{border:1px solid var(--rule);padding:6px 10px;display:flex;flex-direction:column;gap:2px;flex:1 1 130px}
+.since-chip .lab{font-size:11px;color:var(--muted)}
+.since-chip .v{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2)}
+.since-chip .v b{color:var(--ink)}
+.since-chip i{font-style:normal}
+.since-chip.up i{color:#2f9e6b}.since-chip.down i{color:var(--crit,#d24b4b)}.since-chip.flat i{color:var(--muted)}
+.since-chip.up{border-left:3px solid #2f9e6b}.since-chip.down{border-left:3px solid var(--crit,#d24b4b)}
+.since-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 p.lede{font-size:17px;color:var(--ink);max-width:72ch}
 dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
 dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
@@ -240,6 +253,7 @@ details.how li{margin-bottom:4px}
   <div class="tile"><span class="lab">Waves taken</span><span class="n">585</span><span class="muted">stage one, before the wipe</span></div>
   <div class="tile"><span class="lab">Best amp</span><span class="n">12.0%</span><span class="muted">pull 38, boss to 70.6%</span></div>
 </div>
+
 
 <!-- Top tabs are the night plus one per phase; a phase holds its own row of
      section tabs. To add a phase: a top button data-g="p2", a div.group

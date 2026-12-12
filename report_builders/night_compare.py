@@ -48,8 +48,8 @@ class Metric:
         return -g if self.better == "lower" else g
 
 
-def previous_recipe(builder: str, report: str) -> tuple[str, str] | None:
-    """(report code, date) of the night before `report` in the same series:
+def previous_recipe(builder: str, report: str) -> tuple[str, str, list[str]] | None:
+    """(report code, date, build args) of the night before `report` in the same series:
     same builder, team and difficulty, the latest earlier date."""
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))
 
@@ -67,7 +67,7 @@ def previous_recipe(builder: str, report: str) -> tuple[str, str] | None:
     if not earlier:
         return None
     r = max(earlier, key=lambda r: arg(r, "--date"))
-    return arg(r, "--report"), arg(r, "--date")
+    return arg(r, "--report"), arg(r, "--date"), list(r.get("args") or [])
 
 
 def long_date(d: str) -> str:
