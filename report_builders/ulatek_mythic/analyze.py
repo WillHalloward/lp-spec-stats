@@ -184,6 +184,7 @@ class Analysis(Heroic):
             if e.get("type") == "applydebuff":
                 raid_putrid[e["fight"]].append(self.t(e))
         near = lambda kind, fid, p, sec, tol=S.FATE_TOL: any(abs(x - sec) <= tol for x in idx[(kind, fid, p)])
+        gap = lambda kind, fid, p, sec, tol: min((abs(x - sec) for x in idx[(kind, fid, p)] if abs(x - sec) <= tol), default=None)
 
         out, open_ = [], {}
         for e in sorted(self._shell, key=lambda e: e["timestamp"]):
@@ -196,14 +197,17 @@ class Analysis(Heroic):
             elif e["type"] == "removedebuff" and (fid, p) in open_:
                 on = open_.pop((fid, p))
                 down = next((a for a, _ in self.dead_spans.get((fid, p), []) if abs(a - sec) <= 1.5), None)
-                if near("constr", fid, p, sec) or near("coils", fid, p, sec, 0.15):
+                # a slam wins unless a wave, a touch or the pool hit the carrier
+                # closer to the Shell coming off: a wave 0.02s after it beats a slam
+                # 0.2s after (10 Dec pull 19, slam 4). Among those, this order
+                soak = min((g for g in (gap("constr", fid, p, sec, S.FATE_TOL), gap("coils", fid, p, sec, 0.15))
+                            if g is not None), default=None)
+                bad_hit = next(((g, f_) for kind, f_ in (("splash", "collision"), ("wave", "wave"), ("pool", "pool"))
+                                if (g := gap(kind, fid, p, sec, S.FATE_TOL)) is not None), None)
+                if bad_hit and (soak is None or bad_hit[0] < soak):
+                    fate = bad_hit[1]
+                elif soak is not None:
                     fate = "soaked"
-                elif near("splash", fid, p, sec):
-                    fate = "collision"
-                elif near("wave", fid, p, sec):
-                    fate = "wave"
-                elif near("pool", fid, p, sec):
-                    fate = "pool"
                 elif down is not None and abs(down - sec) <= 1.5:
                     fate = "died, egg hatched" if any(abs(x - sec) <= 0.4 for x in raid_putrid[fid]) else "died"
                 elif near("putrid", fid, p, sec):

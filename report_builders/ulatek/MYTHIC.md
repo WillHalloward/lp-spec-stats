@@ -165,10 +165,14 @@ each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 8 Dec had 7, 4 of the
   Players' DoTs (Moonfire, Flame Shock) are only what's still ticking on the egg.
   Allowing for first-hit lag, the hatch is ~32s after landing. Not checked
   against a tooltip.
-- Left after all of that: 4 Vipers (10 Dec) and 11 (8 Dec, all after the wipe
-  call), away from every spot, mostly at the 134–138s slams. The 10 Dec two
-  before the wipe are both pull 19 at slam 4 (137.2s, 137.4s), at the south
-  edge, with every carrier's egg soaked cleanly.
+- Left after all of that: 1 Viper (10 Dec, pull 21 after the wipe call) and 10
+  (8 Dec, all after the wipe call), mostly at the 134–138s slams.
+- **A wave can beat the slam to the egg.** 10 Dec pull 19, slam 4: Mattiseppo's
+  and Iylenvur's Shells came off 0.01–0.02s before a Caustic Waves hit, 0.07–0.2s
+  before the slam, so 2 Vipers instead of Rawlings (4 soaked, 2 Rawlings).
+  The builder now lets a wave, touch or the pool override a slam when it's
+  closer in time to the Shell coming off. A soaked egg gives exactly one
+  Rawling (91 of 94 slams before the wipe).
 
 Both carrier errors are real and roughly equal.
 
