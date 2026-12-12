@@ -58,9 +58,10 @@
       "--date",
       "2026-09-12",
       "--slug",
-      "the-coiled-altar-heroic-prog-2026-09-12"
-    ],
-    "note": "no WCL cache for this report: needs real WCL credentials to rebuild"
+      "the-coiled-altar-heroic-prog-2026-09-12",
+      "--night",
+      "Piian progression night"
+    ]
   },
   "the-coiled-altar-mythic-orbs-burst-or-leave": {
     "builder": null,
