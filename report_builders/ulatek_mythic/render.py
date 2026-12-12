@@ -73,12 +73,26 @@ def tables(a: Analysis, d: dict) -> dict:
     heart = {h["pull"]: h for h in d["heart"]["pulls"]}
 
     # ---------- the night ----------
+    # An egg that broke this long before the wipe still counts against it: its
+    # Viper's Putrid Membrane lasts 20s, and a Viper is first seen (first
+    # damage) after it hatches, never before.
+    WIPE_EGG_S = 20.0
+    EGG_SHORT = {"wave": "wave", "collision": "carriers touching", "pool": "venom pool", "died, egg hatched": "carrier died",
+                 "floor": "left on the floor", "no carrier drop logged": "not traced"}
+    vipers_of = defaultdict(list)
+    for v in d["vipers"]:
+        vipers_of[v["pull"]].append(v)
+
     def wiped_by(p):
-        """The run of deaths that made the wipe, by what killed them: 'Vipers ×3
-        (carriers touching), Caustic Waves'. Hover for who and when."""
+        """What lost the pull. Eggs that broke in the WIPE_EGG_S before the wipe
+        come first, since any Viper is a wipe reason; then the run of deaths that
+        made the wipe, by what killed them: '3 eggs broke (wave) → Spectral
+        Coils ×2, Putrid Membrane'. Hover for who and when."""
         ws = p["wiped_by"]
         if p["wipe"] is None or not ws:
             return "–"
+        w = p["wipe"]
+        broke = sorted((v for v in vipers_of[p["pull"]] if w - WIPE_EGG_S <= v["t"] <= w), key=lambda v: v["t"])
         groups = defaultdict(list)
         for x in ws:
             groups[x["src"] if x["by"] == "Melee" else x["by"]].append(x)
@@ -89,10 +103,20 @@ def tables(a: Analysis, d: dict) -> dict:
             if eggs:
                 txt += " (" + ", ".join(k if n == len(v) or len(eggs) == 1 else f"{k} {n}" for k, n in eggs.most_common()) + ")"
             parts.append(txt)
-        tip = "; ".join(f"{int(x['t'] // 60)}:{int(x['t'] % 60):02d} {x['player']}: "
+        mmss = lambda t: f"{int(t // 60)}:{int(t % 60):02d}"
+        tip = "; ".join(f"{mmss(x['t'])} {x['player']}: "
                         + (x["src"] if x["by"] == "Melee" else x["by"])
                         + (f" ({x['note']})" if x["note"] else "") for x in sorted(ws, key=lambda x: x["t"]))
-        return f'<span title="{html.escape(tip, quote=True)}">{html.escape(", ".join(parts))}</span>'
+        txt = ", ".join(parts)
+        if broke:
+            why = Counter(EGG_SHORT.get(v["cause"], v["cause"]) for v in broke)
+            txt = (f"{len(broke)} egg{'s' if len(broke) > 1 else ''} broke ("
+                   + ", ".join(k if len(why) == 1 else f"{k} {n}" if n > 1 else k for k, n in why.most_common())
+                   + ") → " + txt)
+            tip = ("Vipers seen: " + "; ".join(f"{mmss(v['t'])} " + (f"{v['player']}'s egg, " if v.get("player") else "")
+                                               + EGG_SHORT.get(v["cause"], v["cause"]) for v in broke)
+                   + ". Deaths: " + tip)
+        return f'<span title="{html.escape(tip, quote=True)}">{html.escape(txt)}</span>'
 
     rows = []
     for p in pulls:
