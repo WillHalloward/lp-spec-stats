@@ -888,3 +888,5 @@ svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2
 .series-more-toggle { color: var(--text-muted); border-style: dashed; }
 .search-suggestion .count { text-align: right; }
 .search-suggestion .tag { justify-self: end; }
+.chart-lede { font-size: 15px; color: var(--text); margin: 4px 0 2px; line-height: 1.45; }
+.chart-lede b { color: var(--gold); font-weight: 600; }

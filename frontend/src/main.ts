@@ -1,5 +1,6 @@
 import "./style.css";
 import { fetchEvents, fetchBosses, fetchReports } from "./api";
+import { ledeWeeklySignups, ledeRaidCount, ledeBusiestDay, ledeTopSeries, ledeTopCharacter, ledeTopPlayer, ledeTopClass, ledeRoles, ledeTopSpec } from "./ledes";
 import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids } from "./normalize";
 import { filterStore, filteredSignups, eventMatches, type FilterState } from "./state";
 import { setChartWidth, MAX_CHART_WIDTH } from "./charts/_plotStyle";
@@ -409,10 +410,11 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
 }
 
 
-function renderChartCard(title: string, sub: string, build: () => Element): HTMLElement {
+function renderChartCard(title: string, sub: string, build: () => Element, lede?: () => string): HTMLElement {
   const card = document.createElement("div");
   card.className = "chart-card";
-  card.innerHTML = `<div class="chart-title">${title}</div><div class="chart-sub">${sub}</div>`;
+  card.innerHTML = `<div class="chart-title">${title}</div>${lede ? `<div class="chart-lede"></div>` : ""}<div class="chart-sub">${sub}</div>`;
+  const ledeEl = card.querySelector<HTMLElement>(".chart-lede");
   const slot = document.createElement("div");
   slot.className = "chart-plot";
   card.appendChild(slot);
@@ -422,6 +424,7 @@ function renderChartCard(title: string, sub: string, build: () => Element): HTML
       // Draw at the slot's real width (estimated before it is attached).
       setChartWidth(slot.isConnected && slot.clientWidth ? slot.clientWidth : window.innerWidth - 90);
       slot.replaceChildren(build());
+      if (ledeEl && lede) { const t = lede(); ledeEl.innerHTML = t; ledeEl.hidden = !t; }
     } catch (err) {
       const el = document.createElement("pre");
       el.style.color = "#ef4444";
@@ -549,14 +552,14 @@ async function main(): Promise<void> {
 
   wrap.appendChild(section("trends", "Trends", "Signups and raids over time.", [
     renderChartCard("Weekly attending signups by difficulty",
-      "Stacked by raid difficulty / event category.",
-      () => renderSignupsOverTime(events, filterStore.state)),
+      "Stacked by raid difficulty or event type.",
+      () => renderSignupsOverTime(events, filterStore.state), () => ledeWeeklySignups(events, filterStore.state)),
     renderChartCard("Raid count per week by difficulty",
-      "Event-level view. Class/role filters don't apply here — only the difficulty filter.",
-      () => renderDifficultyProgression(events, filterStore.state)),
+      "Raids only. Class and role filters don't apply.",
+      () => renderDifficultyProgression(events, filterStore.state), () => ledeRaidCount(events, filterStore.state)),
     renderChartCard("Day-of-week activity heatmap",
-      "Each cell = attending signups for that (week, day-of-week). Brighter = busier night.",
-      () => renderDayOfWeekHeatmap(events, filterStore.state)),
+      "Attending signups per week and weekday. Brighter is busier.",
+      () => renderDayOfWeekHeatmap(events, filterStore.state), () => ledeBusiestDay(events, filterStore.state)),
     renderChartCard("Cumulative season growth",
       "Running totals across the season. Top: signups. Middle: unique characters. Bottom: unique players (Discord IDs, collapses alts).",
       () => renderCumulativeSeason(events, filterStore.state)),
@@ -564,20 +567,20 @@ async function main(): Promise<void> {
 
   wrap.appendChild(section("roster", "Roster & series", "Recurring leaders, characters, and players.", [
     renderChartCard("Raid series breakdown",
-      "One row per (leader, type). Sparkline = weekly attending signups across the season.",
-      () => renderSeriesBreakdown(events, filterStore.state)),
+      "One row per leader and raid type. Sparkline: weekly attending signups.",
+      () => renderSeriesBreakdown(events, filterStore.state), () => ledeTopSeries(events, filterStore.state)),
     renderChartCard("Top 30 most consistent characters",
-      "Counted by character name (realm stripped). Bar colored by the character's class.",
-      () => renderTopCharacters(events, filterStore.state)),
+      "Counted by character name, realm stripped. Bar in the class colour.",
+      () => renderTopCharacters(events, filterStore.state), () => ledeTopCharacter(events, filterStore.state)),
     renderChartCard("Top 30 most consistent players",
-      "Counted by Discord userid (collapses alts). Bar colored by the player's main class.",
-      () => renderTopPlayers(events, filterStore.state)),
+      "Counted by Discord account, so alts add up. Bar in the main's class colour.",
+      () => renderTopPlayers(events, filterStore.state), () => ledeTopPlayer(events, filterStore.state)),
   ]));
 
   wrap.appendChild(section("composition", "Composition", "Who shows up, in what role, with what spec.", [
     renderChartCard("Signups by class",
-      "Attending signups, filtered by the global selection.",
-      () => renderClassDistribution(events, filterStore.state)),
+      "Attending signups in the current filters.",
+      () => renderClassDistribution(events, filterStore.state), () => ledeTopClass(events, filterStore.state)),
     renderChartCard("Class meta over time",
       "Stacked area of class signups per week. Watch for shifts in which classes dominate as the season progresses.",
       () => renderClassMetaOverTime(events, filterStore.state)),
@@ -585,11 +588,11 @@ async function main(): Promise<void> {
       "Average events attended per unique character of each class.",
       () => renderClassConsistency(events, filterStore.state)),
     renderChartCard("Role composition · actual vs ideal mythic",
-      "Bar 1 is what's actually signing up. Bar 2 is the theoretical ideal mythic 20-player split (2T / 4.5H / 13.5 DPS).",
-      () => renderRoleComp(events, filterStore.state)),
+      "Top bar: who signs up. Bottom bar: an ideal Mythic 20 (2 tanks, 4.5 healers, 13.5 DPS).",
+      () => renderRoleComp(events, filterStore.state), () => ledeRoles(events, filterStore.state)),
     renderChartCard("Signups by class + spec",
-      "Sorted globally by signup count — top of chart is most popular, bottom is least.",
-      () => renderSpecDistribution(events, filterStore.state)),
+      "Most popular spec at the top.",
+      () => renderSpecDistribution(events, filterStore.state), () => ledeTopSpec(events, filterStore.state)),
   ]));
 
   wrap.appendChild(section("gear", "Gear", "Item-level progression sourced from Warcraft Logs.", [
