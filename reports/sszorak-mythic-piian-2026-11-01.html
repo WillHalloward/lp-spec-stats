@@ -100,6 +100,15 @@ td.l,th.l{text-align:left}
 .role{font-family:"Barlow Condensed",sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;
   border:1px solid currentColor;padding:0 3px;margin-right:5px;opacity:.75;vertical-align:1px}
 .muted{color:var(--muted)}
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
 footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -144,7 +153,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The night in three parts</h2>
-  <p>The night split into thirds by pull number. Every count is taken from the part of each pull before it was over. A pull is over once fewer than 15 players are alive with no battle res ready, because Serpent&#39;s Fury cannot be popped with fewer, and the raid called it there. A pull is also over when the raid jumps off the platform to reset, or at Unbound Ferocity. Rates are per event (per Tempest, per Crosswinds set), so longer pulls in the later thirds do not inflate them.</p></div>
+  <p class="lede">Deaths a minute went from <b>5.8</b> in pulls 1&ndash;13 to <b>3.4</b> in 26&ndash;38.</p>
+  <dl class="defs"><dt>Pulls</dt><dd>the night split into thirds by pull number</dd><dt>Clean intermissions</dt><dd>three cysts, about eight and a half seconds apart, and at most one death</dd><dt>Virulence second-hand per pop</dt><dd>players clipped by somebody else&#39;s Virulence lines, per Fury pop</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every count is taken from the part of each pull before it was over.</li><li>A pull is over once fewer than 15 players are alive with no battle res ready, because Serpent&#39;s Fury cannot be popped with fewer, and the raid called it there.</li><li>A pull is also over when the raid jumps off the platform to reset, or at Unbound Ferocity.</li><li>Rates are per event (per Tempest, per Crosswinds set), so longer pulls in the later thirds do not inflate them.</li></ul></details></div>
   <div class="tblwrap"><table>
     <thead><tr><th class="l">Pulls</th><th>1&ndash;13</th><th>14&ndash;25</th><th>26&ndash;38</th></tr></thead>
     <tbody>
@@ -176,7 +187,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Pull by pull</h2>
-  <p>Boss health left at the end of each pull, coloured by what ended it. Most pulls ended when deaths took the raid under 15 alive with no battle res ready (32 pulls). Those are coloured by the mechanic behind most of the deaths in the twenty seconds that got it there. A Fury enrage only counts as the cause when the raid still had the numbers to pop. Across the night: intermission (winds and cysts) (7), mutilate (6), serpent's fury enrage (6) and tornadoes (6).</p></div>
+  <p class="lede"><b>32</b> of 38 pulls ended when deaths took the raid under 15 alive with no battle res ready. What ended them across the night: intermission (winds and cysts) (7), mutilate (6), serpent's fury enrage (6) and tornadoes (6).</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each bar is the boss health left at the end of the pull, coloured by what ended it.</li><li>A pull that went under 15 is coloured by the mechanic behind most of the deaths in the twenty seconds that got it there.</li><li>A Fury enrage only counts as the cause when the raid still had the numbers to pop.</li></ul></details></div>
   <figure>
     <div class="legend" id="lg-pulls"></div>
     <svg id="c-pulls" viewBox="0 0 900 280" role="img" aria-label="Boss health left per pull"></svg>
@@ -186,7 +198,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>How Mythic Sszorak runs</h2>
-  <p>Read off this log rather than a guide: every pull ran to the same clock. Each phase one has two Apex Predator combos, and each combo is followed by a Serpent&#39;s Fury pop, a Venomous Surge and a Crosswinds set. Dig In then opens a 25-second intermission, and the cycle repeats.</p></div>
+  <p class="lede">Every pull ran to the same clock. Each phase one has two Apex Predator combos, each followed by a Serpent&#39;s Fury pop, a Venomous Surge and a Crosswinds set; then Dig In opens a <b>25-second</b> intermission and the cycle repeats.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Read off this log rather than a guide.</li></ul></details></div>
   <div class="mech">
     <div><b>Apex Predator</b>Five tank casts in a random order: two Ravage, two Mutilate, one Tempest. Ravage is a frontal on the tank; anyone else in it takes the hit (10 times this night, killing 6). Mutilate is a frontal the raid splits into two soak groups.</div>
     <div><b>Tempest</b>Tornadoes come out of the boss and roam the room for most of the next minute. 50% of the night&#39;s tornado hits came in the first ten seconds after the cast and 47% more than fifteen seconds after it, while the raid was busy with Surge and Crosswinds.</div>
@@ -204,8 +217,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Tornadoes</h2>
-  <p>685 tornado hits across 98 Tempests, counting a tornado tagging the same player twice within a second as one hit. They killed 52, and they were the first death of a pull more often than anything else: tornadoes (13), virulence (6) and mutilate (6).</p>
-  <p>Per Tempest the raid took 9.2 hits in pulls 1&ndash;13, 5.7 in 14&ndash;25 and 6.7 in 26&ndash;38. Per Tempest the player was alive for, the non-tanks hit most often were Valanarr (0.65), Atheniás (0.50), Shazàm (0.49) and Шамшыммыч (0.49), against a median of 0.30. The tanks stand where the tornadoes come out of the boss: Laradendusk (0.90) and Vesemirr (0.36).</p></div>
+  <p class="lede"><b>685</b> tornado hits across 98 Tempests, and <b>52</b> deaths. Per Tempest the raid took 9.2 hits in pulls 1&ndash;13, 5.7 in 14&ndash;25 and 6.7 in 26&ndash;38.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A tornado tagging the same player twice within a second counts as one hit.</li><li>The first death of a pull, by cause: tornadoes (13), virulence (6) and mutilate (6).</li><li>Per Tempest the player was alive for, the non-tanks hit most often were Valanarr (0.65), Atheniás (0.50), Shazàm (0.49) and Шамшыммыч (0.49), against a median of 0.30.</li><li>The tanks stand where the tornadoes come out of the boss: Laradendusk (0.90) and Vesemirr (0.36).</li></ul></details></div>
   <figure>
     <svg id="c-tor" viewBox="0 0 900 220" role="img" aria-label="Tornado hits per Tempest per pull"></svg>
     <figcaption>One dot per pull: tornado hits per Tempest cast. The horizontal lines are each third&#39;s average.</figcaption>
@@ -214,8 +227,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Cysts in phase one</h2>
-  <p>A cyst popped outside the intermission is an accident: everyone near it is knocked across the room, and at the edge that means off it. 9 went off that way, on pulls 2, 5, 8, 10, 12, 19 and 35, catching 18 players at the median. 7 of them went off within ten seconds of being dropped, which means they were dropped where the raid stood. They killed 37, by knocking people off the platform or by the damage they leave behind.</p>
-  <p>This is the clearest improvement of the night. After pull 25 only one more went off (pull 35), and it killed nobody.</p></div>
+  <p class="lede"><b>9</b> cysts popped by accident in phase one and killed <b>37</b>. Pulls 1&ndash;13 had 7; pulls 26&ndash;38 had 1, killing 0, and the last one went off on pull 35.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A cyst popped outside the intermission is an accident: everyone near it is knocked across the room, and at the edge that means off it.</li><li>They went off on pulls 2, 5, 8, 10, 12, 19 and 35, catching 18 players at the median.</li><li>7 of them went off within ten seconds of being dropped, which means they were dropped where the raid stood.</li><li>They kill by knocking people off the platform or by the damage they leave behind.</li></ul></details></div>
   <figure>
     <svg id="c-acc" viewBox="0 0 900 200" role="img" aria-label="Players hit by an accidental cyst pop per pull"></svg>
     <figcaption>Players caught by a phase-one cyst pop, per pull. Two pops in one pull are stacked.</figcaption>
@@ -224,9 +237,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The intermission</h2>
-  <p>35 intermissions were opened across the night and 21 went cleanly: three cysts, about eight and a half seconds apart, and at most one death. They cost 75 deaths in all (22% of every death before a wipe).</p>
-  <p>The failures come in two kinds. <b>Two cysts within two seconds</b>, which wastes one, so a later gust has nothing to ride: 5 times (pulls 4, 16 (intermission 3), 22, 26 and 34), 41 dead. <b>A pop missing or late</b>: 6 times (pulls 6, 8, 10, 15, 17 and 30), 53 dead. The last intermission to lose five or more players was on pull 34.</p>
-  <p>The Fury holder must not set off the pop while Dig In is being cast: on pull 6 it went off at 100.0s, as Dig In started, and Virulence killed 11 that pull.</p></div>
+  <p class="lede"><b>21 of 35</b> intermissions went cleanly, and the intermission cost <b>75</b> deaths (22% of every death before a wipe). The last one to lose five or more players was on pull 34.</p>
+  <dl class="defs"><dt>Clean</dt><dd>three cysts, about eight and a half seconds apart, and at most one death</dd><dt>Second pop within 2s</dt><dd>two cysts within two seconds, which wastes one, so a later gust has nothing to ride: 5 times (pulls 4, 16 (intermission 3), 22, 26 and 34), 41 dead</dd><dt>Missing or late</dt><dd>a pop missing or late: 6 times (pulls 6, 8, 10, 15, 17 and 30), 53 dead</dd><dt>Dead / fell</dt><dd>deaths in the intermission, and how many of them fell</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The failures come in two kinds: a second pop within two seconds, or a pop missing or late.</li><li>The Fury holder must not set off the pop while Dig In is being cast: on pull 6 it went off at 100.0s, as Dig In started, and Virulence killed 11 that pull.</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s3)"></i>cyst pop</span><span><i style="background:var(--crit)"></i>second pop within 2s</span><span><i style="background:var(--muted)"></i>deaths in the intermission</span></div>
     <svg id="c-inter" viewBox="0 0 900 400" role="img" aria-label="Cyst pops in each intermission"></svg>
@@ -236,8 +249,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Raging Crosswinds</h2>
-  <p>661 knock-ups across 84 sets. 488 were cancelled by a partner, and 94 by the player&#39;s own movement within a second and a half of the launch: mostly Alfi (26), Huibalast (26), Abeei (19), Squashiclysm (6) and Duruwarr (5). 59 launches went off on a player who could have cancelled alone: 34 pressed movement too late, and 25 pressed none. 20 more were Paladins and Priests, who can only be caught by a partner: Ghani (6 of 30), Shazàm (6 of 43), Indris (4 of 41), Aelyssar (2 of 41), Aeonara (2 of 37) and Angryde (0 of 42).</p>
-  <p>Launches that could have been avoided alone: 23 in 23 sets in pulls 1&ndash;13, 20 in 29 in 14&ndash;25, 16 in 32 in 26&ndash;38. Most often launched with a cancel in their kit: Mattiseppo (14 of 41: 8 late, 6 with no movement), Alfi (7 of 42: 7 late, 0 with no movement), Atheniás (7 of 35: 6 late, 1 with no movement) and Duruwarr (6 of 37: 3 late, 3 with no movement). Crosswinds killed 23; 3 of them went off the edge, and the rest died to the launch damage.</p></div>
+  <p class="lede"><b>59</b> launches went off on a player who could have cancelled alone: 34 pressed movement too late, and 25 pressed none. Crosswinds killed <b>23</b>; 3 of them went off the edge, and the rest died to the launch damage.</p>
+  <dl class="defs"><dt>Could have solo-cancelled</dt><dd>a launch on a player with a movement ability that cancels it. By third: 23 in 23 sets in pulls 1&ndash;13, 20 in 29 in 14&ndash;25, 16 in 32 in 26&ndash;38</dd><dt>Paladin or priest, no partner</dt><dd>Paladins and Priests can only be caught by a partner. 20 launched: Ghani (6 of 30), Shazàm (6 of 43), Indris (4 of 41), Aelyssar (2 of 41), Aeonara (2 of 37) and Angryde (0 of 42)</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>661 knock-ups across 84 sets. 488 were cancelled by a partner, and 94 by the player&#39;s own movement within a second and a half of the launch: mostly Alfi (26), Huibalast (26), Abeei (19), Squashiclysm (6) and Duruwarr (5).</li><li>Most often launched with a cancel in their kit: Mattiseppo (14 of 41: 8 late, 6 with no movement), Alfi (7 of 42: 7 late, 0 with no movement), Atheniás (7 of 35: 6 late, 1 with no movement) and Duruwarr (6 of 37: 3 late, 3 with no movement).</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--crit)"></i>could have solo-cancelled</span><span><i style="background:var(--s4)"></i>paladin or priest, no partner</span></div>
     <svg id="c-xw" viewBox="0 0 900 200" role="img" aria-label="Crosswinds launches per pull"></svg>
@@ -247,10 +261,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The Serpent&#39;s Fury clock</h2>
-  <p>The pop needs 15 bodies in the circle, the marked player included, so a raid with 14 alive and no battle res ready cannot pop at all. 11 pulls reached Unbound Ferocity. In 5 of them (9, 11, 21, 29 and 31) the raid was already under 15 when it came, so the deaths ended those pulls, not the clock. The other 6 (3, 18, 22, 24, 27 and 36) still had the numbers, and the pop came too late. Every pop that did go off had 15 in the circle: 16 players at the median by Virulence and never fewer than 14. On the two pops with only fourteen players, the marked player was Piiaan, whose Beast Mastery pet stands in but never gets the debuff.</p>
-  <p>The boss reaches 100 rage 57.7 seconds after a pop within a phase, and 82.3 seconds after the last pop before an intermission, because the rage keeps building through Dig In. The first pop after the intermission cannot go off until the post-intermission combo ends; when it worked it went off at 154.6 seconds at the median. So the second pop of the pull sets the deadline for the third. Pop two landed anywhere from 72.6 to 82.6 seconds this night, and every second earlier is a second less after the combo.</p>
-  <p>Of the timing failures, 4 pulls died at that first post-intermission pop (3, 18, 24 and 27). 1 died at the next one (22), and 1 after the second intermission (36): pull 16: pop four at 202.6s, so the boss would enrage at 284.9s, and the raid popped at 282.4s; pull 29: pop four at 202.3s, so the boss would enrage at 284.6s, and it did at 285.0s, but the raid had been under 15 alive since 220.1s; pull 36: pop four at 200.7s, so the boss would enrage at 283.0s, and it did at 282.9s.</p>
-  <p>Against the plan (every dps and both tanks in, healers only to cover a dead one), 54 of 89 pops had every alive dps and tank in the circle. Missing most often while alive: Atheniás (8), Abeei (7), Alfi (6), Huibalast (6) and Squashiclysm (4). Healers stood in when no dps or tank was dead on 36 pops: Shazàm (28 of 39), Valanarr (16 of 31), Ghani (5 of 12) and Aeonara (2 of 8). A healer who soaks takes a Virulence they did not need, which is one more set of lines in the raid. Second-hand Virulence, someone clipped by a line, fell from 1.9 per pop to 1.1; it killed 47 across the night.</p></div>
+  <p class="lede">11 pulls reached Unbound Ferocity. In <b>6</b> (3, 18, 22, 24, 27 and 36) the raid still had the numbers and the pop came too late; in the other 5 (9, 11, 21, 29 and 31) it was already under 15, so the deaths ended those pulls, not the clock.</p>
+  <dl class="defs"><dt>Pop</dt><dd>the Fury pop. It needs 15 bodies in the circle, the marked player included, so a raid with 14 alive and no battle res ready cannot pop at all</dd><dt>Deadline the pop set</dt><dd>when the boss reaches 100 rage: 57.7 seconds after a pop within a phase, and 82.3 seconds after the last pop before an intermission, because the rage keeps building through Dig In</dd><dt>Enrage</dt><dd>Unbound Ferocity, at 100 rage</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every pop that did go off had 15 in the circle: 16 players at the median by Virulence and never fewer than 14. On the two pops with only fourteen players, the marked player was Piiaan, whose Beast Mastery pet stands in but never gets the debuff.</li><li>The first pop after the intermission cannot go off until the post-intermission combo ends; when it worked it went off at 154.6 seconds at the median. So the second pop of the pull sets the deadline for the third. Pop two landed anywhere from 72.6 to 82.6 seconds this night, and every second earlier is a second less after the combo.</li><li>Of the timing failures, 4 pulls died at that first post-intermission pop (3, 18, 24 and 27). 1 died at the next one (22), and 1 after the second intermission (36): pull 16: pop four at 202.6s, so the boss would enrage at 284.9s, and the raid popped at 282.4s; pull 29: pop four at 202.3s, so the boss would enrage at 284.6s, and it did at 285.0s, but the raid had been under 15 alive since 220.1s; pull 36: pop four at 200.7s, so the boss would enrage at 283.0s, and it did at 282.9s.</li><li>The plan: every dps and both tanks in, healers only to cover a dead one. 54 of 89 pops had every alive dps and tank in the circle. Missing most often while alive: Atheniás (8), Abeei (7), Alfi (6), Huibalast (6) and Squashiclysm (4).</li><li>Healers stood in when no dps or tank was dead on 36 pops: Shazàm (28 of 39), Valanarr (16 of 31), Ghani (5 of 12) and Aeonara (2 of 8). A healer who soaks takes a Virulence they did not need, which is one more set of lines in the raid.</li><li>Second-hand Virulence, someone clipped by a line, fell from 1.9 per pop to 1.1; it killed 47 across the night.</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s3)"></i>pop</span><span><i style="background:var(--s4)"></i>deadline the pop set</span><span><i style="background:var(--fatal)"></i>enrage</span><span><i class="hatch" style="background:var(--inter)"></i>Dig In</span></div>
     <svg id="c-fury" viewBox="0 0 900 600" role="img" aria-label="Serpent's Fury pops and deadlines per pull"></svg>
@@ -260,22 +273,24 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Mutilate, Ravage and the floor</h2>
-  <p><b>Mutilate</b> killed 56, mostly through the Mutilated Gash bleed after an under-filled soak. Pull 28 was the worst at 9, with 10 of its soakers still carrying Gash from the soak before (14 such soaks across the whole night). Mutilate deaths rose from 13 in the first third to 32 in the last. <b>Ravage</b> hit someone other than a tank 10 times and killed 6. <b>Venomous Surge</b> killed 10, and the <b>caustic puddles</b> 15.</p></div>
+  <p class="lede">Mutilate killed <b>56</b>: 13 in the first third and 32 in the last.</p>
+  <dl class="defs"><dt>Mutilate</dt><dd>mostly through the Mutilated Gash bleed after an under-filled soak. Pull 28 was the worst at 9, with 10 of its soakers still carrying Gash from the soak before (14 such soaks across the whole night)</dd><dt>Ravage</dt><dd>hit someone other than a tank 10 times and killed 6</dd><dt>Venomous Surge</dt><dd>killed 10</dd><dt>Caustic puddles</dt><dd>killed 15</dd></dl></div>
 </section>
 
 <section>
   <div class="head"><h2>Deaths</h2>
-  <p>346 deaths before a pull was over. Deaths after the raid fell under 15 alive with no battle res ready are not counted (three seconds of grace, so one blow killing several counts in full). Neither are deaths after a jump-off reset (1 pulls reset that way before going under) or after an enrage. That leaves out 315 and 87 more. The biggest killers were intermission (winds and cysts) (75), mutilate (56) and tornadoes (52).</p></div>
+  <p class="lede"><b>346</b> deaths before a pull was over. The biggest killers were intermission (winds and cysts) (75), mutilate (56) and tornadoes (52).</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Deaths after the raid fell under 15 alive with no battle res ready are not counted (three seconds of grace, so one blow killing several counts in full).</li><li>Neither are deaths after a jump-off reset (1 pulls reset that way before going under) or after an enrage. That leaves out 315 and 87 more.</li><li>The per-player table counts only what happened before each pull was over.</li></ul></details></div>
   <figure>
     <div class="legend" id="lg-deaths"></div>
     <svg id="c-deaths" viewBox="0 0 900 260" role="img" aria-label="Deaths per pull by mechanic"></svg>
     <figcaption>Deaths per pull, before the wipe, by the mechanic behind them. A fall off the platform is counted under whatever moved the player there.</figcaption>
   </figure>
+  <dl class="defs"><dt>Tornado hits / Tempest</dt><dd>per Tempest the player was alive for</dd><dt>Launched (late / none / no partner)</dt><dd>movement pressed too late, none pressed, or a paladin or priest with no partner</dd><dt>Fury missed</dt><dd>pops where they were alive, assigned (dps or tank) and not in the circle</dd><dt>Fury extra</dt><dd>healers standing in when no dps or tank was dead</dd><dt>Clipped</dt><dd>Virulence picked up from somebody else&#39;s lines</dd><dt>Ravage</dt><dd>hit by Ravage while not a tank</dd></dl>
   <div class="tblwrap"><table id="t-players">
     <thead><tr><th class="l">Player</th><th>Tornado hits / Tempest</th><th>Crosswinds marked</th><th>Solo cancels</th><th>Launched (late / none / no partner)</th><th>Fury missed</th><th>Fury extra</th><th>Clipped</th><th>Ravage</th><th>Deaths</th><th class="l">Top cause</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="muted" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px">Per player, before each pull was over. Fury missed: pops where they were alive, assigned (dps or tank) and not in the circle. Fury extra: healers standing in when no dps or tank was dead. Clipped: Virulence picked up from somebody else&#39;s lines.</p>
 </section>
 
 <section>

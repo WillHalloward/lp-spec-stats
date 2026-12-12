@@ -538,7 +538,7 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
         "amp_tick": amp_tick,
         "last_window": last_len,
         "last_window_note": (
-            f"The last band never ends. The Echo that woke at {last_window[0]:.0f}s was still alive when "
+            f"The Echo that woke at {last_window[0]:.0f}s was still alive when "
             f"the raid died, and Grasping Depths ticked on everyone for {last_len} unbroken seconds."
             if not deep.get("kill")
             else f"The final Echo window ran {last_len} seconds."

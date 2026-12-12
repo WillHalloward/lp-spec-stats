@@ -120,6 +120,18 @@ td.name{font-family:"Archivo",sans-serif;font-size:13.5px;font-weight:500}
   border-radius:4px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .card p{font-size:15px;margin:0}
 
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+p.lede b{color:var(--ink);font-weight:600}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:15px;line-height:1.45}
+dl.defs dt{font-family:"Archivo",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;
+  font-weight:600;color:var(--ink);padding-top:3px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
+.subhead{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+
 #tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;z-index:50;
   background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:8px 11px;
   font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5;color:var(--ink);max-width:260px;
@@ -205,15 +217,29 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
   <div class="head">
     <span class="lab">The arithmetic</span>
     <h2>What a dive costs, and when the fight can afford it</h2>
+    <p class="lede">A dive costs <b>89 seconds</b>, not 29. Two teams cover that for most of the
+    fight; only Stage Two, the stretch a kill spends the least time in, leaves them <b>9 seconds short</b>
+    on every cycle.</p>
+    <dl class="defs">
+      <dt>Grasping Depths</dt><dd>wakes a Drowned Echo in the Soulcoil Well and drags the raid towards it, ticking
+      shadow damage on all twenty players until the Echo is dead. Killing it means sending people down</dd>
+      <dt>In the well</dt><dd>about 29s in the water, until the Echo dies</dd>
+      <dt>Soul Exhaustion</dt><dd>applied on climbing back out: for 60s it adds 300% to anything the
+      well does to you, so the same five cannot simply go again</dd>
+      <dt>Slack</dt><dd>time a team has spare before its next turn</dd>
+      <dt>Short</dt><dd>time a team is still Exhausted when its turn comes round</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>A dive costs the time in the water plus the 60s lockout. Whether two teams can cover that
+      depends entirely on how often the Echo comes back, and the fight answers that differently in each stage.</li>
+      <li>Two teams alternate, so a team&rsquo;s turn comes back every second Echo.</li>
+      <li>Time in the well is the median dive of the night. Soul Exhaustion is the median full lockout in the log,
+      ignoring lockouts cut short by a death or the wipe.</li>
+      <li>Stage One is measured at its tightest Echo gap, the fairest case to put against Stage Two&rsquo;s flat
+      one. Stage Two&rsquo;s cadence is the median gap once it is running.</li>
+      <li>All three bars are on the same scale.</li>
+    </ul></details>
   </div>
-  <p>Grasping Depths wakes a Drowned Echo in the Soulcoil Well and drags the raid towards it, ticking
-  shadow damage on all twenty players until the Echo is dead. Killing it means sending people down. Climbing
-  back out applies Soul Exhaustion, which for 60 seconds adds 300% to anything the well does to
-  you, so the same five cannot simply go again.</p>
-  <p>That makes a dive cost 89 seconds rather than 29: about 29 in the water
-  until the Echo dies, then 60 locked out. Whether two teams can cover that depends entirely on
-  how often the Echo comes back, and the fight answers that differently in each stage. All three bars are on
-  the same scale.</p>
 
   <div class="bars">
     <div class="brow">
@@ -246,20 +272,30 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       <div class="verdict no">Impossible: you are still Exhausted when the Echo spawns</div>
     </div>
   </div>
-
-  <p class="note">So nothing is wrong with two teams for most of the fight, and every one of the day-one
-  kills further down runs exactly that. Only the last stretch is short, which is also the stretch a kill
-  spends the least time in. The rest of this page is about what happened in it.</p>
 </section>
 
 <section>
   <div class="head">
     <span class="lab">The night</span>
     <h2>The three pulls that ran out of divers</h2>
+    <p class="lede"><b>3 of 15</b> pulls ran out of divers: the ones that lived to see
+    8 or 9 Echoes. Each time, whole teams went in early, in the last window before the wipe.</p>
+    <dl class="defs">
+      <dt>Pull</dt><dd>every pull of the night on one clock, in the order they were pulled. Bar length is how long
+      the pull lasted</dd>
+      <dt>Ended at</dt><dd>how much boss was left, so a long bar and a low number is a good pull</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>Most pulls never got past a fifth Echo, and the rotation held through all of them. That is what two teams
+      at the Stage One cadence looks like when it works.</li>
+      <li>A pull ran out of divers when two or more people entered the well while still Exhausted.</li>
+      <li>Another two pulls show a single diamond: one person going in early on their own, which
+      is a mistake rather than the rotation running out of people.</li>
+      <li>Everything else that looks like an early entry happens after five or more of the raid are already dead.
+      That is the wipe dragging corpses into the water rather than a call, and it is not counted against
+      anybody.</li>
+    </ul></details>
   </div>
-  <p>Every pull of the night on one clock, in the order they were pulled. Bar length is how long the pull
-  lasted and the figure on the right is how much boss was left, so a long bar and a low number is a good
-  pull.</p>
   <figure>
     <div class="scroll"><svg id="night" role="img" aria-label="Every pull of the night on one clock, with Echo spawns, the intermission and early well entries"></svg></div>
     <figcaption>
@@ -268,30 +304,36 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       <span class="key"><span class="sw" style="background:var(--bad);width:11px;height:11px;transform:rotate(45deg)"></span>Entered while Exhausted</span>
     </figcaption>
   </figure>
-  <p>Most pulls never got past a fifth Echo, and the rotation held through all of them, which is what two
-  teams at the Stage One cadence looks like when it works. The three pulls that lived to see
-  8 or 9 Echoes are the ones where whole teams went in early, every time in the last window before
-  the wipe.</p>
+  <dl class="defs">
+    <dt>Ended</dt><dd>boss health left when the pull ended</dd>
+    <dt>Echoes</dt><dd>Echoes that woke during the pull</dd>
+    <dt>Early entries</dt><dd>entries into the well while still Exhausted</dd>
+    <dt>First early entry</dt><dd>when, who, and how much of their lockout was left</dd>
+    <dt>Wipe followed</dt><dd>seconds from that first early entry to the end of the pull</dd>
+  </dl>
   <div class="tablewrap">
     <table>
       <thead><tr><th>Pull</th><th class="num">Ended</th><th class="num">Echoes</th><th class="num">Early entries</th><th>First early entry</th><th class="num">Wipe followed</th></tr></thead>
       <tbody><tr><td class="name">3</td><td class="num">19.31%</td><td class="num">8</td><td class="num hot">2</td><td>391.3s, Darkowlmaste, 3.8s early</td><td class="num">128s</td></tr><tr><td class="name">12</td><td class="num">14.28%</td><td class="num">9</td><td class="num hot">4</td><td>488.7s, Blossy, 8.3s early</td><td class="num">77s</td></tr><tr><td class="name">15</td><td class="num">6.68%</td><td class="num">8</td><td class="num hot">5</td><td>458.9s, Blossy, 7.6s early</td><td class="num">53s</td></tr></tbody>
     </table>
   </div>
-  <p class="note">On the counting. Another two pulls show a single diamond, one person
-  going in early on their own, which is a mistake rather than the rotation running out of people. Everything
-  else that looks like an early entry happens after five or more of the raid are already dead. That is the
-  wipe dragging corpses into the water rather than a call, and it is not counted against anybody.</p>
 </section>
 
 <section>
   <div class="head">
     <span class="lab">The best pull</span>
     <h2>Where the rotation came apart</h2>
+    <p class="lede">Pull <b>15</b>, 8:32, ended at <b>6.68%</b>. The Echo that woke at 458s was still alive when the raid died, and Grasping Depths ticked on everyone for 53 unbroken seconds.</p>
+    <dl class="defs">
+      <dt>Grasping Depths window</dt><dd>an Echo is up (E1, E2 and on), which is time somebody has to be in the
+      water</dd>
+      <dt>Stage Two cadence</dt><dd>the gap between Echoes once Stage Two is running</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>Every well trip and every lockout is read straight from the aura events rather than inferred.</li>
+      <li>The two teams are read off the first two waves of the pull.</li>
+    </ul></details>
   </div>
-  <p>Pull 15, 8:32, ended at 6.68%. Every well trip and every lockout, read
-  straight from the aura events rather than inferred. A violet band is an Echo that is up, which is time
-  somebody has to be in the water.</p>
   <figure>
     <div class="scroll"><svg id="deep" role="img" aria-label="Well dives and Soul Exhaustion lockouts for both teams through the deepest pull"></svg></div>
     <figcaption>
@@ -302,34 +344,53 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       <span class="key"><span class="sw" style="background:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--bad)"></span>Death</span>
     </figcaption>
   </figure>
-  <p class="note">The last band never ends. The Echo that woke at 458s was still alive when the raid died, and Grasping Depths ticked on everyone for 53 unbroken seconds.</p>
 </section>
 
 <section>
   <div class="head">
     <span class="lab">The evidence</span>
     <h2>Every amplified hit in the pull</h2>
+    <p class="lede">The pull contains <b>seven</b> hits on an Exhausted diver. A clean Immortal Coil
+    tick costs about 52,000 and an Exhausted one 208,000, which is the difference between a dive and a
+    death.</p>
+    <dl class="defs">
+      <dt>Taken</dt><dd>what the hit did</dd>
+      <dt>Unmitigated</dt><dd>what it would have done before any reduction</dd>
+      <dt>Ratio</dt><dd>Taken over Unmitigated. An Exhausted diver&rsquo;s hit lands at roughly 3.5 times</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>An Exhausted diver is visible in the damage alone, without reading a single aura.</li>
+      <li>A hit is listed when Taken is more than twice Unmitigated. Immortal Coil and well damage only.</li>
+      <li>The table shows the first ten, in time order.</li>
+      <li>The two tick figures are rounded; the table carries the exact ones. The Exhausted tick is the median
+      amplified hit.</li>
+    </ul></details>
   </div>
-  <p>An Exhausted diver is visible in the damage alone, without reading a single aura: the hit lands at
-  roughly 3.5 times its unmitigated value. The whole pull contains seven of them.</p>
   <div class="tablewrap">
     <table>
       <thead><tr><th>Time</th><th>Player</th><th>Ability</th><th class="num">Taken</th><th class="num">Unmitigated</th><th class="num">Ratio</th></tr></thead>
       <tbody><tr><td>415.0s</td><td class="name">Arúgál</td><td>Soulcoil Well</td><td class="num">419,402</td><td class="num">119,010</td><td class="num hot">×3.52</td></tr><tr><td>464.5s</td><td class="name">Blossy</td><td>Immortal Coil</td><td class="num">209,742</td><td class="num">58,338</td><td class="num hot">×3.60</td></tr><tr><td>465.5s</td><td class="name">Blossy</td><td>Immortal Coil</td><td class="num">207,579</td><td class="num">58,338</td><td class="num hot">×3.56</td></tr><tr><td>467.7s</td><td class="name">Itto</td><td>Immortal Coil</td><td class="num">206,062</td><td class="num">58,338</td><td class="num hot">×3.53</td></tr><tr><td>468.7s</td><td class="name">Itto</td><td>Immortal Coil</td><td class="num">206,793</td><td class="num">58,338</td><td class="num hot">×3.54</td></tr><tr><td>469.8s</td><td class="name">Itto</td><td>Immortal Coil</td><td class="num">190,738</td><td class="num">58,338</td><td class="num hot">×3.27</td></tr><tr><td>470.2s</td><td class="name">Krokhoc</td><td>Immortal Coil</td><td class="num">208,359</td><td class="num">58,338</td><td class="num hot">×3.57</td></tr></tbody>
     </table>
   </div>
-  <p class="note">A clean Immortal Coil tick costs about 52,000 and an Exhausted one 208,000,
-  which is the difference between a dive and a death.</p>
 </section>
 
 <section>
   <div class="head">
     <span class="lab">How the kills do it</span>
     <h2>Four day-one kills, none of them on three teams</h2>
+    <p class="lede">All four ran <b>two teams</b>, the same as this raid does, and between them took no Soul
+    Exhaustion penalties at all. Of the four, <b>three</b> never dive the final Echo: they leave it
+    alive and kill the boss through it.</p>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>The earliest public Mythic kills on record, all four from 2 September, the first day the difficulty
+      opened.</li>
+      <li>Two teams works for them because a 416-second kill only ever asks for six dives. Their cadence
+      compresses the same way this one does, but the 40-second regime only lasts for the last two Echoes,
+      and two teams covers exactly two. Then the boss dies.</li>
+      <li>The final Echo wakes around 397s. Those that leave it eat Grasping Depths for seventeen to twenty seconds
+      and kill the boss through it. The last Echo is something they outrun rather than solve.</li>
+    </ul></details>
   </div>
-  <p>The earliest public Mythic kills on record, all four from 2 September, the first day the difficulty
-  opened. Every one of them ran two teams, the same as this raid does. Between them they took no Soul
-  Exhaustion penalties at all.</p>
   <figure>
     <div class="scroll"><svg id="comp" role="img" aria-label="Four day-one mythic kills against this night's best pull"></svg></div>
     <figcaption>
@@ -339,25 +400,42 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       <span class="key"><span class="sw" style="background:var(--bad);width:11px;height:11px;transform:rotate(45deg)"></span>Entered while Exhausted</span>
     </figcaption>
   </figure>
-  <p>Two teams works for them because a 416-second kill only ever asks for six dives. Their cadence
-  compresses the same way this one does, but the 40-second regime only lasts for the last two Echoes,
-  and two teams covers exactly two. Then the boss dies.</p>
-  <p>Three of the four never dive the final Echo at all. It wakes around 397s, they leave it alive, eat
-  Grasping Depths for seventeen to twenty seconds, and kill the boss through it. The last Echo is something
-  they outrun rather than solve.</p>
 
-  <h3 style="margin-top:14px">Where the 96 seconds go, and which of them count</h3>
+  <div class="subhead">
+    <h3>Where the 96 seconds go, and which of them count</h3>
+    <dl class="defs">
+      <dt>Day-one kills</dt><dd>the average of the four, or their range for a count</dd>
+      <dt>Difference</dt><dd>your best pull minus the kills; positive is later</dd>
+    </dl>
+  </div>
   <div class="tablewrap">
     <table>
       <thead><tr><th>Milestone</th><th class="num">Day-one kills</th><th class="num">Your best pull</th><th class="num">Difference</th></tr></thead>
       <tbody><tr><td class="name">Boss to 50% (Ritual begins)</td><td class="num">156.3s</td><td class="num">177.8s</td><td class="num"><span class="hot">+21.5s</span></td></tr><tr><td class="name">Ritual of Awakening length</td><td class="num">130.3s</td><td class="num">171.7s</td><td class="num"><span class="hot">+41.4s</span></td></tr><tr><td class="name">Stage Two begins</td><td class="num">286.6s</td><td class="num">349.5s</td><td class="num"><span class="hot">+62.9s</span></td></tr><tr><td class="name">Fight ends</td><td class="num">415.5s</td><td class="num">512.0s</td><td class="num"><span class="hot">+96.5s</span></td></tr><tr><td class="name">Echoes the raid must survive</td><td class="num">6 to 7</td><td class="num">8</td><td class="num hot">+1</td></tr></tbody>
     </table>
   </div>
-  <p>Only some of that gap bears on the well. The first Echo of Stage Two wakes about 29 seconds
-  after Stage Two starts and they come every 40 after that, for every raid here, kills included. The
-  schedule is anchored to the stage rather than to the pull, so a faster Stage One or a shorter Ritual moves
-  the whole fight earlier without changing a single thing about the rotation. Stage Two's own length is the
-  only input the well rotation has.</p>
+
+  <div class="subhead">
+    <p class="lede">Only Stage Two&rsquo;s length bears on the well. It ran <b>162s</b> here against
+    129s for the kills, so the last Echo woke with <b>54s</b> still to play, against
+    18 to 21s from a kill.</p>
+    <dl class="defs">
+      <dt>Last Echo to the end of the fight</dt><dd>for the kills, only those that burned the last Echo rather than
+      diving it</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>The first Echo of Stage Two wakes about 29 seconds after Stage Two starts and they come every
+      40 after that, for every raid here, kills included.</li>
+      <li>The schedule is anchored to the stage rather than to the pull, so a faster Stage One or a shorter Ritual
+      moves the whole fight earlier without changing a single thing about the rotation. Stage Two&rsquo;s own
+      length is the only input the well rotation has.</li>
+      <li>So both sides meet the same Echoes; the difference is where the last one lands. Of the four kills,
+      three leave it alive and burn the boss down through it, and the fourth finished Stage Two before a
+      third Echo could wake at all. Either way the rotation is never asked for a third turn.</li>
+      <li>Here 54 seconds was far too long to stand in, so the last Echo was dived by the only team
+      whose turn it was, and they were 9 seconds short.</li>
+    </ul></details>
+  </div>
   <div class="tablewrap">
     <table>
       <thead><tr><th>Stage Two</th><th class="num">Day-one kills</th><th class="num">Your best pull</th></tr></thead>
@@ -369,15 +447,30 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       </tbody>
     </table>
   </div>
-  <p>So both sides meet the same Echoes. The difference is where the last one lands. It arrives
-  18 to 21 seconds from a kill, so three of the four leave it alive and burn the boss
-  down through it, and the fourth finished Stage Two before a third Echo could wake at all. Either way the rotation is never asked for a third
-  turn. Here the last Echo woke with 54 seconds still to play, far too long to stand in, so it
-  was dived by the only team whose turn it was, and they were 9 seconds short.</p>
 
-  <h3 style="margin-top:32px">Stage Two damage, side by side</h3>
-  <p>Which raises the obvious question of why Stage Two runs long, and the answer is not the one you would
-  guess. Damage in Stage Two only, measured in the window rather than worked back from her health bar.</p>
+  <div class="subhead">
+    <h3>Stage Two damage, side by side</h3>
+    <p class="lede">You do more total damage in Stage Two than any guild that killed it, <b>400M</b>
+    against their 374 to 396M, and the boss still lives, because <b>26%</b> of it goes into
+    Restless Amani rather than 12 to 16%.</p>
+    <dl class="defs">
+      <dt>Damage uptime</dt><dd>the share of Stage Two the raid spent doing damage, averaged over players</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>Damage in Stage Two only, measured in the window rather than worked back from her health bar.</li>
+      <li>A longer stage meets more adds by definition, so the same stretch is measured too: the first
+      129 seconds of Stage Two, which is a whole Stage Two for them. There it is 27% into
+      adds against their 12 to 16%, and 1.77M a second onto the boss against their
+      2.42M. Matching the clock barely moves it, so the add tax is not a consequence of the fight
+      running long.</li>
+      <li>In that same window this raid kills 33 Restless Amani to their 18 to 29, at
+      2.8M of damage each against their 2.1 to 2.9M: more of them, and each one costing at the upper
+      end of what they pay.</li>
+      <li>Uptime is not the explanation. The Hex Pistols killed this on 84.1% uptime,
+      against 85.0% here, and still put 2.46M a second into the boss against
+      1.69M. The difference is which target the damage landed on.</li>
+    </ul></details>
+  </div>
   <div class="tablewrap">
     <table>
       <thead><tr><th>Stage Two</th><th class="num">Day-one kills</th><th class="num">Your best pull</th></tr></thead>
@@ -390,19 +483,6 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
       </tbody>
     </table>
   </div>
-  <p>You do more total damage in Stage Two than any guild that killed it. 400M against their
-  374 to 396M, and the boss still lives, because 26% of it goes into Restless Amani
-  rather than 12 to 16%.</p>
-  <p>The obvious objection is that a longer stage meets more adds by definition, so measure the same stretch:
-  the first 129 seconds of Stage Two, which is a whole Stage Two for them.
-  <em>27% into adds against their 12 to 16%, and 1.77M a second onto the
-  boss against their 2.42M.</em> Matching the clock barely moves it, so the add tax is not a
-  consequence of the fight running long. In that same window this raid kills 33 Restless
-  Amani to their 18 to 29, at 2.8M of damage each against their
-  2.1 to 2.9M: more of them, and each one costing at the upper end of what they pay.</p>
-  <p class="note">Uptime is not the explanation. The Hex Pistols killed this on 84.1%
-  uptime, against 85.0% here, and still put 2.46M a second into the boss against
-  1.69M. The difference is which target the damage landed on.</p>
 
   <h3 style="margin-top:32px">What she has left when Stage Two opens</h3>
   <p>One assumption worth checking, since everything above rests on it. The Ritual is gated at exactly half:
@@ -417,17 +497,27 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
   <div class="head">
     <span class="lab">Same plan, different clock</span>
     <h2>The same strategy, run slower</h2>
+    <p class="lede">Set beside the four kills, almost all of it matches: same plan, better gear, faster
+    reactions. The difference is <b>16% less damage</b>: not tactical knowledge, not loot, but time on
+    target.</p>
+    <dl class="defs">
+      <dt>Day-one kills</dt><dd>the average of the four, or their range</dd>
+      <dt>This night</dt><dd>your best pull, pull 15</dd>
+      <dt>Verdict</dt><dd>this night against the kills</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>Compared: composition, gear, who dives, when they lust, how they handle the adds, how fast the first
+      diver goes in, and damage.</li>
+      <li>Echo wakes to first diver in is the median over every Echo of the pull. An entry up to four seconds
+      before the Echo wakes counts as answering it.</li>
+    </ul></details>
   </div>
-  <p>Composition, gear, who dives, when they lust, how they handle the adds: set this night beside the four
-  kills and almost all of it matches.</p>
   <div class="tablewrap">
     <table>
       <thead><tr><th>What</th><th>Day-one kills</th><th>This night</th><th>Verdict</th></tr></thead>
       <tbody><tr><td class="name">Raid composition</td><td>2 / 4 / 14 or 2 / 3 / 15</td><td>2 / 4 / 14</td><td class="calm">identical</td></tr><tr><td class="name">Well team shape</td><td>4 DPS + 1 healer</td><td>4 DPS + 1 healer</td><td class="calm">identical</td></tr><tr><td class="name">Number of well teams</td><td>2</td><td>2</td><td class="calm">identical</td></tr><tr><td class="name">Lust</td><td>on Stage Two (290 to 302s)</td><td>on Stage Two (353s)</td><td class="calm">identical call</td></tr><tr><td class="name">Median item level</td><td>318</td><td>320</td><td class="calm">you’re ahead</td></tr><tr><td class="name">Soulcoiler’s Curse let through</td><td>0 of 13 to 18</td><td>2 of 18</td><td class="calm">slightly behind</td></tr><tr><td class="name">Echo wakes to first diver in</td><td>+1.0s typical</td><td>-0.9s typical</td><td class="calm">you’re ahead</td></tr><tr><td class="name">Raid damage</td><td>2.64M/s</td><td>2.21M/s</td><td class="hot">−16%</td></tr><tr><td class="name">Damage uptime</td><td>92.6%</td><td>85.6%</td><td class="hot">−7 pts</td></tr></tbody>
     </table>
   </div>
-  <p>Same plan, better gear, faster reactions, and 16% less damage. The gap is not tactical
-  knowledge and it is not loot. It is time on target.</p>
 
   <h3 style="margin-top:14px">Two health pools that do not move</h3>
   <p>The Echoes of Jawae are a fixed 198.9M pool, and every raid here did exactly that number, which turns
@@ -435,13 +525,21 @@ footer{border-top:1px solid var(--rule);padding-top:20px;font-family:"Archivo",s
   it and this night spent 171.7, the same damage taking 32% longer. Nek'zali
   herself is 697.1M. The kills all did precisely that, and this raid did 650.5M before it died.</p>
 
-  <h3 style="margin-top:14px">What the lost time costs</h3>
-  <p>Grasping Depths damage taken, per player, across the whole pull:</p>
+  <div class="subhead">
+    <h3>What the lost time costs</h3>
+    <p class="lede">The healers paid roughly <b>3.4M</b> extra per player for time nobody was in the water.
+    That healing comes out of the damage that would have shortened the fight: the slower the fight, the more
+    Echoes, and the more Echoes the slower it gets.</p>
+    <dl class="defs">
+      <dt>Per player</dt><dd>Grasping Depths damage taken across the whole pull, divided by the raid</dd>
+    </dl>
+    <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+      <li>Grasping Depths ticks on all twenty players for every second an Echo is up, and two windows went
+      uncovered.</li>
+      <li>Extra is measured against the average of the four kills.</li>
+    </ul></details>
+  </div>
   <div class="bars"><div class="brow"><div class="bhead"><span class="t">Shattered</span><span class="v">2.2M per player · kill</span></div><div class="bar"><div class="seg avail" style="flex:22">&nbsp;</div><div style="flex:38"></div></div></div><div class="brow"><div class="bhead"><span class="t">Snowblind</span><span class="v">2.6M per player · kill</span></div><div class="bar"><div class="seg avail" style="flex:26">&nbsp;</div><div style="flex:34"></div></div></div><div class="brow"><div class="bhead"><span class="t">The Hex Pistols</span><span class="v">2.6M per player · kill</span></div><div class="bar"><div class="seg avail" style="flex:26">&nbsp;</div><div style="flex:34"></div></div></div><div class="brow"><div class="bhead"><span class="t">Epoch</span><span class="v">3.0M per player · kill</span></div><div class="bar"><div class="seg avail" style="flex:30">&nbsp;</div><div style="flex:30"></div></div></div><div class="brow"><div class="bhead"><span class="t">This night, pull 15</span><span class="v">6.0M per player · wipe</span></div><div class="bar"><div class="seg gap" style="flex:60">2.7× the best kill</div></div></div></div>
-  <p>Grasping Depths ticks on all twenty players for every second an Echo is up, and two windows went
-  uncovered. The healers paid roughly 3.4M extra per player for time nobody was in the water, and that
-  healing comes out of the damage that would have shortened the fight. That is the spiral: the slower the
-  fight, the more Echoes, and the more Echoes the slower it gets.</p>
 </section>
 
 <section>

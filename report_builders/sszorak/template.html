@@ -83,6 +83,15 @@ td.l,th.l{text-align:left}
 .role{font-family:"Barlow Condensed",sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;
   border:1px solid currentColor;padding:0 3px;margin-right:5px;opacity:.75;vertical-align:1px}
 .muted{color:var(--muted)}
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
 footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -110,7 +119,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The night in three parts</h2>
-  <p>The night split into thirds by pull number. Every count is taken from the part of each pull before it was over. A pull is over once fewer than {{fury_need}} players are alive with no battle res ready, because Serpent&#39;s Fury cannot be popped with fewer, and the raid called it there. A pull is also over when the raid jumps off the platform to reset, or at Unbound Ferocity. Rates are per event (per Tempest, per Crosswinds set), so longer pulls in the later thirds do not inflate them.</p></div>
+  <p class="lede">Deaths a minute went from <b>{{t1_dpm}}</b> in pulls {{t1}} to <b>{{t3_dpm}}</b> in {{t3}}.</p>
+  <dl class="defs"><dt>Pulls</dt><dd>the night split into thirds by pull number</dd><dt>Clean intermissions</dt><dd>three cysts, about eight and a half seconds apart, and at most one death</dd><dt>Virulence second-hand per pop</dt><dd>players clipped by somebody else&#39;s Virulence lines, per Fury pop</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every count is taken from the part of each pull before it was over.</li><li>A pull is over once fewer than {{fury_need}} players are alive with no battle res ready, because Serpent&#39;s Fury cannot be popped with fewer, and the raid called it there.</li><li>A pull is also over when the raid jumps off the platform to reset, or at Unbound Ferocity.</li><li>Rates are per event (per Tempest, per Crosswinds set), so longer pulls in the later thirds do not inflate them.</li></ul></details></div>
   <div class="tblwrap"><table>
     <thead><tr><th class="l">Pulls</th><th>{{t1}}</th><th>{{t2}}</th><th>{{t3}}</th></tr></thead>
     <tbody>
@@ -142,7 +153,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Pull by pull</h2>
-  <p>Boss health left at the end of each pull, coloured by what ended it. Most pulls ended when deaths took the raid under {{fury_need}} alive with no battle res ready ({{under_n}} pulls). Those are coloured by the mechanic behind most of the deaths in the twenty seconds that got it there. A Fury enrage only counts as the cause when the raid still had the numbers to pop. Across the night: {{ended_top}}.</p></div>
+  <p class="lede"><b>{{under_n}}</b> of {{pulls}} pulls ended when deaths took the raid under {{fury_need}} alive with no battle res ready. What ended them across the night: {{ended_top}}.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each bar is the boss health left at the end of the pull, coloured by what ended it.</li><li>A pull that went under {{fury_need}} is coloured by the mechanic behind most of the deaths in the twenty seconds that got it there.</li><li>A Fury enrage only counts as the cause when the raid still had the numbers to pop.</li></ul></details></div>
   <figure>
     <div class="legend" id="lg-pulls"></div>
     <svg id="c-pulls" viewBox="0 0 900 280" role="img" aria-label="Boss health left per pull"></svg>
@@ -152,7 +164,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>How Mythic Sszorak runs</h2>
-  <p>Read off this log rather than a guide: every pull ran to the same clock. Each phase one has two Apex Predator combos, and each combo is followed by a Serpent&#39;s Fury pop, a Venomous Surge and a Crosswinds set. Dig In then opens a 25-second intermission, and the cycle repeats.</p></div>
+  <p class="lede">Every pull ran to the same clock. Each phase one has two Apex Predator combos, each followed by a Serpent&#39;s Fury pop, a Venomous Surge and a Crosswinds set; then Dig In opens a <b>25-second</b> intermission and the cycle repeats.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Read off this log rather than a guide.</li></ul></details></div>
   <div class="mech">
     <div><b>Apex Predator</b>Five tank casts in a random order: two Ravage, two Mutilate, one Tempest. Ravage is a frontal on the tank; anyone else in it takes the hit ({{ravage_raid}} times this night, killing {{ravage_dead}}). Mutilate is a frontal the raid splits into two soak groups.</div>
     <div><b>Tempest</b>Tornadoes come out of the boss and roam the room for most of the next minute. {{tor_first10_pct}}% of the night&#39;s tornado hits came in the first ten seconds after the cast and {{tor_late_pct}}% more than fifteen seconds after it, while the raid was busy with Surge and Crosswinds.</div>
@@ -170,8 +183,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Tornadoes</h2>
-  <p>{{tornado_hits}} tornado hits across {{tempests}} Tempests, counting a tornado tagging the same player twice within a second as one hit. They killed {{tornado_deaths}}, and they were the first death of a pull more often than anything else: {{first_top}}.</p>
-  <p>Per Tempest the raid took {{t1_tor}} hits in pulls {{t1}}, {{t2_tor}} in {{t2}} and {{t3_tor}} in {{t3}}. Per Tempest the player was alive for, the non-tanks hit most often were {{tor_top}}, against a median of {{tor_med}}. The tanks stand where the tornadoes come out of the boss: {{tor_tanks}}.</p></div>
+  <p class="lede"><b>{{tornado_hits}}</b> tornado hits across {{tempests}} Tempests, and <b>{{tornado_deaths}}</b> deaths. Per Tempest the raid took {{t1_tor}} hits in pulls {{t1}}, {{t2_tor}} in {{t2}} and {{t3_tor}} in {{t3}}.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A tornado tagging the same player twice within a second counts as one hit.</li><li>The first death of a pull, by cause: {{first_top}}.</li><li>Per Tempest the player was alive for, the non-tanks hit most often were {{tor_top}}, against a median of {{tor_med}}.</li><li>The tanks stand where the tornadoes come out of the boss: {{tor_tanks}}.</li></ul></details></div>
   <figure>
     <svg id="c-tor" viewBox="0 0 900 220" role="img" aria-label="Tornado hits per Tempest per pull"></svg>
     <figcaption>One dot per pull: tornado hits per Tempest cast. The horizontal lines are each third&#39;s average.</figcaption>
@@ -180,8 +193,8 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Cysts in phase one</h2>
-  <p>A cyst popped outside the intermission is an accident: everyone near it is knocked across the room, and at the edge that means off it. {{acc_total}} went off that way, on pulls {{acc_pull_list}}, catching {{acc_hit_med}} players at the median. {{acc_fresh}} of them went off within ten seconds of being dropped, which means they were dropped where the raid stood. They killed {{cyst_p1_dead}}, by knocking people off the platform or by the damage they leave behind.</p>
-  <p>This is the clearest improvement of the night. After pull 25 only one more went off (pull {{acc_last}}), and it killed nobody.</p></div>
+  <p class="lede"><b>{{acc_total}}</b> cysts popped by accident in phase one and killed <b>{{cyst_p1_dead}}</b>. Pulls {{t1}} had {{t1_acc}}; pulls {{t3}} had {{t3_acc}}, killing {{t3_cyst_dead}}, and the last one went off on pull {{acc_last}}.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A cyst popped outside the intermission is an accident: everyone near it is knocked across the room, and at the edge that means off it.</li><li>They went off on pulls {{acc_pull_list}}, catching {{acc_hit_med}} players at the median.</li><li>{{acc_fresh}} of them went off within ten seconds of being dropped, which means they were dropped where the raid stood.</li><li>They kill by knocking people off the platform or by the damage they leave behind.</li></ul></details></div>
   <figure>
     <svg id="c-acc" viewBox="0 0 900 200" role="img" aria-label="Players hit by an accidental cyst pop per pull"></svg>
     <figcaption>Players caught by a phase-one cyst pop, per pull. Two pops in one pull are stacked.</figcaption>
@@ -190,9 +203,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The intermission</h2>
-  <p>{{inter_n}} intermissions were opened across the night and {{inter_clean}} went cleanly: three cysts, about eight and a half seconds apart, and at most one death. They cost {{inter_dead}} deaths in all ({{inter_dead_pct}}% of every death before a wipe).</p>
-  <p>The failures come in two kinds. <b>Two cysts within two seconds</b>, which wastes one, so a later gust has nothing to ride: {{inter_double}} times (pulls {{inter_double_list}}), {{inter_double_dead}} dead. <b>A pop missing or late</b>: {{inter_short}} times (pulls {{inter_short_list}}), {{inter_short_dead}} dead. The last intermission to lose five or more players was on pull {{inter_last_bad}}.</p>
-  <p>The Fury holder must not set off the pop while Dig In is being cast: {{dig_note}}.</p></div>
+  <p class="lede"><b>{{inter_clean}} of {{inter_n}}</b> intermissions went cleanly, and the intermission cost <b>{{inter_dead}}</b> deaths ({{inter_dead_pct}}% of every death before a wipe). The last one to lose five or more players was on pull {{inter_last_bad}}.</p>
+  <dl class="defs"><dt>Clean</dt><dd>three cysts, about eight and a half seconds apart, and at most one death</dd><dt>Second pop within 2s</dt><dd>two cysts within two seconds, which wastes one, so a later gust has nothing to ride: {{inter_double}} times (pulls {{inter_double_list}}), {{inter_double_dead}} dead</dd><dt>Missing or late</dt><dd>a pop missing or late: {{inter_short}} times (pulls {{inter_short_list}}), {{inter_short_dead}} dead</dd><dt>Dead / fell</dt><dd>deaths in the intermission, and how many of them fell</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The failures come in two kinds: a second pop within two seconds, or a pop missing or late.</li><li>The Fury holder must not set off the pop while Dig In is being cast: {{dig_note}}.</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s3)"></i>cyst pop</span><span><i style="background:var(--crit)"></i>second pop within 2s</span><span><i style="background:var(--muted)"></i>deaths in the intermission</span></div>
     <svg id="c-inter" viewBox="0 0 900 400" role="img" aria-label="Cyst pops in each intermission"></svg>
@@ -202,8 +215,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Raging Crosswinds</h2>
-  <p>{{xw_knocks}} knock-ups across {{xw_sets}} sets. {{xw_cancelled}} were cancelled by a partner, and {{xw_solo}} by the player&#39;s own movement within a second and a half of the launch: mostly {{xw_soloists}}. {{xw_own}} launches went off on a player who could have cancelled alone: {{xw_late}} pressed movement too late, and {{xw_none}} pressed none. {{xw_partner}} more were {{xw_partner_classes}}, who can only be caught by a partner: {{xw_dep}}.</p>
-  <p>Launches that could have been avoided alone: {{t1_xw_own}} in {{t1_xw_sets}} sets in pulls {{t1}}, {{t2_xw_own}} in {{t2_xw_sets}} in {{t2}}, {{t3_xw_own}} in {{t3_xw_sets}} in {{t3}}. Most often launched with a cancel in their kit: {{xw_top}}. Crosswinds killed {{xw_dead}}; {{xw_edge}} of them went off the edge, and the rest died to the launch damage.</p></div>
+  <p class="lede"><b>{{xw_own}}</b> launches went off on a player who could have cancelled alone: {{xw_late}} pressed movement too late, and {{xw_none}} pressed none. Crosswinds killed <b>{{xw_dead}}</b>; {{xw_edge}} of them went off the edge, and the rest died to the launch damage.</p>
+  <dl class="defs"><dt>Could have solo-cancelled</dt><dd>a launch on a player with a movement ability that cancels it. By third: {{t1_xw_own}} in {{t1_xw_sets}} sets in pulls {{t1}}, {{t2_xw_own}} in {{t2_xw_sets}} in {{t2}}, {{t3_xw_own}} in {{t3_xw_sets}} in {{t3}}</dd><dt>Paladin or priest, no partner</dt><dd>{{xw_partner_classes}} can only be caught by a partner. {{xw_partner}} launched: {{xw_dep}}</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>{{xw_knocks}} knock-ups across {{xw_sets}} sets. {{xw_cancelled}} were cancelled by a partner, and {{xw_solo}} by the player&#39;s own movement within a second and a half of the launch: mostly {{xw_soloists}}.</li><li>Most often launched with a cancel in their kit: {{xw_top}}.</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--crit)"></i>could have solo-cancelled</span><span><i style="background:var(--s4)"></i>paladin or priest, no partner</span></div>
     <svg id="c-xw" viewBox="0 0 900 200" role="img" aria-label="Crosswinds launches per pull"></svg>
@@ -213,10 +227,9 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>The Serpent&#39;s Fury clock</h2>
-  <p>The pop needs {{fury_need}} bodies in the circle, the marked player included, so a raid with {{fury_need_less}} alive and no battle res ready cannot pop at all. {{enrage_all_n}} pulls reached Unbound Ferocity. In {{enrage_forced_n}} of them ({{enrage_forced_list}}) the raid was already under {{fury_need}} when it came, so the deaths ended those pulls, not the clock. The other {{enrage_n}} ({{enrage_list}}) still had the numbers, and the pop came too late. Every pop that did go off had {{fury_need}} in the circle: {{soak_med}} players at the median by Virulence and never fewer than {{soak_lo}}. On the two pops with only fourteen players, the marked player was Piiaan, whose Beast Mastery pet stands in but never gets the debuff.</p>
-  <p>The boss reaches 100 rage {{fury_short}} seconds after a pop within a phase, and {{fury_long}} seconds after the last pop before an intermission, because the rage keeps building through Dig In. The first pop after the intermission cannot go off until the post-intermission combo ends; when it worked it went off at {{pop3_med}} seconds at the median. So the second pop of the pull sets the deadline for the third. Pop two landed anywhere from {{pop2_lo}} to {{pop2_hi}} seconds this night, and every second earlier is a second less after the combo.</p>
-  <p>Of the timing failures, {{enrage_slot3}} pulls died at that first post-intermission pop ({{enrage_slot3_list}}). {{enrage_slot4}} died at the next one ({{enrage_slot4_list}}), and {{enrage_slot5}} after the second intermission ({{enrage_slot5_list}}): {{p5_rows}}.</p>
-  <p>Against the plan (every dps and both tanks in, healers only to cover a dead one), {{fury_full}} of {{fury_pops}} pops had every alive dps and tank in the circle. Missing most often while alive: {{fury_missers}}. Healers stood in when no dps or tank was dead on {{fury_extra_pops}} pops: {{fury_extra_names}}. A healer who soaks takes a Virulence they did not need, which is one more set of lines in the raid. Second-hand Virulence, someone clipped by a line, fell from {{t1_clip}} per pop to {{t3_clip}}; it killed {{vir_dead}} across the night.</p></div>
+  <p class="lede">{{enrage_all_n}} pulls reached Unbound Ferocity. In <b>{{enrage_n}}</b> ({{enrage_list}}) the raid still had the numbers and the pop came too late; in the other {{enrage_forced_n}} ({{enrage_forced_list}}) it was already under {{fury_need}}, so the deaths ended those pulls, not the clock.</p>
+  <dl class="defs"><dt>Pop</dt><dd>the Fury pop. It needs {{fury_need}} bodies in the circle, the marked player included, so a raid with {{fury_need_less}} alive and no battle res ready cannot pop at all</dd><dt>Deadline the pop set</dt><dd>when the boss reaches 100 rage: {{fury_short}} seconds after a pop within a phase, and {{fury_long}} seconds after the last pop before an intermission, because the rage keeps building through Dig In</dd><dt>Enrage</dt><dd>Unbound Ferocity, at 100 rage</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every pop that did go off had {{fury_need}} in the circle: {{soak_med}} players at the median by Virulence and never fewer than {{soak_lo}}. On the two pops with only fourteen players, the marked player was Piiaan, whose Beast Mastery pet stands in but never gets the debuff.</li><li>The first pop after the intermission cannot go off until the post-intermission combo ends; when it worked it went off at {{pop3_med}} seconds at the median. So the second pop of the pull sets the deadline for the third. Pop two landed anywhere from {{pop2_lo}} to {{pop2_hi}} seconds this night, and every second earlier is a second less after the combo.</li><li>Of the timing failures, {{enrage_slot3}} pulls died at that first post-intermission pop ({{enrage_slot3_list}}). {{enrage_slot4}} died at the next one ({{enrage_slot4_list}}), and {{enrage_slot5}} after the second intermission ({{enrage_slot5_list}}): {{p5_rows}}.</li><li>The plan: every dps and both tanks in, healers only to cover a dead one. {{fury_full}} of {{fury_pops}} pops had every alive dps and tank in the circle. Missing most often while alive: {{fury_missers}}.</li><li>Healers stood in when no dps or tank was dead on {{fury_extra_pops}} pops: {{fury_extra_names}}. A healer who soaks takes a Virulence they did not need, which is one more set of lines in the raid.</li><li>Second-hand Virulence, someone clipped by a line, fell from {{t1_clip}} per pop to {{t3_clip}}; it killed {{vir_dead}} across the night.</li></ul></details></div>
   <figure>
     <div class="legend"><span><i style="background:var(--s3)"></i>pop</span><span><i style="background:var(--s4)"></i>deadline the pop set</span><span><i style="background:var(--fatal)"></i>enrage</span><span><i class="hatch" style="background:var(--inter)"></i>Dig In</span></div>
     <svg id="c-fury" viewBox="0 0 900 600" role="img" aria-label="Serpent's Fury pops and deadlines per pull"></svg>
@@ -226,22 +239,24 @@ footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex M
 
 <section>
   <div class="head"><h2>Mutilate, Ravage and the floor</h2>
-  <p><b>Mutilate</b> killed {{mut_dead}}, mostly through the Mutilated Gash bleed after an under-filled soak. Pull {{mut_worst}} was the worst at {{mut_worst_n}}, with {{mut_worst_double}} of its soakers still carrying Gash from the soak before ({{mut_double}} such soaks across the whole night). Mutilate deaths rose from {{t1_mut_dead}} in the first third to {{t3_mut_dead}} in the last. <b>Ravage</b> hit someone other than a tank {{ravage_raid}} times and killed {{ravage_dead}}. <b>Venomous Surge</b> killed {{surge_dead}}, and the <b>caustic puddles</b> {{floor_dead}}.</p></div>
+  <p class="lede">Mutilate killed <b>{{mut_dead}}</b>: {{t1_mut_dead}} in the first third and {{t3_mut_dead}} in the last.</p>
+  <dl class="defs"><dt>Mutilate</dt><dd>mostly through the Mutilated Gash bleed after an under-filled soak. Pull {{mut_worst}} was the worst at {{mut_worst_n}}, with {{mut_worst_double}} of its soakers still carrying Gash from the soak before ({{mut_double}} such soaks across the whole night)</dd><dt>Ravage</dt><dd>hit someone other than a tank {{ravage_raid}} times and killed {{ravage_dead}}</dd><dt>Venomous Surge</dt><dd>killed {{surge_dead}}</dd><dt>Caustic puddles</dt><dd>killed {{floor_dead}}</dd></dl></div>
 </section>
 
 <section>
   <div class="head"><h2>Deaths</h2>
-  <p>{{deaths_live}} deaths before a pull was over. Deaths after the raid fell under {{fury_need}} alive with no battle res ready are not counted (three seconds of grace, so one blow killing several counts in full). Neither are deaths after a jump-off reset ({{walked_n}} pulls reset that way before going under) or after an enrage. That leaves out {{called_deaths}} and {{enrage_deaths}} more. The biggest killers were {{death_top}}.</p></div>
+  <p class="lede"><b>{{deaths_live}}</b> deaths before a pull was over. The biggest killers were {{death_top}}.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Deaths after the raid fell under {{fury_need}} alive with no battle res ready are not counted (three seconds of grace, so one blow killing several counts in full).</li><li>Neither are deaths after a jump-off reset ({{walked_n}} pulls reset that way before going under) or after an enrage. That leaves out {{called_deaths}} and {{enrage_deaths}} more.</li><li>The per-player table counts only what happened before each pull was over.</li></ul></details></div>
   <figure>
     <div class="legend" id="lg-deaths"></div>
     <svg id="c-deaths" viewBox="0 0 900 260" role="img" aria-label="Deaths per pull by mechanic"></svg>
     <figcaption>Deaths per pull, before the wipe, by the mechanic behind them. A fall off the platform is counted under whatever moved the player there.</figcaption>
   </figure>
+  <dl class="defs"><dt>Tornado hits / Tempest</dt><dd>per Tempest the player was alive for</dd><dt>Launched (late / none / no partner)</dt><dd>movement pressed too late, none pressed, or a paladin or priest with no partner</dd><dt>Fury missed</dt><dd>pops where they were alive, assigned (dps or tank) and not in the circle</dd><dt>Fury extra</dt><dd>healers standing in when no dps or tank was dead</dd><dt>Clipped</dt><dd>Virulence picked up from somebody else&#39;s lines</dd><dt>Ravage</dt><dd>hit by Ravage while not a tank</dd></dl>
   <div class="tblwrap"><table id="t-players">
     <thead><tr><th class="l">Player</th><th>Tornado hits / Tempest</th><th>Crosswinds marked</th><th>Solo cancels</th><th>Launched (late / none / no partner)</th><th>Fury missed</th><th>Fury extra</th><th>Clipped</th><th>Ravage</th><th>Deaths</th><th class="l">Top cause</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="muted" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px">Per player, before each pull was over. Fury missed: pops where they were alive, assigned (dps or tank) and not in the circle. Fury extra: healers standing in when no dps or tank was dead. Clipped: Virulence picked up from somebody else&#39;s lines.</p>
 </section>
 
 <section>
