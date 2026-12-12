@@ -904,3 +904,7 @@ svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2
 }
 .ilvl-legend-item.dim { opacity: .45; }
 .ilvl-legend-item[aria-pressed="true"] { outline: 1px solid var(--text-muted); }
+div:not(.show-all) > .series-table .series-extra { display: none; }
+.series-more-rows { margin-top: 10px; background: none; border: 0; padding: 6px 4px; font: inherit; font-size: 13px;
+  color: var(--text-muted); cursor: pointer; }
+.series-more-rows:hover { color: var(--text); }

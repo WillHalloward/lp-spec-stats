@@ -54,6 +54,7 @@ export function renderSeriesBreakdown(events: Event[], state: FilterState): HTML
     }))
     .sort((a, b) => b.events - a.events);
 
+  const SHOWN = 10;
   const wrap = document.createElement("div");
   if (rows.length === 0) {
     wrap.style.color = THEME.textMuted;
@@ -73,11 +74,11 @@ export function renderSeriesBreakdown(events: Event[], state: FilterState): HTML
         <th class="spark-cell">Weekly trend</th>
       </tr></thead>
       <tbody>
-        ${rows.map(r => {
+        ${rows.map((r, i) => {
           const leader = r.label.includes(" — ") ? r.label.split(" — ")[0] : r.label;
           const color = CATEGORY_COLOR[r.category] ?? THEME.gold;
           const safeLabel = r.label.replace(/"/g, "&quot;");
-          return `<tr data-series="${safeLabel}" class="series-row clickable" title="Click for details">
+          return `<tr data-series="${safeLabel}" class="series-row clickable${i >= SHOWN ? " series-extra" : ""}" title="Click for details">
             <td><div class="leader-cell"><span class="leader-dot" style="background:${color}"></span><span class="leader-name">${leader}</span></div></td>
             <td><span class="series-chip">${r.suffix}</span></td>
             <td class="num">${r.events}</td>
@@ -88,6 +89,12 @@ export function renderSeriesBreakdown(events: Event[], state: FilterState): HTML
         }).join("")}
       </tbody>
     </table>
+    ${rows.length > SHOWN ? `<button type="button" class="series-more-rows">Show all ${rows.length} series</button>` : ""}
   `;
+  // The ten busiest series show; the rest are a click away.
+  wrap.querySelector<HTMLButtonElement>(".series-more-rows")?.addEventListener("click", e => {
+    const open = wrap.classList.toggle("show-all");
+    (e.currentTarget as HTMLButtonElement).textContent = open ? "Show the top ten" : `Show all ${rows.length} series`;
+  });
   return wrap;
 }
