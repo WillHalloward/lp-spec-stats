@@ -153,8 +153,22 @@ What hatched them, from a first pass with Vipers counted by actor instance
   wave, which leaves no player event, plus first-damage lag in spotting the
   Viper. **Not proven.**
 
-Both carrier errors are real and roughly equal. Don't headline one cause until
-the floor eggs are accounted for (see Open questions).
+**Settled 12 Dec [log]:** most of the 60 were eggs dropped by carriers who
+died, and Vipers first hit 4–6s after the drop. The builder now matches both
+(`ulatek_mythic` `_hatches`). Floor eggs are few. Damage to an egg
+(includeResources) logs the egg's x/y: eggs land on **28 fixed spots**, 8 per
+set, at least 5.9 yd apart. Comparing eggs landed with Noxious Shell pickups in
+each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 8 Dec had 7, 4 of them before the wipe.
+- **A floor egg hatches on a timer, not from a wave or DoTs.** Its Viper is
+  first hit **32–40s after the egg lands** (9 of 9, both nights), whenever
+  the shell came off (12–31s before). The Vipers at 43–45s have no wave nearby.
+  Players' DoTs (Moonfire, Flame Shock) are only what's still ticking on the egg.
+  Allowing for first-hit lag, the hatch is ~32s after landing. Not checked
+  against a tooltip.
+- Left after all of that: 5 Vipers (10 Dec) and 13 (8 Dec, all after the wipe
+  call), away from every spot, mostly at the 134–138s slams.
+
+Both carrier errors are real and roughly equal.
 
 ### The rest of Stage One
 
