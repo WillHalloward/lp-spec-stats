@@ -466,6 +466,10 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "vipers2_zero": ", ".join(str(p["pull"]) for p in p2) or "none",
         "waves": len(d["waves"]),
         "slam2_floor": sum(s["soakers"] >= 8 for s in s2), "slam2_n": len(s2),
+        "slam2_would": (lambda w: sum(sl["soakers"] + w.get(sl["pull"], 0) >= 8 for sl in s2))(
+            Counter(v["pull"] for v in v1 if v["verdict"] == "wrong")),
+        "slam1_extra_med": _med(list(Counter(v["pull"] for v in v1 if v["verdict"] == "wrong").values())
+                                     + [0] * len({v["pull"] for v in v1} - {v["pull"] for v in v1 if v["verdict"] == "wrong"})),
         "slam2_med": _med([s["soakers"] for s in s2]),
         "soak_plan": (
             "The plan: on the first Coils the egg carriers take the first slam and everyone else the second; "
