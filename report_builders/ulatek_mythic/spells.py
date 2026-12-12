@@ -60,6 +60,7 @@ CASCADE_N = 4
 CASCADE_S = 8.0
 RECOVER_S = 20.0  # ... and no 20s without a death from there to the end
 
+FIRST_TIE = 0.5  # deaths this close to a pull's first death are first deaths too
 # who killed whom, grouped for the deaths table
 DEATH_SOURCE = {"Ula'tek": "Ula'tek", "Gore Rattle": "Tail (Gore Rattle)", "Spectral Coil": "Spectral Coils",
                 "Blightscale Viper": "Vipers", "Blightscale Wretch": "Wretch", "Blightscale Rawling": "Rawlings",

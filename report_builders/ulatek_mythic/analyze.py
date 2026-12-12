@@ -513,8 +513,19 @@ class Analysis(Heroic):
 
     @cached_property
     def death_causes(self) -> list[dict]:
-        """Every death before the wipe (the deaths table and the map)."""
-        return [x for x in self._classified_deaths if x["phase"] == "before"]
+        """Every death before the wipe (the deaths table and the map), and the
+        first deaths of every pull: when a pull's first death is the wipe's
+        first, it and any in the same moment (FIRST_TIE) count too, so no pull
+        that lost someone is missing from the table."""
+        out = [x for x in self._classified_deaths if x["phase"] == "before"]
+        had = {x["pull"] for x in out}
+        first = {}
+        for x in self._classified_deaths:
+            if x["phase"] == "wipe" and x["pull"] not in had:
+                first[x["pull"]] = min(first.get(x["pull"], x["t"]), x["t"])
+        out += [dict(x, first=True) for x in self._classified_deaths
+                if x["pull"] in first and x["phase"] == "wipe" and x["t"] <= first[x["pull"]] + S.FIRST_TIE]
+        return sorted(out, key=lambda x: (x["pull"], x["t"]))
 
     @cached_property
     def wipe_causes(self) -> dict[int, list[dict]]:
