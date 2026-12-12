@@ -410,6 +410,29 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
 }
 
 
+/** One card, several views of the same question (a segmented switch in the
+ *  title row). The chosen view's subtitle, lede and chart are shown. */
+interface CardView { label: string; sub: string; build: () => Element; lede?: () => string }
+function renderSwitchCard(title: string, views: CardView[]): HTMLElement {
+  let cur = 0;
+  const card = renderChartCard(title, views[0].sub, () => views[cur].build(), () => views[cur].lede?.() ?? "");
+  const seg = document.createElement("div");
+  seg.className = "card-switch";
+  seg.setAttribute("role", "group");
+  seg.innerHTML = views.map((v, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${v.label}</button>`).join("");
+  card.querySelector(".chart-title")!.append(seg);
+  seg.addEventListener("click", e => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    cur = Number(b.dataset.i);
+    seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    card.querySelector(".chart-sub")!.textContent = views[cur].sub;
+    (card as HTMLElement & { redraw?: () => void }).redraw?.();
+  });
+  return card;
+}
+
 function renderChartCard(title: string, sub: string, build: () => Element, lede?: () => string): HTMLElement {
   const card = document.createElement("div");
   card.className = "chart-card";
@@ -441,6 +464,7 @@ function renderChartCard(title: string, sub: string, build: () => Element, lede?
   draw();
   filterStore.subscribe(draw);
   redraws.push(draw);
+  (card as HTMLElement & { redraw?: () => void }).redraw = draw;
   return card;
 }
 
@@ -569,12 +593,12 @@ async function main(): Promise<void> {
     renderChartCard("Raid series breakdown",
       "One row per leader and raid type. Sparkline: weekly attending signups.",
       () => renderSeriesBreakdown(events, filterStore.state), () => ledeTopSeries(events, filterStore.state)),
-    renderChartCard("Top 30 most consistent characters",
-      "Counted by character name, realm stripped. Bar in the class colour.",
-      () => renderTopCharacters(events, filterStore.state), () => ledeTopCharacter(events, filterStore.state)),
-    renderChartCard("Top 30 most consistent players",
-      "Counted by Discord account, so alts add up. Bar in the main's class colour.",
-      () => renderTopPlayers(events, filterStore.state), () => ledeTopPlayer(events, filterStore.state)),
+    renderSwitchCard("Top 30 most consistent", [
+      { label: "Characters", sub: "Counted by character name, realm stripped. Bar in the class colour.",
+        build: () => renderTopCharacters(events, filterStore.state), lede: () => ledeTopCharacter(events, filterStore.state) },
+      { label: "Players", sub: "Counted by Discord account, so alts add up. Bar in the main's class colour.",
+        build: () => renderTopPlayers(events, filterStore.state), lede: () => ledeTopPlayer(events, filterStore.state) },
+    ]),
   ]));
 
   wrap.appendChild(section("composition", "Composition", "Who shows up, in what role, with what spec.", [
