@@ -29,6 +29,11 @@ __SHARED_CSS__
   border-bottom:3px solid var(--accent);padding-bottom:6px;margin-top:10px}
 th{white-space:normal;vertical-align:bottom}
 table.grid td{min-width:22px}
+figure.hist{margin:8px 0 4px}figure.hist svg{width:100%;height:auto;display:block}
+#c-wtime text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted)}
+#c-wtime text.n{fill:var(--ink)}#c-wtime text.ctx{fill:var(--ink-2)}
+ol.hist-key{list-style:none;padding:0;margin:6px 0 0 34px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:13px;color:var(--ink-2)}
+ol.hist-key b{display:inline-block;width:17px;height:17px;border:1px solid var(--muted);border-radius:50%;text-align:center;font-size:11px;line-height:15px;margin-right:4px;font-weight:600}
 table.grid td.out{color:var(--muted);font-size:10px;opacity:.6}
 table.grid td,table.grid th{padding-left:3px;padding-right:3px;text-align:center}
 table.grid td:first-child,table.grid th:first-child{padding-left:10px;text-align:left}
@@ -176,7 +181,9 @@ details.how li{margin-bottom:4px}
 </section>
 <section>
   <div class="head"><h2>When they hit</h2></div>
-  <div class="tblwrap"><table data-t="waves_time"></table></div>
+  <figure class="hist"><svg id="c-wtime" role="img" aria-label="Wave hits by fight time, in ten-second bins"></svg>
+    <ol class="hist-key" id="k-wtime"></ol></figure>
+  <details class="lgwrap"><summary>As a table</summary><div class="tblwrap"><table data-t="waves_time"></table></div></details>
 </section>
 </div>
 
@@ -293,6 +300,33 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
   if(!t.rows.length)h+=`<tr><td class="l muted" colspan="${t.cols.length}">nothing this night</td></tr>`;
   tb.innerHTML=h+'</tbody>';
 });
+
+// ---------- waves by fight time: a histogram, the table folded under it ----------
+(function(){
+  const t=D.T.waves_time, s=document.getElementById('c-wtime'), key=document.getElementById('k-wtime');
+  if(!t||!s||!t.rows.length)return;
+  const NS='http://www.w3.org/2000/svg';
+  const el=(n,a,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e;};
+  const bins=t.rows.map(r=>({lo:parseInt(r[0],10),n:+r[1]||0,ctx:r[2]||''}));
+  const last=Math.max(...bins.map(b=>b.lo)), by=new Map(bins.map(b=>[b.lo,b]));
+  const all=[];for(let lo=0;lo<=last;lo+=10)all.push(by.get(lo)||{lo,n:0,ctx:''});
+  const W=1000,H=230,L=34,R=8,T=34,B=26,bw=(W-L-R)/all.length,mx=Math.max(1,...all.map(b=>b.n));
+  const Y=v=>T+(H-T-B)*(1-v/mx);
+  const step=mx>40?20:mx>16?5:mx>8?2:1;
+  for(let v=0;v<=mx;v+=step){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},v);}
+  const notes=[];
+  all.forEach((b,i)=>{const x=L+bw*i;
+    if(b.n){const r=el('rect',{x:x+bw*.12,y:Y(b.n),width:bw*.76,height:Y(0)-Y(b.n),fill:'var(--s2)',rx:1.5});
+      const tip=document.createElementNS(NS,'title');tip.textContent=`${b.lo}–${b.lo+10}s: ${b.n} wave hits${b.ctx?' ('+b.ctx+')':''}`;r.appendChild(tip);
+      el('text',{x:x+bw/2,y:Y(b.n)-5,'text-anchor':'middle',class:'n'},b.n);}
+    if(b.ctx&&b.n){notes.push(b);
+      el('circle',{cx:x+bw/2,cy:Y(b.n)-24,r:8,fill:'none',stroke:'var(--muted)'});
+      el('text',{x:x+bw/2,y:Y(b.n)-20,'text-anchor':'middle',class:'ctx'},notes.length);}
+    if(b.lo%30===0)el('text',{x,y:H-B+16,'text-anchor':'middle'},b.lo+'s');});
+  el('line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:'var(--rule)'});
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(key)key.innerHTML=notes.map((b,i)=>`<li><b>${i+1}</b> ${b.lo}–${b.lo+10}s: ${b.ctx}</li>`).join('');
+})();
 
 // ---------- egg map ----------
 (function(){
