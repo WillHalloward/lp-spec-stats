@@ -80,3 +80,13 @@ table.ux-sticky>thead{position:sticky;top:var(--ux-top,0px);z-index:3}
 table.ux-sticky>thead th{background:var(--ux-th-bg)!important;box-shadow:inset 0 -1px 0 rgba(127,127,127,.35)}
 table.ux-zebra>tbody>tr:nth-child(even)>td{background-image:linear-gradient(rgba(127,127,127,.065),rgba(127,127,127,.065))}
 @media print{table.ux-sticky>thead{position:static}}
+
+/* print: the page, not the controls */
+@media print {
+  .ux-bar, .ux-toc, .ux-toast, .ux-anchor, .report-related, .report-nav { display: none !important; }
+  .tblwrap, .tblwrap.ux-open { overflow: visible !important; }
+  table { break-inside: auto; }
+  tr, figure, svg, .tile, dl.defs { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  table.ux-zebra > tbody > tr:nth-child(even) > td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

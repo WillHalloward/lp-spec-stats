@@ -418,6 +418,25 @@
     return rawReplace(st, title, url);
   };
 
+  /* ---------- print ---------- */
+  // Collapsed "How it's counted" blocks print open; restored afterwards.
+  // Pages print in their light theme (paper is white; most browsers drop
+  // backgrounds), then go back to the reader's theme.
+  let printed = [], theme = null;
+  addEventListener("beforeprint", () => {
+    printed = $$("details.how:not([open])");
+    printed.forEach(d => { d.open = true; });
+    theme = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", "light");
+    tables(); // sticky headers re-read their background
+  });
+  addEventListener("afterprint", () => {
+    printed.forEach(d => { d.open = false; }); printed = [];
+    if (theme == null) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", theme);
+    tables();
+  });
+
   /* ---------- boot ---------- */
   function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); if (me) mark(); }
   function boot() {
