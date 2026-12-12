@@ -14,6 +14,8 @@ Each page is classed as:
   same        byte-identical to the published page
   look        only markup/CSS/prose changed; every number in the page's data
               payloads is the same (published if --publish)
+  added       the payloads only gained fields: every value the published page
+              had is still there, unchanged (list order aside). Published.
   DATA        numbers in the payloads changed: the analysis moved on since the
               page was published. Not published without --force; look first.
   FAILED      the builder errored (missing cache, bad recipe, ...)
@@ -71,6 +73,49 @@ def text_lines(html: str) -> list[str]:
     return [ln.strip() for ln in re.sub(r">\s*<", ">\n<", html).splitlines() if ln.strip()]
 
 
+def payloads(html: str) -> list | None:
+    """The page's JSON payload blocks (not the pull -> fight map), or None if
+    it inlines its data into JS instead (then only the number check applies)."""
+    out = []
+    for attrs, block in re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.S):
+        if 'id="wcl-pulls"' in attrs:
+            continue
+        if "application/json" in attrs:
+            try:
+                out.append(json.loads(block))
+            except ValueError:
+                return None
+        elif any(len(line) > 400 for line in block.splitlines()):
+            return None
+    return out or None
+
+
+def _canon(o):
+    if isinstance(o, dict):
+        return {k: _canon(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return sorted((_canon(x) for x in o), key=lambda x: json.dumps(x, sort_keys=True))
+    return o
+
+
+def _kept(old, new) -> bool:
+    """Every key and value of `old` is in `new` unchanged (lists compared
+    order-free and must match whole; dicts may gain keys)."""
+    if isinstance(old, dict):
+        return isinstance(new, dict) and all(k in new and _kept(v, new[k]) for k, v in old.items())
+    if isinstance(old, list):
+        if not isinstance(new, list) or len(old) != len(new):
+            return False
+        rest = list(new)  # pair items order-free; a dict item may have gained keys
+        for x in old:
+            hit = next((i for i, y in enumerate(rest) if _kept(x, y)), None)
+            if hit is None:
+                return False
+            rest.pop(hit)
+        return True
+    return old == new
+
+
 def classify(old: str, new: str) -> tuple[str, str]:
     if old == new:
         return "same", ""
@@ -80,6 +125,9 @@ def classify(old: str, new: str) -> tuple[str, str]:
         changed = len(set(ta) ^ set(tb))
         return "look", (f"{changed} text/markup lines differ" if changed else "scripts/styles only")
     gone, added = a - b, b - a
+    pa, pb = payloads(old), payloads(new)
+    if pa is not None and pb is not None and len(pa) <= len(pb) and all(_kept(_canon(x), _canon(y)) for x, y in zip(pa, pb)):
+        return "added", f"every published value kept; {sum(added.values())} numbers added"
     return "DATA", f"{sum(gone.values())} numbers gone, {sum(added.values())} new"
 
 
@@ -124,7 +172,7 @@ def main() -> int:
         kind, detail = classify(old, new)
         tally[kind] += 1
         published = ""
-        if args.publish and (kind == "look" or (kind == "DATA" and args.force)):
+        if args.publish and (kind in ("look", "added") or (kind == "DATA" and args.force)):
             shutil.copyfile(target, REPORTS / f"{slug}.html")
             published = "  -> published"
         print(f"{kind:<8} {slug}" + (f": {detail}" if detail else "") + published)
