@@ -25,22 +25,39 @@ export function withHoverLegend(
     if (cls) (el as SVGElement).dataset.cls = cls;
   }
 
+  const legend = document.createElement("div");
+  legend.className = "ilvl-legend";
+  // Hover a chip or a line to light that series; click a chip to pin it
+  // (works on touch too), click it again to let go.
+  let pinned: string | null = null;
   function setHighlight(active: string | null): void {
+    active = active ?? pinned;
     for (const el of fig.querySelectorAll<SVGElement>("[data-cls]")) {
       const isActive = !active || el.dataset.cls === active;
       el.style.opacity = isActive ? "1" : "0.12";
     }
+    for (const b of legend.querySelectorAll<HTMLElement>(".ilvl-legend-item")) {
+      b.classList.toggle("dim", !!active && b.dataset.cls !== active);
+      b.setAttribute("aria-pressed", String(b.dataset.cls === pinned));
+    }
   }
+  fig.addEventListener("pointerover", e => {
+    const cls = (e.target as SVGElement).dataset?.cls;
+    if (cls) setHighlight(cls);
+  });
+  fig.addEventListener("pointerleave", () => setHighlight(null));
 
-  const legend = document.createElement("div");
-  legend.className = "ilvl-legend";
+
   for (const [cls, color] of colorMap) {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "ilvl-legend-item";
     item.innerHTML = `<span class="swatch" style="background:${color}"></span>${cls}`;
+    item.dataset.cls = cls;
+    item.setAttribute("aria-pressed", "false");
     item.addEventListener("mouseenter", () => setHighlight(cls));
     item.addEventListener("mouseleave", () => setHighlight(null));
+    item.addEventListener("click", () => { pinned = pinned === cls ? null : cls; setHighlight(null); });
     legend.appendChild(item);
   }
 

@@ -902,3 +902,5 @@ svg[class^="plot-"], figure[class^="plot-"] { --plot-background: var(--surface-2
   section > * { grid-column: 1 / -1; min-width: 0; }
   section > .chart-card.half { grid-column: auto; }
 }
+.ilvl-legend-item.dim { opacity: .45; }
+.ilvl-legend-item[aria-pressed="true"] { outline: 1px solid var(--text-muted); }
