@@ -171,7 +171,10 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
   const seriesGroups = Array.from(byLeader.values()).sort((a, b) => b.total - a.total);
   for (const g of seriesGroups) g.suffixes.sort((a, b) => b.count - a.count);
 
-  const seriesChips = seriesGroups.map(g => {
+  // Show the busiest leaders; the rest sit behind "+N more" (a selected one
+  // always stays visible, via CSS :has).
+  const SERIES_SHOWN = 10;
+  const seriesChips = seriesGroups.map((g, gi) => {
     const opts = g.suffixes.map(s => {
       const safe = s.full.replace(/"/g, "&quot;");
       return `<label class="series-opt">
@@ -181,7 +184,7 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
       </label>`;
     }).join("");
     const safeLeader = g.leader.replace(/"/g, "&quot;");
-    return `<details class="chip series-dd" data-leader="${safeLeader}">
+    return `<details class="chip series-dd${gi >= SERIES_SHOWN ? " series-more" : ""}" data-leader="${safeLeader}">
       <summary>
         <span class="series-dd-name">${g.leader}</span>
         <span class="series-dd-badge" hidden>0</span>
@@ -189,7 +192,9 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
       </summary>
       <div class="series-dd-panel">${opts}</div>
     </details>`;
-  }).join("");
+  }).join("") + (seriesGroups.length > SERIES_SHOWN
+    ? `<button type="button" class="chip series-more-toggle" aria-expanded="false">+${seriesGroups.length - SERIES_SHOWN} more</button>`
+    : "");
 
   const difficultyChips = DIFFICULTY_ORDER.map(d =>
     `<button class="chip difficulty" data-difficulty="${d}" style="--chip-color:${DIFFICULTY_COLORS[d]}"><span class="swatch"></span>${d}</button>`
@@ -249,6 +254,13 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
   });
   el.querySelectorAll<HTMLButtonElement>(".chip.raid").forEach(btn => {
     btn.addEventListener("click", () => filterStore.toggleRaid(btn.dataset.raid!));
+  });
+  el.querySelector<HTMLButtonElement>(".series-more-toggle")?.addEventListener("click", e => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const row = btn.closest(".gf-row")!;
+    const open = row.classList.toggle("show-all");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "fewer" : `+${row.querySelectorAll(".series-more").length} more`;
   });
   el.querySelectorAll<HTMLInputElement>(".series-check").forEach(input => {
     input.addEventListener("change", () => {
@@ -681,13 +693,14 @@ async function main(): Promise<void> {
       if (r.kind === "character") {
         const icon = classIconUrl(r.cls);
         return `<button class="search-suggestion${i === activeSuggestion ? " active" : ""}" data-i="${i}">
-          ${icon ? `<img class="class-icon" src="${icon}" width="14" height="14">` : ""}
+          ${icon ? `<img class="class-icon" src="${icon}" width="14" height="14">` : `<span class="class-icon"></span>`}
           <span class="name">${r.name}</span>
           <span class="tag">character</span>
           <span class="count">${r.count}</span>
         </button>`;
       } else {
         return `<button class="search-suggestion${i === activeSuggestion ? " active" : ""}" data-i="${i}">
+          <span class="class-icon"></span>
           <span class="name">${r.primaryName} <span class="alts-suffix">+${r.altCount} alt${r.altCount === 1 ? "" : "s"}</span></span>
           <span class="tag player">player</span>
           <span class="count">${r.count}</span>

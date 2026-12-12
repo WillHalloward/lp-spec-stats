@@ -57,7 +57,7 @@ export function renderDayOfWeekHeatmap(events: Event[], state: FilterState): SVG
         data.filter(d => d.count > 0),
         {
           x: "wk", y: "day", text: "count",
-          fill: THEME.text, fontSize: 10,
+          fill: THEME.text, fontSize: 11,
           fontFamily: "JetBrains Mono, monospace",
         },
       ),
