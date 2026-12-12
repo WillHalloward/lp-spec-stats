@@ -155,6 +155,9 @@ row (tanks left out; `data-median="dps"` keeps damage dealers only). A rate
 over too small a sample gets `td class="few"` with a `title` saying the n: it
 is shown muted, with no bar, and stays out of the median. Don't add a second
 bar where the builder already draws one (`span.bar`).
+A table with a `data-bar="lower"` column ranks failures, so `report_ux` opens
+it in role order (tanks, healers, damage), then by name; a header click still
+sorts by the rate. Don't pre-sort such a table worst-first expecting it to stick.
 
 ## Common edits
 

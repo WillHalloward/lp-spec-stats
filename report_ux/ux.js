@@ -449,6 +449,31 @@
     }
   }
 
+  /* ---------- blame-free default order ---------- */
+  // A per-player table with a lower-is-better rate (th[data-bar="lower"]) is
+  // a table of failures. It opens in role order (tanks, healers, damage), then
+  // by name, not ranked by who failed most: the bars still make the outliers
+  // stand out, and a click on the column header sorts by it.
+  const ROLE_ORDER = { tank: 0, healer: 1, damage: 2 };
+  function blameFree() {
+    for (const t of $$("table")) {
+      if (t.dataset.uxBf || !t.querySelector('th[data-bar="lower"]')) continue;
+      const hr = headerRow(t), body = t.tBodies[0];
+      if (!hr || !body) continue;
+      const rows = [...body.rows].filter(r => r !== hr);
+      const movable = rows.filter(r => !pinned(r));
+      if (!movable.some(r => roleOf(r))) continue;
+      t.dataset.uxBf = "1";
+      const key = r => [ROLE_ORDER[roleOf(r)] ?? 3, r.cells[0].textContent.trim()];
+      movable.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1].localeCompare(y[1]); });
+      mute(() => {
+        const top = rows.filter(r => pinned(r) && rows.indexOf(r) === 0);
+        const bottom = rows.filter(r => pinned(r) && !top.includes(r));
+        for (const r of [...top, ...movable, ...bottom]) body.appendChild(r);
+      });
+    }
+  }
+
   /* ---------- sticky headers, zebra rows ---------- */
   // Long tables keep their header row in view while you scroll (desktop
   // only: a .tblwrap must stop clipping sideways for that, so only tables
@@ -566,13 +591,14 @@
   });
 
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); rateBars(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); rateBars(); blameFree(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
   function boot() {
     roleIcons();
     addEventListener("resize", () => tables());
     document.addEventListener("click", () => setTimeout(tables, 0));
     anchors();
     rateBars();
+    blameFree();
     $$("table").forEach(sortable);
     tables();
     pullLinks();
