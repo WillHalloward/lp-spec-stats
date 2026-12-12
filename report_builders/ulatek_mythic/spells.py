@@ -67,6 +67,9 @@ DEATH_SOURCE = {"Ula'tek": "Ula'tek", "Gore Rattle": "Tail (Gore Rattle)", "Spec
 EGG_DEATHS = {"Noxious Shell", "Noxious Splash", "Putrid Membrane"}
 VIPER_FROM = {"wave": "hit by a wave", "collision": "cracked by two carriers touching", "pool": "cracked in the venom pool",
               "died, egg hatched": "dropped by a carrier who died", "no carrier drop logged": "with no carrier event in the log"}
+# the same, short, for the pulls table's "Wiped by"
+VIPER_FROM_SHORT = {"wave": "wave", "collision": "carriers touching", "pool": "venom pool",
+                    "died, egg hatched": "carrier died", "no carrier drop logged": "egg not traced"}
 
 # ---- arena map ----
 # WCL x/y are 1/100 yd. +x is east (right on screen) and +y north, checked

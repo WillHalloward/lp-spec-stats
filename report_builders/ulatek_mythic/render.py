@@ -3,6 +3,7 @@ the page's script only draws them. Every number the prose says is a token."""
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from collections import Counter, defaultdict
@@ -71,19 +72,50 @@ def tables(a: Analysis, d: dict) -> dict:
     heart = {h["pull"]: h for h in d["heart"]["pulls"]}
 
     # ---------- the night ----------
+    def wiped_by(p):
+        """The run of deaths that made the wipe, by what killed them: 'Vipers ×3
+        (carriers touching), Caustic Waves'. Hover for who and when."""
+        ws = p["wiped_by"]
+        if p["wipe"] is None or not ws:
+            return "–"
+        groups = defaultdict(list)
+        for x in ws:
+            groups[x["src"] if x["by"] == "Melee" else x["by"]].append(x)
+        parts = []
+        for lab, v in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[1][0]["t"])):
+            txt = lab + (f" ×{len(v)}" if len(v) > 1 else "")
+            eggs = Counter(S.VIPER_FROM_SHORT.get(x["egg_cause"], x["egg_cause"]) for x in v if x.get("egg_cause"))
+            if eggs:
+                txt += " (" + ", ".join(k if n == len(v) or len(eggs) == 1 else f"{k} {n}" for k, n in eggs.most_common()) + ")"
+            parts.append(txt)
+        tip = "; ".join(f"{int(x['t'] // 60)}:{int(x['t'] % 60):02d} {x['player']}: "
+                        + (x["src"] if x["by"] == "Melee" else x["by"])
+                        + (f" ({x['note']})" if x["note"] else "") for x in sorted(ws, key=lambda x: x["t"]))
+        return f'<span title="{html.escape(tip, quote=True)}">{html.escape(", ".join(parts))}</span>'
+
     rows = []
     for p in pulls:
         h = heart.get(p["pull"])
         reach = "stage two" if p["s2_clean"] else ("amp" if h else "stage one")
         rows.append([p["pull"], p["fid"], f"{p['dur']:.0f}s", f"{p['pct']:.1f}%", reach,
-                     f"{p['wipe']:.0f}s" if p["wipe"] is not None else "–", "right" if p["side"] == "R" else "left",
+                     f"{p['wipe']:.0f}s" if p["wipe"] is not None else "–", wiped_by(p), "right" if p["side"] == "R" else "left",
                      p["vipers1"], p["vipers2"],
                      f"{h['pre']}% → {h['post']}%" if h and h["pre"] and h["post"] else "–"])
-    T["pulls"] = {"cols": ["Pull", "Fight", "Length", "Boss", "Reached", "Wipe from", "Relocated", "Vipers, eggs 1",
-                           "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows}
+    T["pulls"] = {"cols": ["Pull", "Fight", "Length", "Boss", "Reached", "Wipe from", "Wiped by", "Relocated", "Vipers, eggs 1",
+                           "Vipers, eggs 2", "Amp: boss before → after"], "rows": rows,
+                  "wrapcols": [6], "leftcols": [6]}
 
     deaths = d["extras"]["deaths"]
-    who = lambda v: ", ".join(f"{p} {n}" for p, n in sorted(Counter(x["player"] for x in v).items()))
+    def who(v):
+        # each player once, with the pulls they died in; a Viper death also says whose egg it was
+        by_p = defaultdict(list)
+        for x in sorted(v, key=lambda x: (x["pull"], x["t"])):
+            egg = x.get("egg_of")
+            tag = "" if x.get("egg_cause") is None else (" own egg" if egg == x["player"] else f" {egg}'s egg" if egg else " egg not traced")
+            by_p[x["player"]].append(f"{x['pull']}{tag}")
+        return ", ".join(f"{p} ({', '.join(by_p[p])})" for p in sorted(by_p))
+    n_pulls = len(pulls)
+    in_pulls = lambda v: f"in {len({x['pull'] for x in v})} of {n_pulls} pulls"
     bysrc = defaultdict(list)
     for x in deaths:
         bysrc[x["src"]].append(x)
@@ -94,14 +126,14 @@ def tables(a: Analysis, d: dict) -> dict:
     rows = []
     for src in src_order:
         v = bysrc[src]
-        rows.append({"section": [src, len(v), f"{len(v) / len(deaths):.0%}", f"{len({x['pull'] for x in v})} pulls", ""]})
+        rows.append({"section": [src, len(v), f"{len(v) / len(deaths):.0%}", in_pulls(v), ""]})
         for (s_, by, note), w in sorted(ded.items(), key=lambda kv: -len(kv[1])):
             if s_ == src:
                 cause = by if not note else f"{by} <span class='muted'>· {note}</span>"
                 rows.append([cause, len(w), "", ", ".join(str(n) for n in sorted({x["pull"] for x in w})), who(w)])
-    rows.append(["All", len(deaths), "100%", f"{len({x['pull'] for x in deaths})} pulls", ""])
+    rows.append(["All", len(deaths), "100%", in_pulls(deaths), ""])
     T["map"] = d["map"]
-    T["deaths"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls", "Who (times)"], "rows": rows,
+    T["deaths"] = {"cols": ["Killed by", "Deaths", "Share", "Pulls", "Who (pulls)"], "rows": rows,
                    "total": True, "wrapcols": [3, 4], "leftcols": [3, 4], "indent": True,
                    "colclass": {3: "pulls", 4: "who"}}
 

@@ -513,9 +513,26 @@ class Analysis(Heroic):
 
     @cached_property
     def death_causes(self) -> list[dict]:
-        """Every death before the wipe, sorted into who killed them and, for
-        melee, what went wrong: an add that hatched from a bad egg, a Wretch no
-        tank had picked up, a tail swing on someone who wasn't the tank."""
+        """Every death before the wipe (the deaths table and the map)."""
+        return [x for x in self._classified_deaths if x["phase"] == "before"]
+
+    @cached_property
+    def wipe_causes(self) -> dict[int, list[dict]]:
+        """Pull -> the deaths that started the wipe: its first CASCADE_N, the
+        run that defined it. The clean-up after it (Vipers mopping up whoever
+        is left) is not in it."""
+        out = defaultdict(list)
+        for x in sorted(self._classified_deaths, key=lambda x: x["t"]):
+            if x["phase"] == "wipe" and len(out[x["pull"]]) < S.CASCADE_N:
+                out[x["pull"]].append(x)
+        return dict(out)
+
+    @cached_property
+    def _classified_deaths(self) -> list[dict]:
+        """Every death before the wipe or in the wipe's opening run, sorted into
+        who killed them and, for melee, what went wrong: an add that hatched
+        from a bad egg, a Wretch no tank had picked up, a tail swing on someone
+        who wasn't the tank."""
         name = lambda i: self.actors.get(i, {}).get("name", "")
         vip = {(v["fid"], v["tid"], v["inst"]): v for v in self.vipers}
         melee = defaultdict(list)  # (fid, source id, instance) -> [(sec, player)]
@@ -528,7 +545,14 @@ class Analysis(Heroic):
             for d in self.deaths(fid):
                 p = self.player_of(d.get("targetID"))
                 sec = self.rel(fid, d["timestamp"])
-                if not p or sec >= self.cut(fid):
+                w = self.wipe[fid]
+                if not p:
+                    continue
+                if w is None or sec < w - 0.1:
+                    phase = "before"
+                elif sec <= w + S.CASCADE_S:
+                    phase = "wipe"
+                else:
                     continue
                 ab = d.get("killingAbilityGameID")
                 by = self.ability.get(ab, "no killing blow" if not ab else str(ab))
@@ -536,12 +560,13 @@ class Analysis(Heroic):
                 src = S.DEATH_SOURCE.get(name(k), name(k) or "unknown")
                 if src == "Ula'tek" and by in S.EGG_DEATHS:
                     src = "Carrying eggs"
-                note = ""
+                note, egg_of, v = "", None, None
                 if by == "Melee":
                     hist = sorted(melee.get((fid, k, ki), []))
                     if src == "Vipers":
                         v = vip.get((fid, k, ki))
-                        note = "egg " + S.VIPER_FROM.get(v["cause"], v["cause"]) if v else "Viper not matched to an egg"
+                        note = "from an egg " + S.VIPER_FROM.get(v["cause"], v["cause"]) if v else "Viper not matched to an egg"
+                        egg_of = v and v["player"]
                     elif tank(p):
                         note = "on the tank"
                     else:
@@ -553,7 +578,8 @@ class Analysis(Heroic):
                         else:
                             note = "reached a non-tank before the tank"
                 out.append({"pull": self.pull_no[fid], "player": p, "t": round(sec, 1), "by": by,
-                            "src": src, "note": note})
+                            "src": src, "note": note, "egg_of": egg_of, "phase": phase,
+                            "egg_cause": v and v["cause"]})
         return out
 
     # ---- the arena map ----
@@ -672,7 +698,8 @@ class Analysis(Heroic):
             pulls.append({"pull": self.pull_no[fid], "fid": fid, "dur": round(self.dur(fid), 1), "s2_clean": s2_clean,
                           "pct": self.fight[fid].get("bossPercentage"), "wipe": self.wipe[fid],
                           "stage_two": s2, "side": self.side[fid],
-                          "vipers1": sum(v["set"] == 1 for v in vs), "vipers2": sum(v["set"] == 2 for v in vs)})
+                          "vipers1": sum(v["set"] == 1 for v in vs), "vipers2": sum(v["set"] == 2 for v in vs),
+                          "wiped_by": self.wipe_causes.get(self.pull_no[fid], [])})
         roster = {p: {"role": self.role.get(p, ""), "spec": self.spec.get(p, ""),
                       "cls": self.actors[self.players[p]["id"]].get("subType", ""), "group": self.group.get(p)}
                   for p in self.players}
