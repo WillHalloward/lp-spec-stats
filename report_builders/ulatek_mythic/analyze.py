@@ -306,14 +306,22 @@ class Analysis(Heroic):
                 out.append({"pull": self.pull_no[fid], "fid": fid, "player": p, "t": round(sec, 1)})
         return out
 
+    def in_pull(self, fid, p) -> bool:
+        """The player was in this pull (WCL's friendlyPlayers), not sat out."""
+        ids = self.fight[fid].get("friendlyPlayers")
+        return ids is None or self.players[p]["id"] in ids
+
+    def pull_minutes_alive(self, fid, p) -> float:
+        """Stage-one minutes alive before the wipe in one pull; 0 if sat out."""
+        if not self.in_pull(fid, p):
+            return 0.0
+        end = min(self.cut(fid), S.STAGE_ONE_END)
+        dead = sum(max(0.0, min(b, end) - a) for a, b in self.dead_spans.get((fid, p), []) if a < end)
+        return max(0.0, end - dead) / 60
+
     def minutes_alive(self, p) -> float:
-        """Stage-one minutes a player was alive before the wipe, over the night."""
-        tot = 0.0
-        for fid in self.ids:
-            end = min(self.cut(fid), S.STAGE_ONE_END)
-            dead = sum(max(0.0, min(b, end) - a) for a, b in self.dead_spans.get((fid, p), []) if a < end)
-            tot += max(0.0, end - dead)
-        return tot / 60
+        """Stage-one minutes a player was alive before the wipe, over the pulls they were in."""
+        return sum(self.pull_minutes_alive(fid, p) for fid in self.ids)
 
     # ---- Spectral Coils ----
 

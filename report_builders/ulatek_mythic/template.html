@@ -29,6 +29,7 @@ __SHARED_CSS__
   border-bottom:3px solid var(--accent);padding-bottom:6px;margin-top:10px}
 th{white-space:normal;vertical-align:bottom}
 table.grid td{min-width:22px}
+table.grid td.out{color:var(--muted);font-size:10px;opacity:.6}
 table.grid td,table.grid th{padding-left:3px;padding-right:3px;text-align:center}
 table.grid td:first-child,table.grid th:first-child{padding-left:10px;text-align:left}
 td.cw{white-space:normal;min-width:200px;text-align:left}
@@ -279,10 +280,11 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
     const tot=t.total&&ri===t.rows.length-1;
     h+=`<tr class="${tot?'total':''}">`+r.map((c,i)=>{
       if(c&&typeof c==='object'&&'few' in c)return `<td class="few" title="${c.few}">${c.v}</td>`;
+      if(c&&typeof c==='object'&&c.out)return '<td class="out" title="sat this pull out">out</td>';
       if(c&&typeof c==='object'&&'h' in c){
         const col=c.k==='good'?'var(--s3)':'var(--crit)';
         const bg=c.h?`background:color-mix(in srgb,${col} ${Math.round(12+c.h*55)}%,var(--surface))`:'';
-        return `<td style="${bg}">${c.v}</td>`;
+        return `<td style="${bg}"${c.t?` title="${c.t}"`:''}>${c.v}</td>`;
       }
       const cl=[i===0||left.has(i)?'l':'',wrap.has(i)?'cw':'',i===0&&t.indent&&!tot?'ind':'',(t.colclass||{})[i]||''].filter(Boolean).join(' ');
       return `<td class="${cl}">${cellHTML(c)}</td>`;

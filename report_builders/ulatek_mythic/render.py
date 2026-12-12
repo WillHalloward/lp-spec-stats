@@ -190,9 +190,22 @@ def tables(a: Analysis, d: dict) -> dict:
         rows.append([_who(a, p), wc[p], f"{mins.get(p, 0):.0f}", _rate(wc[p], mins.get(p, 0)), len(wp[p])])
     T["waves_players"] = {"cols": ["Player", "Waves hit by", "Minutes alive (stage one)", "Per minute alive", "Pulls hit"], "rows": rows,
                           "bars": {3: "lower"}, "median": True}
-    hi = max((v for c in wp.values() for v in c.values()), default=1)
+    # shaded by waves per stage-one minute alive in that pull, so a pull cut short by
+    # an early death doesn't look clean; a pull the player sat out reads "out"
+    fid_of = {n: f for f, n in a.pull_no.items()}
+    pm = {(p, n): a.pull_minutes_alive(fid_of[n], p) for p in order for n in plist}
+    rate = {k: wp[k[0]][k[1]] / v for k, v in pm.items() if v >= 0.25 and wp[k[0]][k[1]]}
+    hi_r = max(rate.values(), default=1)
+
+    def wave_cell(p, n):
+        if not a.in_pull(fid_of[n], p):
+            return {"v": "out", "out": 1}
+        c = _heat(wp[p][n], 1)
+        c["h"] = round(min(1.0, rate.get((p, n), hi_r if wp[p][n] else 0) / hi_r), 2) if wp[p][n] else 0
+        c["t"] = f"{wp[p][n]} waves in {pm[(p, n)]:.1f} stage-one minutes alive"
+        return c
     T["waves_grid"] = {"cols": ["Player", *plist], "grid": True,
-                       "rows": [[_who(a, p), *[_heat(wp[p][n], hi) for n in plist]] for p in order]}
+                       "rows": [[_who(a, p), *[wave_cell(p, n) for n in plist]] for p in order]}
     bins = Counter(int(w["t"] // 10) * 10 for w in wv)
     T["waves_time"] = {"cols": ["Fight time", "Wave hits", "What's going on"],
                        "rows": [[f"{b}–{b + 10}s", bins[b], WAVE_CONTEXT.get(b, "")] for b in sorted(bins)]}
