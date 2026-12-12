@@ -57,6 +57,11 @@ renders ~20 chart cards across five sections.
   and says which changed only in look and which changed numbers. Use it after a
   template change; `--publish` copies the look-only ones. Add a recipe row when
   you publish a new report.
+- `report_builders/night_compare.py` — the verdict line and "since last night" strip
+  at the top of a report (Coiled Mythic, Ula'tek HC and Mythic). It finds the
+  previous night of the same team in `recipes.json`. Compare rates over the thing
+  that causes the event (explosions per Blighted Sever, stage-one waves per wave),
+  never per pull: a night that gets further has longer pulls and would look worse.
 - `serve.py` — FastAPI routes. The `StaticFiles` mount at `/` is last so
   named routes (`/api/*`, `/admin`, `/legacy`, `/health`) win.
 - `admin.py` + `admin.html` — token-gated overrides UI/API.

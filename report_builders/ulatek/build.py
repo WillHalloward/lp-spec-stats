@@ -20,6 +20,7 @@ from pathlib import Path
 from .analyze import Analysis
 from .render import render, tokens
 from ..pull_links import with_pull_links
+from ..night_compare import Metric, previous_recipe, since_html
 
 REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "reports"
@@ -96,6 +97,45 @@ def standalone(inner: str, code: str, *, title: str, description: str, url: str)
     )
 
 
+def _rates(tok: dict) -> dict:
+    n = tok["pulls"] or 0
+    f = lambda k: float(str(tok[k]).replace(",", ""))
+    return {
+        "best": None if tok.get("kill_pull") else f("best_pct"),
+        # stage-one waves per wave cast: longer pulls see more waves, and stage two's
+        # land far more often, so a night that gets further would look worse
+        "wave": 100 * tok["wave_nontank_p1"] / tok["wave_casts_p1"] if tok["wave_casts_p1"] else None,
+        "wave_deaths": 100 * tok["wave_deaths_p1"] / tok["wave_casts_p1"] if tok["wave_casts_p1"] else None,
+        "early": tok["early_deaths"] / n if n else None,
+        "burn": f("w1_avg"),
+        "heavy": f("heavy_time_pct"),
+    }
+
+
+def since(tok: dict, args) -> str:
+    """Verdict and the strip against the previous night of this team (recipes.json)."""
+    prev = previous_recipe("ulatek", args.report)
+    if not prev:
+        return ""
+    code, date, pargs = prev
+    g = lambda k: pargs[pargs.index(k) + 1] if k in pargs else None
+    pa = Analysis(code, int(g("--encounter")) if g("--encounter") else None,
+                  int(g("--difficulty")) if g("--difficulty") else None)
+    pt = tokens(pa, pa.build(), date_long="", night_title="")
+    c, p = _rates(tok), _rates(pt)
+    head = (f"The kill, on pull {tok['kill_pull']}." if tok.get("kill_pull")
+            else f"Best pull <b>{float(tok['best_pct']):.1f}%</b>, pull {tok['deep_pull']}.")
+    return since_html([
+        # label, previous, this night, better, unit, digits, no-change floor, a big swing
+        Metric("Best pull", p["best"], c["best"], "lower", "%", 1, 0.5, 10),
+        Metric("Stage-one non-tank hits per 100 waves", p["wave"], c["wave"], "lower", "", 0, 5, 30),
+        Metric("Stage-one wave deaths per 100 waves", p["wave_deaths"], c["wave_deaths"], "lower", "", 1, 1, 5),
+        Metric("Early deaths a pull", p["early"], c["early"], "lower", "", 1, 0.2, 1.5),
+        Metric("Damage in the first heart window (M)", p["burn"], c["burn"], "higher", "", 0, 5, 40),
+        Metric("Time in heavy spans", p["heavy"], c["heavy"], "lower", "%", 0, 1, 5),
+    ], date, head)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", required=True, help="Warcraft Logs report code")
@@ -126,6 +166,7 @@ def main() -> None:
     date = args.date or start.strftime("%Y-%m-%d")
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, built, date_long=date_long, night_title=args.night)
+    tok["since"] = since(tok, args)
     page_html = render(built["payloads"], tok)
     page_html = with_pull_links(page_html, args.report, {n: f for f, n in a.pull_no.items()})
 

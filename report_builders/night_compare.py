@@ -70,6 +70,11 @@ def previous_recipe(builder: str, report: str) -> tuple[str, str, list[str]] | N
     return arg(r, "--report"), arg(r, "--date"), list(r.get("args") or [])
 
 
+def _mid(label: str) -> str:
+    """A label inside a sentence: lowercase the first word only (keeps P1, Severs)."""
+    return label[:1].lower() + label[1:]
+
+
 def long_date(d: str) -> str:
     return dt.datetime.strptime(d, "%Y-%m-%d").strftime("%-d %B")
 
@@ -83,10 +88,10 @@ def since_html(metrics: list[Metric], prev_date: str, verdict_head: str = "") ->
     best, worst = ranked[-1], ranked[0]
     parts = [verdict_head] if verdict_head else []
     if best.gain > 0:
-        parts.append(f"Biggest gain since {long_date(prev_date)}: {escape(best.label.lower())}, "
+        parts.append(f"Biggest gain since {long_date(prev_date)}: {escape(_mid(best.label))}, "
                      f"{best.fmt(best.prev)} &rarr; <b>{best.fmt(best.cur)}</b>.")
     if worst.gain < 0:
-        parts.append(f"Biggest slip: {escape(worst.label.lower())}, {worst.fmt(worst.prev)} &rarr; <b>{worst.fmt(worst.cur)}</b>.")
+        parts.append(f"Biggest slip: {escape(_mid(worst.label))}, {worst.fmt(worst.prev)} &rarr; <b>{worst.fmt(worst.cur)}</b>.")
     if best.gain <= 0 and worst.gain >= 0:
         parts.append(f"Much the same as {long_date(prev_date)} on every measure below.")
     chips = []

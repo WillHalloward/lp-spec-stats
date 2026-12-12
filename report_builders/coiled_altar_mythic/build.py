@@ -32,11 +32,16 @@ def _rates(tok: dict) -> dict:
         "best": num("best_pct"),
         "p2": 100 * tok["reached_p2"] / n if n else None,
         "p3": 100 * tok["reached_p3"] / n if n else None,
-        "expl": tok["explosions"] / n if n else None,
+        # per Blighted Sever (each one drops the orbs), not per pull: longer pulls see more
+        "expl": 100 * tok["explosions"] / tok["_severs"] if tok.get("_severs") else None,
         "frag": 100 * tok["int_missed"] / tok["int_fragments"] if tok["int_fragments"] else None,
         "veil": 100 * tok["veils_broken_all"] / tok["veils_all"] if tok["veils_all"] else None,
         "ax": num("ax1_per_min"),
     }
+
+
+def _with_severs(tok: dict, d: dict) -> dict:
+    return {**tok, "_severs": len(d["orbs"]["severs"])}
 
 
 def since(tok: dict, args) -> str:
@@ -46,7 +51,8 @@ def since(tok: dict, args) -> str:
         return ""
     code, date, _ = prev
     pa = Analysis(code, None, args.difficulty)
-    pt = tokens(pa, payload(pa), date_long="", night_title="")
+    pd = payload(pa)
+    pt = _with_severs(tokens(pa, pd, date_long="", night_title=""), pd)
     c, p = _rates(tok), _rates(pt)
     head = (f"The kill, on pull {tok['best_pull']}." if tok["outcome"] == "the kill"
             else f"Best pull <b>{tok['best_pct']}%</b>, into {tok['best_phase']}.")
@@ -55,7 +61,7 @@ def since(tok: dict, args) -> str:
         Metric("Best pull", p["best"], None if tok["outcome"] == "the kill" else c["best"], "lower", "%", 1, 0.5, 10),
         Metric("Pulls into stage two", p["p2"], c["p2"], "higher", "%", 0, 3, 20),
         Metric("Pulls into stage three", p["p3"], c["p3"], "higher", "%", 0, 3, 20),
-        Metric("Purple explosions a pull", p["expl"], c["expl"], "lower", "", 1, 0.1, 0.5),
+        Metric("Purple explosions per 100 Severs", p["expl"], c["expl"], "lower", "", 1, 1, 5),
         Metric("Shields broken", p["veil"], c["veil"], "higher", "%", 0, 3, 20),
         Metric("Fragments missed", p["frag"], c["frag"], "lower", "%", 0, 2, 10),
         Metric("Axe ticks a minute, P1", p["ax"], c["ax"], "lower", "", 1, 0.2, 1.5),
@@ -85,7 +91,7 @@ def main() -> None:
     date = args.date or start.strftime("%Y-%m-%d")
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, d, date_long=date_long, night_title=args.night)
-    tok["since"] = since(tok, args)
+    tok["since"] = since(_with_severs(tok, d), args)
     page = render(d, tok)
     page = with_pull_links(page, args.report, {n: f for f, n in a.num.items()})
 

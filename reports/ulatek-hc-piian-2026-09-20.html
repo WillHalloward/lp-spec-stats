@@ -171,6 +171,19 @@ select{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--sur
 .muted{color:var(--muted)}
 .bar-key{margin:2px 0 10px;max-width:100%}
 footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+/* verdict + since last night (report_builders/night_compare.py) */.since{margin:22px 0 8px}
+.since .verdict{margin:0 0 10px}
+.since-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.since-lab{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);align-self:center;margin-right:4px}
+.since-chip{border:1px solid var(--rule);padding:6px 10px;display:flex;flex-direction:column;gap:2px;flex:1 1 130px}
+.since-chip .lab{font-size:11px;color:var(--muted)}
+.since-chip .v{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2)}
+.since-chip .v b{color:var(--ink)}
+.since-chip i{font-style:normal}
+.since-chip.up i{color:#2f9e6b}.since-chip.down i{color:var(--crit,#d24b4b)}.since-chip.flat i{color:var(--muted)}
+.since-chip.up{border-left:3px solid #2f9e6b}.since-chip.down{border-left:3px solid var(--crit,#d24b4b)}
+.since-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 p.lede{font-size:17px;color:var(--ink);max-width:72ch}
 dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
 dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
@@ -215,6 +228,7 @@ details.how li:empty,p.lede:empty{display:none}
 </header>
 
 <div class="tiles" id="tiles"></div>
+<section class="since" aria-label="Against the previous night"><p class="lede verdict">The kill, on pull 12. Biggest gain since 13 September: time in heavy spans, 13% &rarr; <b>10%</b>. Biggest slip: early deaths a pull, 2.8 &rarr; <b>3.1</b>.</p><div class="since-row"><span class="since-lab">Since 13 September</span><div class="since-chip up"><span class="lab">Stage-one non-tank hits per 100 waves</span><span class="v">33 <i>&darr;</i> <b>27</b></span></div><div class="since-chip up"><span class="lab">Stage-one wave deaths per 100 waves</span><span class="v">4.2 <i>&darr;</i> <b>2.1</b></span></div><div class="since-chip down"><span class="lab">Early deaths a pull</span><span class="v">2.8 <i>&uarr;</i> <b>3.1</b></span></div><div class="since-chip up"><span class="lab">Damage in the first heart window (M)</span><span class="v">209 <i>&uarr;</i> <b>223</b></span></div><div class="since-chip up"><span class="lab">Time in heavy spans</span><span class="v">13% <i>&darr;</i> <b>10%</b></span></div></div><p class="since-note">Rates, not totals, so a longer night doesn&rsquo;t look better or worse. Green is better, red is worse.</p></section>
 
 <section>
   <div class="head"><h2>The night, pull by pull</h2>

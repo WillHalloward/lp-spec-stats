@@ -154,6 +154,19 @@ select{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--sur
 .muted{color:var(--muted)}
 .bar-key{margin:2px 0 10px;max-width:100%}
 footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+/* verdict + since last night (report_builders/night_compare.py) */.since{margin:22px 0 8px}
+.since .verdict{margin:0 0 10px}
+.since-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.since-lab{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);align-self:center;margin-right:4px}
+.since-chip{border:1px solid var(--rule);padding:6px 10px;display:flex;flex-direction:column;gap:2px;flex:1 1 130px}
+.since-chip .lab{font-size:11px;color:var(--muted)}
+.since-chip .v{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2)}
+.since-chip .v b{color:var(--ink)}
+.since-chip i{font-style:normal}
+.since-chip.up i{color:#2f9e6b}.since-chip.down i{color:var(--crit,#d24b4b)}.since-chip.flat i{color:var(--muted)}
+.since-chip.up{border-left:3px solid #2f9e6b}.since-chip.down{border-left:3px solid var(--crit,#d24b4b)}
+.since-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 p.lede{font-size:17px;color:var(--ink);max-width:72ch}
 dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
 dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
@@ -181,6 +194,7 @@ details.how li:empty,p.lede:empty{display:none}
 </header>
 
 <div class="tiles" id="tiles"></div>
+{{since}}
 
 <section>
   <div class="head"><h2>The night, pull by pull</h2>
