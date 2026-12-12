@@ -3,7 +3,7 @@ import type { Event, RawSignup } from "../types";
 import { attendingSignups, isoWeek, stripRealm, RAIDS } from "../normalize";
 import { classIconUrl } from "../icons";
 import { CLASS_COLORS, DIFFICULTY_COLORS, THEME } from "../theme";
-import { plotStyle } from "./_plotStyle";
+import { plotStyle, weekAxis } from "./_plotStyle";
 import { fetchCharacterProgression } from "../api";
 
 /** Given a character name, find all characters that share the same Discord userid. */
@@ -219,9 +219,6 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
   const allWeeks = new Set<string>();
   for (const e of allEvents) { const wk = isoWeek(e.unixtime); if (wk >= firstWk) allWeeks.add(wk); }
   const sortedWeeks = Array.from(allWeeks).sort();
-  // At most ~14 week labels; every one on a long history overlapped.
-  const step = Math.max(1, Math.ceil(sortedWeeks.length / 14));
-  const weekTicks = sortedWeeks.filter((_, i) => i % step === 0);
   const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const heatData: { wk: string; day: string; count: number }[] = [];
   for (const wk of sortedWeeks) {
@@ -236,10 +233,10 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
     width: 860,
     height: 200,
     marginLeft: 50,
-    marginBottom: 60,
+    marginBottom: 32,
     marginTop: 10,
     style: plotStyle,
-    x: { domain: sortedWeeks, ticks: weekTicks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(sortedWeeks, {}, 14),
     y: { domain: DAY_NAMES, label: null },
     color: {
       type: "linear",
@@ -272,10 +269,10 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
       width: 860,
       height: 200,
       marginLeft: 60,
-      marginBottom: 60,
+      marginBottom: 32,
       marginTop: 10,
       style: plotStyle,
-      x: { domain: sortedWeeks, ticks: weekTicks, label: null, tickRotate: -35, tickPadding: 6 },
+      x: weekAxis(sortedWeeks, {}, 14),
       y: { grid: true, nice: true, label: null },
       marks: [
         Plot.lineY(ilvlData, { x: "wk", y: "ilvl",

@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek, stripRealm } from "../normalize";
 import { THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 
 /**
  * Three running totals across the season: signups, unique characters, unique players.
@@ -64,10 +64,10 @@ export function renderCumulativeSeason(events: Event[], state: FilterState): SVG
       height: isLast ? 150 : 100,
       marginLeft: 60,
       marginRight: 20,
-      marginBottom: isLast ? 56 : 8,
+      marginBottom: isLast ? 32 : 8,
       marginTop: 8,
       style: plotStyle,
-      x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6, axis: isLast ? "bottom" : null },
+      x: weekAxis(weeks, { axis: isLast ? "bottom" : null }),
       y: { grid: true, nice: true, label: null, ticks: 3 },
       marks: [
         Plot.areaY(data, { x: "wk", y: "value", fill: color, fillOpacity: 0.15, curve: "monotone-x" }),

@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { CLASS_COLORS, THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 import { withHoverLegend } from "./_hoverLegend";
 
 /**
@@ -40,10 +40,10 @@ export function renderClassMetaOverTime(events: Event[], state: FilterState): SV
     width: CHART_WIDTH,
     height: 320,
     marginLeft: 50,
-    marginBottom: 70,
+    marginBottom: 32,
     marginTop: 20,
     style: plotStyle,
-    x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(weeks),
     y: { grid: true, nice: true, label: null },
     color: {
       domain: classOrder,

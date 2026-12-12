@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { DIFFICULTY_COLORS, THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 
 const DIFF_ORDER = ["Mythic", "Heroic", "Normal", "LFR", "Other", "M+", "Achievement", "Mount"];
 
@@ -33,10 +33,10 @@ export function renderSignupsOverTime(events: Event[], state: FilterState): SVGE
     width: CHART_WIDTH,
     height: 360,
     marginLeft: 50,
-    marginBottom: 70,
+    marginBottom: 32,
     marginTop: 30,
     style: plotStyle,
-    x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(weeks),
     y: { label: null, grid: true, nice: true },
     color: {
       domain: usedDiffs,

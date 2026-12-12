@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -33,10 +33,10 @@ export function renderDayOfWeekHeatmap(events: Event[], state: FilterState): SVG
     width: CHART_WIDTH,
     height: 240,
     marginLeft: 50,
-    marginBottom: 70,
+    marginBottom: 32,
     marginTop: 20,
     style: plotStyle,
-    x: { domain: sortedWeeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(sortedWeeks),
     y: { domain: DAY_NAMES, label: null, reverse: false },
     color: {
       type: "linear",

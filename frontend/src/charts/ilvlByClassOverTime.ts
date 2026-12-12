@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { CLASS_COLORS, THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 import { withHoverLegend } from "./_hoverLegend";
 
 /**
@@ -56,10 +56,10 @@ export function renderIlvlByClassOverTime(events: Event[], state: FilterState): 
     width: CHART_WIDTH,
     height: 340,
     marginLeft: 60,
-    marginBottom: 70,
+    marginBottom: 32,
     marginTop: 20,
     style: plotStyle,
-    x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(weeks),
     y: { grid: true, nice: true, label: null },
     color: {
       domain: classOrder,

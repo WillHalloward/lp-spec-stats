@@ -4,7 +4,7 @@ import type { FilterState } from "../state";
 import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { THEME } from "../theme";
-import { plotStyle, CHART_WIDTH } from "./_plotStyle";
+import { plotStyle, CHART_WIDTH, weekAxis } from "./_plotStyle";
 
 /**
  * Average ilvl across all signups that had ilvl data (from WCL playerDetails).
@@ -46,10 +46,10 @@ export function renderIlvlOverTime(events: Event[], state: FilterState): SVGElem
     width: CHART_WIDTH,
     height: 300,
     marginLeft: 60,
-    marginBottom: 60,
+    marginBottom: 32,
     marginTop: 20,
     style: plotStyle,
-    x: { domain: weeks, label: null, tickRotate: -35, tickPadding: 6 },
+    x: weekAxis(weeks),
     y: { grid: true, nice: true, label: null },
     marks: [
       Plot.areaY(rows, {
