@@ -370,7 +370,19 @@
   // bar and stay out of the median. Tanks stay out of it too, since their
   // numbers measure a different job; data-median="dps" keeps damage dealers
   // only, for damage columns where healers would drag it down.
-  const roleOf = tr => { const e = tr.cells[0] && tr.cells[0].querySelector(".ux-ri"); return e ? e.getAttribute("aria-label") : null; };
+  // a row's role: the role icon, or a "tank" / "healer" chip some builders
+  // put after the name (then a row without one is a damage dealer)
+  function roleOf(tr) {
+    const c = tr.cells[0];
+    if (!c) return null;
+    const e = c.querySelector(".ux-ri");
+    if (e) return e.getAttribute("aria-label");
+    const chip = c.querySelector(".chip");
+    const k = chip && chip.textContent.trim().toLowerCase();
+    if (k === "tank" || k === "healer") return k;
+    const t = tr.closest("table");
+    return t && t.querySelector("tbody td:first-child .chip") ? "damage" : null;
+  }
   function median(xs) {
     const s = xs.slice().sort((a, b) => a - b), n = s.length;
     return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null;
@@ -390,7 +402,8 @@
       if (old) body.removeChild(old);
       const rows = [...body.rows].filter(r => r !== hr && !pinned(r));
       const dps = t.dataset.median === "dps";
-      const counts = r => dps ? roleOf(r) === "damage" : roleOf(r) !== "tank";
+      const roles = rows.some(r => roleOf(r));
+      const counts = r => !roles ? true : dps ? roleOf(r) === "damage" : roleOf(r) !== "tank";
       const meds = [];
       for (const [i, th] of cols) {
         const cells = rows.map(r => r.cells[i]);

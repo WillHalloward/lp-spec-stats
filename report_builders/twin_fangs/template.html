@@ -307,8 +307,8 @@ details.how li{margin-bottom:4px}
   <p class="lede">All three snakes died in <b>{{snake_full}} of the {{emergences}}</b> Venomous Emergences before a wipe, the last at a median of {{snake_kill_med}} seconds after they surfaced. Biggest share of a player&rsquo;s damage into the snakes: {{snake_top}}.</p>
   <dl class="defs"><dt>Share of damage into snakes</dt><dd>how much of each dps player&rsquo;s damage went into the snakes while any were alive</dd><dt>DPS</dt><dd>all their damage per second alive while snakes were up, on any target</dd><dt>Snake DPS</dt><dd>the part that hit snakes</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The snakes got off {{snake_spits}} Corrosive Spits, a median of {{snake_spits_med}} per Emergence. Every spit that lands is a stack: {{ev_spit_pct}}% of the night&rsquo;s stacks were on the spit&rsquo;s target, and {{ev_cleave_pct}}% on players caught in the cleave.</li><li>Only dps players are in the table. {{snake_low_line}}</li></ul></details></div>
-  <div class="tblwrap"><table id="t-snakes" aria-label="Damage into the snakes">
-    <thead><tr><th class="l">Player</th><th>Emergences</th><th>Hit a snake</th><th class="l">Share of damage into snakes</th><th>DPS</th><th>Snake DPS</th><th>First hit (median)</th></tr></thead>
+  <div class="tblwrap"><table id="t-snakes" data-median="dps" aria-label="Damage into the snakes">
+    <thead><tr><th class="l">Player</th><th>Emergences</th><th>Hit a snake</th><th class="l">Share of damage into snakes</th><th data-med>DPS</th><th data-med>Snake DPS</th><th>First hit (median)</th></tr></thead>
     <tbody></tbody></table></div>
 </section>
 
