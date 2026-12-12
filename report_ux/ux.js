@@ -39,7 +39,7 @@
     const keep = location.hash;
     for (const b of tabButtonsFor(el)) if (!b.classList.contains("on")) b.click();
     for (let n = el.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS" && !n.open) n.open = true;
-    if (location.hash !== keep) history.replaceState(null, "", keep || location.pathname);
+    if (location.hash !== keep) rawReplace(null, "", keep || location.pathname);
   }
 
   /* ---------- section anchors ---------- */
@@ -69,11 +69,25 @@
       h.appendChild(a);
     }
   }
+  // "#g/t" or "#t": a tab link (ulatek_mythic, coiled_altar_mythic). Click
+  // the buttons it names, so Back/Forward land on the right tab.
+  function openTabHash(id) {
+    const css = v => (window.CSS && CSS.escape ? CSS.escape(v) : v);
+    for (const part of id.split("/")) {
+      const b = document.querySelector(`#tabs button[data-g="${css(part)}"], .tabs button[data-t="${css(part)}"], #tabs button[data-t="${css(part)}"]`);
+      if (b && !b.classList.contains("on")) b.click();
+    }
+  }
   function openHash() {
     const id = decodeURIComponent(location.hash.slice(1));
-    if (!id) return;
+    if (!id) { // back to the bare page: its first tab
+      const first = document.querySelector("#tabs button, nav.tabs button");
+      if (first && !first.classList.contains("on")) first.click();
+      return;
+    }
     const el = document.getElementById(id);
-    if (!el || el.matches(".panel,.group")) return; // a tab hash: the page handles it
+    if (!el) { openTabHash(id); return; }
+    if (el.matches(".panel,.group")) return; // a tab hash: the page handles it
     reveal(el);
     history.replaceState(null, "", "#" + id);
     requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
@@ -384,6 +398,25 @@
     }
     stickyTop();
   }
+
+  /* ---------- back button walks the tabs ---------- */
+  // Builders switch tabs with history.replaceState, so Back leaves the page.
+  // A tab change the reader clicked becomes a pushState instead; openHash
+  // (on hashchange) reopens the right tab when they go back.
+  let userTab = false;
+  document.addEventListener("click", e => {
+    if (e.isTrusted && e.target.closest && e.target.closest("#tabs button, nav.tabs button, .tabs button")) {
+      userTab = true; setTimeout(() => { userTab = false; }, 0);
+    }
+  }, true);
+  const rawReplace = history.replaceState.bind(history);
+  history.replaceState = function (st, title, url) {
+    if (userTab && url != null && new URL(url, location.href).hash !== location.hash) {
+      userTab = false;
+      return history.pushState(st, title, url);
+    }
+    return rawReplace(st, title, url);
+  };
 
   /* ---------- boot ---------- */
   function refresh() { roleIcons(); anchors(); $$("table").forEach(sortable); tables(); if (me) mark(); }
