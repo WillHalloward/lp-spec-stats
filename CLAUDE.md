@@ -52,11 +52,13 @@ renders ~20 chart cards across five sections.
   Every `build.py` passes its pull -> fight map to `report_builders/pull_links.py`
   so `report_ux` can link each "Pull" column to the fight on Warcraft Logs; a new
   builder should do the same.
-- `report_builders/base.css` + `page.py` — the house look every builder shares
-  (fonts, palette, tiles, tables, section heads). A template opens its `<head>`
-  with `__SHARED_CSS__` (filled by `page.with_shared_css`) and holds only its own
-  rules after it. Change the look in `base.css`, then rebuild. `nekzali` and
-  `rouse_spawns` are deliberate one-offs and keep their own look.
+- `report_builders/base.css`, `base.js` + `page.py` — the house look and drawing
+  helpers every builder shares (fonts, palette, tiles, tables, section heads;
+  `mk`, `txt`, `esc`, `tip`, `hook`). A template opens its `<head>` with
+  `__SHARED_CSS__` and its main `<script>` with `__SHARED_JS__`
+  (`page.with_shared` fills both) and holds only its own rules and functions.
+  Change the look in `base.css`, then rebuild. `nekzali` and `rouse_spawns` are
+  deliberate one-offs and keep their own.
 - `report_builders/recipes.json` + `scripts/rebuild_reports.py` — every published
   report's build arguments, and a script that rebuilds them all into a scratch dir
   and says which changed only in look and which changed numbers. Use it after a

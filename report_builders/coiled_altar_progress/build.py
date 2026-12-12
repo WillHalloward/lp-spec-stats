@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-from report_builders.page import with_shared_css
+from report_builders.page import with_shared
 from report_builders.twin_fangs.build import SITE, standalone
 
 from .analyze import night
@@ -71,7 +71,7 @@ def tokens(nights: list[dict], team: str) -> dict:
 
 def render(nights: list[dict], tok: dict) -> str:
     src = TEMPLATE.read_text(encoding="utf-8")
-    src = with_shared_css(src)
+    src = with_shared(src)
 
     def sub(m):
         if m.group(1) not in tok:

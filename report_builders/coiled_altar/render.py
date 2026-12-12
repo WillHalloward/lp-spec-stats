@@ -13,7 +13,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-from ..page import with_shared_css
+from ..page import with_shared
 from . import spells as S
 
 TEMPLATE = Path(__file__).parent / "template.html"
@@ -281,7 +281,7 @@ def _median_phase(progress: list[dict], key: str) -> str:
 
 
 def render(payloads: dict, tok: dict, template: Path | None = None) -> str:
-    html = with_shared_css((template or TEMPLATE).read_text(encoding="utf-8"))
+    html = with_shared((template or TEMPLATE).read_text(encoding="utf-8"))
     for key, value in payloads.items():
         html = html.replace(f"__PAYLOAD_{key.upper()}__", _json(value))
 

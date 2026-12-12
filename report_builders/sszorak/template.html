@@ -179,17 +179,7 @@ __SHARED_CSS__
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('data').textContent);
-const NS='http://www.w3.org/2000/svg';
-function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
-function txt(p,x,y,s,o={}){const e=mk(p,'text',Object.assign({x,y,fill:o.fill||'var(--muted)','font-size':o.size||11,
-  'font-family':'IBM Plex Mono, monospace','text-anchor':o.anchor||'middle'},o.attr||{}));e.textContent=s;return e;}
-const tip=document.getElementById('tip');
-function hook(el,html){
-  el.addEventListener('mousemove',ev=>{tip.innerHTML=html;tip.style.opacity=1;
-    const w=tip.offsetWidth;let x=ev.clientX+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;
-    tip.style.left=x+'px';tip.style.top=(ev.clientY+14)+'px';});
-  el.addEventListener('mouseleave',()=>tip.style.opacity=0);
-}
+__SHARED_JS__
 function niceStep(max){const mag=Math.pow(10,Math.floor(Math.log10(max||1)));return mag*(max/mag>5?2:max/mag>2?1:.5);}
 function legend(id,items){const el=document.getElementById(id);if(!el)return;
   el.innerHTML=items.map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('');}

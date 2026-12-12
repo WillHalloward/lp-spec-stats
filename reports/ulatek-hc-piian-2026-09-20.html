@@ -506,19 +506,26 @@ details.how li:empty,p.lede:empty{display:none}
 const D=JSON.parse(document.getElementById('data').textContent);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmtM=v=>(v/1e6).toFixed(1)+'M';
+/* Shared drawing helpers for every report page but nekzali and rouse_spawns.
+ * page.with_shared() puts this where a template's main <script> says
+ * __SHARED_JS__. A page that needs a different txt() may declare its own
+ * after it (coiled_altar does: left-aligned by default). */
+const NS='http://www.w3.org/2000/svg';
+function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function txt(p,x,y,s,o={}){const e=mk(p,'text',Object.assign({x,y,fill:o.fill||'var(--muted)','font-size':o.size||11,
+  'font-family':'IBM Plex Mono, monospace','text-anchor':o.anchor||'middle'},o.attr||{}));e.textContent=s;return e;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the tooltip: follows the pointer, flips left or up at the window's edge */
 const tip=document.getElementById('tip');
 function hook(el,html){
-  el.addEventListener('pointerenter',e=>{tip.innerHTML=html;tip.style.opacity=1;});
-  el.addEventListener('pointermove',e=>{
-    const w=tip.offsetWidth,h=tip.offsetHeight;
-    tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';
-    tip.style.top=Math.max(8,e.clientY-h-12)+'px';});
+  el.addEventListener('pointermove',ev=>{tip.innerHTML=html;tip.style.opacity=1;
+    const w=tip.offsetWidth;let x=ev.clientX+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;
+    const hh=tip.offsetHeight;let y=ev.clientY+14;if(y+hh>innerHeight-8)y=Math.max(8,ev.clientY-hh-14);
+    tip.style.left=x+'px';tip.style.top=y+'px';});
   el.addEventListener('pointerleave',()=>tip.style.opacity=0);
 }
 /* one hue per heart window, shared by every chart that colours by window */
 const WCOL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
-const NS='http://www.w3.org/2000/svg';
-function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
 function txt(p,x,y,s,o={}){const e=mk(p,'text',Object.assign({x,y,fill:o.fill||'var(--muted)','font-size':o.size||11,
   'font-family':o.mono===false?'Barlow Condensed, sans-serif':'IBM Plex Mono, monospace','text-anchor':o.anchor||'start',
   'font-weight':o.weight||400},o.extra||{}));e.textContent=s;return e;}

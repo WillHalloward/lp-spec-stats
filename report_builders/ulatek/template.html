@@ -339,19 +339,9 @@ details.how li:empty,p.lede:empty{display:none}
 const D=JSON.parse(document.getElementById('data').textContent);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmtM=v=>(v/1e6).toFixed(1)+'M';
-const tip=document.getElementById('tip');
-function hook(el,html){
-  el.addEventListener('pointerenter',e=>{tip.innerHTML=html;tip.style.opacity=1;});
-  el.addEventListener('pointermove',e=>{
-    const w=tip.offsetWidth,h=tip.offsetHeight;
-    tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';
-    tip.style.top=Math.max(8,e.clientY-h-12)+'px';});
-  el.addEventListener('pointerleave',()=>tip.style.opacity=0);
-}
+__SHARED_JS__
 /* one hue per heart window, shared by every chart that colours by window */
 const WCOL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
-const NS='http://www.w3.org/2000/svg';
-function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
 function txt(p,x,y,s,o={}){const e=mk(p,'text',Object.assign({x,y,fill:o.fill||'var(--muted)','font-size':o.size||11,
   'font-family':o.mono===false?'Barlow Condensed, sans-serif':'IBM Plex Mono, monospace','text-anchor':o.anchor||'start',
   'font-weight':o.weight||400},o.extra||{}));e.textContent=s;return e;}

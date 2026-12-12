@@ -8,7 +8,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from ..page import with_shared_css
+from ..page import with_shared
 from . import spells as S
 from .analyze import Analysis
 
@@ -358,7 +358,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
 
 def render(d: dict, tok: dict) -> str:
     src = TEMPLATE.read_text(encoding="utf-8")
-    src = with_shared_css(src)
+    src = with_shared(src)
 
     def sub(m):
         key = m.group(1)

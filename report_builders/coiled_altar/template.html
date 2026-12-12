@@ -362,17 +362,7 @@ const VW=JSON.parse(document.getElementById('veilw').textContent);
 const M=JSON.parse(document.getElementById('mit').textContent);
 const SO=JSON.parse(document.getElementById('souls').textContent);
 
-const tip=document.getElementById('tip');
-function hook(el,html){
-  el.addEventListener('pointerenter',()=>{tip.innerHTML=html;tip.style.opacity=1;});
-  el.addEventListener('pointermove',e=>{
-    const w=tip.offsetWidth,h=tip.offsetHeight;
-    tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';
-    tip.style.top=Math.max(8,e.clientY-h-12)+'px';});
-  el.addEventListener('pointerleave',()=>tip.style.opacity=0);
-}
-const NS='http://www.w3.org/2000/svg';
-function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+__SHARED_JS__
 function txt(p,x,y,s,o){o=o||{};const e=mk(p,'text',Object.assign({x:x,y:y,fill:o.fill||'var(--muted)',
   'font-size':o.size||11,'font-family':'IBM Plex Mono, monospace','text-anchor':o.anchor||'start',
   'font-weight':o.weight||400},o.extra||{}));e.textContent=s;return e;}
