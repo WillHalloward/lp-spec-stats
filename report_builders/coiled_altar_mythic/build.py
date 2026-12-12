@@ -44,9 +44,9 @@ def _with_severs(tok: dict, d: dict) -> dict:
     return {**tok, "_severs": len(d["orbs"]["severs"])}
 
 
-def since(tok: dict, args) -> str:
+def since(tok: dict, args, date: str) -> str:
     """Verdict and the strip against the previous night of this team (recipes.json)."""
-    prev = previous_recipe("coiled_altar_mythic", args.report)
+    prev = previous_recipe("coiled_altar_mythic", date, args.team)
     if not prev:
         return ""
     code, date, _ = prev
@@ -91,7 +91,7 @@ def main() -> None:
     date = args.date or start.strftime("%Y-%m-%d")
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, d, date_long=date_long, night_title=args.night)
-    tok["since"] = since(_with_severs(tok, d), args)
+    tok["since"] = since(_with_severs(tok, d), args, date)
     page = render(d, tok)
     page = with_pull_links(page, args.report, {n: f for f, n in a.num.items()})
 

@@ -48,22 +48,25 @@ class Metric:
         return -g if self.better == "lower" else g
 
 
-def previous_recipe(builder: str, report: str) -> tuple[str, str, list[str]] | None:
-    """(report code, date, build args) of the night before `report` in the same series:
-    same builder, team and difficulty, the latest earlier date."""
+def previous_recipe(builder: str, date: str, team: str | None,
+                    difficulty: int | str | None = None) -> tuple[str, str, list[str]] | None:
+    """(report code, date, build args) of the night before `date` in the same
+    series: same builder and team (and difficulty, where both name one), the
+    latest earlier date in recipes.json. Keyed on this night's own arguments,
+    so a new night finds its predecessor before its own recipe row exists."""
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))
 
     def arg(r, k):
         a = r.get("args") or []
         return a[a.index(k) + 1] if k in a else None
 
-    mine = next((r for r in recipes.values() if r.get("builder") == builder and arg(r, "--report") == report), None)
-    if not mine or not arg(mine, "--date"):
-        return None
-    key = (arg(mine, "--team"), arg(mine, "--difficulty"))
+    def same_diff(r):
+        d = arg(r, "--difficulty")
+        return d is None or difficulty is None or str(d) == str(difficulty)
+
     earlier = [r for r in recipes.values()
-               if r.get("builder") == builder and (arg(r, "--team"), arg(r, "--difficulty")) == key
-               and (arg(r, "--date") or "") < arg(mine, "--date")]
+               if r.get("builder") == builder and arg(r, "--team") == team and same_diff(r)
+               and arg(r, "--date") and arg(r, "--date") < date]
     if not earlier:
         return None
     r = max(earlier, key=lambda r: arg(r, "--date"))

@@ -84,7 +84,8 @@ class Analysis(Heroic):
         return out
 
     def alive(self, fid, p, sec) -> bool:
-        return not any(a <= sec < b for a, b in self.dead_spans.get((fid, p), []))
+        """In the pull (not sat out) and not dead at `sec`."""
+        return self.in_pull(fid, p) and not any(a <= sec < b for a, b in self.dead_spans.get((fid, p), []))
 
     def n_alive(self, fid, sec) -> int:
         return sum(self.alive(fid, p, sec) for p in self.players)

@@ -360,7 +360,7 @@ class Analysis(_Base):
                         "by_pull": by_pull_player[n],
                     }
                 )
-            rows.sort(key=lambda r: -(r["index"] or 0))
+            rows.sort(key=lambda r: (-(r["index"] or 0), r.get("name", "")))
             tot_t = sum(r["ticks"] for r in per_pull)
             tot_a = sum(r["alive_min"] for r in per_pull)
             out[ph] = {
@@ -483,7 +483,7 @@ class Analysis(_Base):
             for n, P in players.items() if n in self.roster() and (P["avoid"] or P["run"])
         ]
         # by avoidable damage per pull: tick sizes differ with absorbs and stacks
-        rows.sort(key=lambda r: -(r["avoid_dmg"] / r["pulls"] if r["pulls"] else 0))
+        rows.sort(key=lambda r: (-(r["avoid_dmg"] / r["pulls"] if r["pulls"] else 0), r.get("name", "")))
         return {"players": rows, "pulls": pulls,
                 "avoid": sum(r["avoid"] for r in rows), "run": sum(r["run"] for r in rows),
                 "avoid_dmg": sum(r["avoid_dmg"] for r in rows),
@@ -951,7 +951,7 @@ class Analysis(_Base):
                     "by_pull": {str(k2): v for k2, v in sorted(by_pull[n].items())},
                 }
             )
-        rows.sort(key=lambda r: -(r["green"] + r["purple"]))
+        rows.sort(key=lambda r: (-(r["green"] + r["purple"]), r.get("name", "")))
         return {"carriers": rows, "explosions": explosions, "severs": severs}
 
     # ---- Guillotine -----------------------------------------------------
@@ -1163,7 +1163,7 @@ class Analysis(_Base):
             {"name": n, "role": self.role(n), "cls": (self.roster().get(n) or {}).get("class", ""), **dict(c)}
             for n, c in per_player.items()
         ]
-        rows.sort(key=lambda r: -r["total"])
+        rows.sort(key=lambda r: (-r["total"], r.get("name", "")))
         team_of = {n: k for k, L in ((self.plan or {}).get("guillotine") or {}).items() for n in L}
 
         def table(rows_by_name: dict[str, dict], stage: str) -> list[dict] | None:
@@ -1247,7 +1247,7 @@ class Analysis(_Base):
              "total": sum(c.values())}
             for n, c in caught.items()
         ]
-        hit_rows.sort(key=lambda r: -r["total"])
+        hit_rows.sort(key=lambda r: (-r["total"], r.get("name", "")))
         return {"deaths": rows, "caught": hit_rows}
 
     # ---- Gloombomb and the souls ---------------------------------------
@@ -1827,7 +1827,7 @@ class Analysis(_Base):
                     "pulls": per_pull[n],
                 }
             )
-        players.sort(key=lambda r: -r["damage"])
+        players.sort(key=lambda r: (-r["damage"], r["name"]))
 
         # Best theoretical: every damage dealer's best intermission stacked into
         # one, with no fragment getting through. Regen is a fixed 2% a second,
