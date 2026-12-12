@@ -24,6 +24,19 @@ dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:6
 #t-wipes td.l:nth-child(5){min-width:260px}
 #t-wipes td.l:nth-child(4) span{display:inline-block;max-width:170px}
 #t-wipes td.l:nth-child(7){white-space:nowrap}
+/* verdict + since last night (report_builders/night_compare.py) */.since{margin:22px 0 8px}
+.since .verdict{margin:0 0 10px}
+.since-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.since-lab{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);align-self:center;margin-right:4px}
+.since-chip{border:1px solid var(--rule);padding:6px 10px;display:flex;flex-direction:column;gap:2px;flex:1 1 130px}
+.since-chip .lab{font-size:11px;color:var(--muted)}
+.since-chip .v{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2)}
+.since-chip .v b{color:var(--ink)}
+.since-chip i{font-style:normal}
+.since-chip.up i{color:#2f9e6b}.since-chip.down i{color:var(--crit,#d24b4b)}.since-chip.flat i{color:var(--muted)}
+.since-chip.up{border-left:3px solid #2f9e6b}.since-chip.down{border-left:3px solid var(--crit,#d24b4b)}
+.since-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 dl.defs dt{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink);padding-top:3px;white-space:nowrap}
 dl.defs dd{margin:0;color:var(--ink-2)}
 details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
@@ -50,6 +63,7 @@ details.how p{max-width:78ch;font-size:14px;color:var(--ink-2)}
   <div class="tile"><span class="lab">Fragments missed in the intermission</span><span class="n">{{int_missed}}<small> / {{int_fragments}}</small></span><span class="muted">over {{int_clean}} intermissions; each healed Zul&rsquo;jan 10%</span></div>
   <div class="tile"><span class="lab">Axe ticks per minute alive</span><span class="n">{{ax1_per_min}}<small> P1</small></span><span class="muted">{{ax2_per_min}} in P2</span></div>
 </div>
+{{since}}
 
 <nav class="tabs" id="tabs">
   <button data-t="overview">The night</button><button data-t="stage-one">Stage one</button><button data-t="stage-two">Stage two</button><button data-t="intermission">Intermission</button><button data-t="stage-three">Stage three</button>

@@ -19,9 +19,47 @@ from report_builders.twin_fangs.build import SITE, standalone
 from .analyze import Analysis
 from .render import payload, render, tokens
 from ..pull_links import with_pull_links
+from ..night_compare import Metric, previous_recipe, since_html
 
 REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "reports"
+
+
+def _rates(tok: dict) -> dict:
+    n = tok["counted"] or 0
+    num = lambda k: float(tok[k]) if str(tok[k]).replace(".", "", 1).isdigit() else None
+    return {
+        "best": num("best_pct"),
+        "p2": 100 * tok["reached_p2"] / n if n else None,
+        "p3": 100 * tok["reached_p3"] / n if n else None,
+        "expl": tok["explosions"] / n if n else None,
+        "frag": 100 * tok["int_missed"] / tok["int_fragments"] if tok["int_fragments"] else None,
+        "veil": 100 * tok["veils_broken_all"] / tok["veils_all"] if tok["veils_all"] else None,
+        "ax": num("ax1_per_min"),
+    }
+
+
+def since(tok: dict, args) -> str:
+    """Verdict and the strip against the previous night of this team (recipes.json)."""
+    prev = previous_recipe("coiled_altar_mythic", args.report)
+    if not prev:
+        return ""
+    code, date = prev
+    pa = Analysis(code, None, args.difficulty)
+    pt = tokens(pa, payload(pa), date_long="", night_title="")
+    c, p = _rates(tok), _rates(pt)
+    head = (f"The kill, on pull {tok['best_pull']}." if tok["outcome"] == "the kill"
+            else f"Best pull <b>{tok['best_pct']}%</b>, into {tok['best_phase']}.")
+    return since_html([
+        # label, previous, this night, better, unit, digits, no-change floor, a big swing
+        Metric("Best pull", p["best"], None if tok["outcome"] == "the kill" else c["best"], "lower", "%", 1, 0.5, 10),
+        Metric("Pulls into stage two", p["p2"], c["p2"], "higher", "%", 0, 3, 20),
+        Metric("Pulls into stage three", p["p3"], c["p3"], "higher", "%", 0, 3, 20),
+        Metric("Purple explosions a pull", p["expl"], c["expl"], "lower", "", 1, 0.1, 0.5),
+        Metric("Shields broken", p["veil"], c["veil"], "higher", "%", 0, 3, 20),
+        Metric("Fragments missed", p["frag"], c["frag"], "lower", "%", 0, 2, 10),
+        Metric("Axe ticks a minute, P1", p["ax"], c["ax"], "lower", "", 1, 0.2, 1.5),
+    ], date, head)
 
 
 def main() -> None:
@@ -47,6 +85,7 @@ def main() -> None:
     date = args.date or start.strftime("%Y-%m-%d")
     date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
     tok = tokens(a, d, date_long=date_long, night_title=args.night)
+    tok["since"] = since(tok, args)
     page = render(d, tok)
     page = with_pull_links(page, args.report, {n: f for f, n in a.num.items()})
 
