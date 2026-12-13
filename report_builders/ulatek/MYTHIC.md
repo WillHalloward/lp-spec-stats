@@ -377,6 +377,25 @@ until 7 Dec, so it was fixed before this log.
   Warden lives too long: a damage / people-alive failure, not a tether one.
   Don't score its snaps.
 
+### Stage Two eggs, from the 13 Dec log
+
+- Plan: small eggs (stage-one rules: break the shell, pick up, no carrier
+  within 3 yd of another) go to the cauldron at the centre of each side
+  platform, dropped as a group; then the other corridor's eggs. The big egg
+  (Doomscale Egg) is for the healers, once the small eggs are cleared.
+- **Rancid Yolk (1312150) is not a cauldron marker.** The tooltip puts it on
+  every Noxious Shell removal; the log agrees (every drop by a living carrier
+  has it: 423 in stage one, 26 in stage two). A cauldron drop has to be
+  told by where the carrier stood. No enemy-side buff/debuff was found that
+  marks an egg going in.
+- Four Doomscale Eggs begin **Hatching Doom** (1306862) the moment Stage Two
+  starts (~174s): a 90s cast, so at ~264s each one still there hatches into a
+  Ravenous Doomscale (Dread Roar). `stage_two()` keys off that begincast.
+- **Defect: Weakened** (1303410) turns one into a Weakened Doomscale (pull 30:
+  259s, then only 3 Hatching Doom casts landed; pull 24: 247s, 2 landed). What
+  triggers it is not yet known.
+- Small-egg carries start ~225–245s, after both Wardens die (222–230s).
+
 ## Nerf / hotfix timeline (Mythic-relevant)
 
 From Blizzard's own hotfix posts (news/24296142, 24307310, 24315749). ✔ = the
