@@ -1,0 +1,37 @@
+{
+  "_note": "Piian's Mid-Pressure, Ula'tek Mythic, 13 Dec. Carried over from 10 Dec (no new raid-frame screenshot): both Coils are carriers / non-carriers, carriers take the first slam (west on the second Coils), everyone else the second. Wuschle in for Molyn, assumed in Molyn's group 1 slot. Groups are kept for the record only. Laradendusk tanks the tail (flex).",
+  "groups": {
+    "1": [
+      "Vesemirr",
+      "Aelyssar",
+      "Niydra",
+      "Piiaan",
+      "Wuschle"
+    ],
+    "2": [
+      "Laradendusk",
+      "Atheniás",
+      "Huibalast",
+      "Indris",
+      "Valanarr"
+    ],
+    "3": [
+      "Alfi",
+      "Mattiseppo",
+      "Twilightnil",
+      "Шамшыммыч",
+      "Morphinetime"
+    ],
+    "4": [
+      "Backtospawn",
+      "Iylenvur",
+      "Preng",
+      "Taranus",
+      "Aeonara"
+    ]
+  },
+  "flex": [
+    "Laradendusk"
+  ],
+  "coils2": "carriers"
+}
