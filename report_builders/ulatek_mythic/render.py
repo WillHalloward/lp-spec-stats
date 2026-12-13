@@ -534,6 +534,48 @@ def tables(a: Analysis, d: dict) -> dict:
     else:
         T["tethers"] = T["tether_players"] = None
 
+    # ---------- Stage Two: Wardens ----------
+    wd = [p for p in d["wardens"]["pulls"] if any(w["gest"] for w in p["wardens"])]
+    if d["sides"]["planned"] and wd:
+        def side_w(p, sd):
+            return next((w for w in p["wardens"] if w["side"] == sd), None)
+
+        def died_cell(p, w):
+            if not w:
+                return "–"
+            late = [g for g in w["gest"][1:] if w["died"] is None or g["t"] <= w["died"]]
+            bad = any(g["clutches"] for g in late)
+            if w["died"] is None:
+                return {"v": "alive", "h": 0.7 if bad else 0, "k": "bad",
+                        "t": f"still alive at the wipe, {p['cut']:.0f}s into stage two"}
+            if late:
+                g = late[0]
+                return {"v": f"{w['died']:.1f}", "h": 0.7 if bad else 0, "k": "bad",
+                        "t": f"died {w['died'] - g['t']:.1f}s after its second Writhing Gestation ({g['t']:.1f}s), "
+                             f"which made {g['clutches']} Clutch{'es' if g['clutches'] != 1 else ''}"}
+            return f"{w['died']:.1f}"
+
+        def clutch_cell(w):
+            if not w or not w["gest"]:
+                return "–"
+            v = " + ".join(str(g["clutches"]) for g in w["gest"])
+            tot = sum(g["clutches"] for g in w["gest"])
+            return {"v": v, "h": round(min(1.0, tot / 8), 2) if tot else 0, "k": "bad",
+                    "t": "; ".join(f"Gestation at {g['t']:.1f}s: {g['clutches']}" for g in w["gest"])} if tot else v
+
+        rows = []
+        for p in wd:
+            L, R = side_w(p, "L"), side_w(p, "R")
+            mal = sum(w["malice"] for w in p["wardens"])
+            thr = sum(w["malice_through"] for w in p["wardens"])
+            rows.append([p["pull"], died_cell(p, L), clutch_cell(L), died_cell(p, R), clutch_cell(R),
+                         _heat(sum(w["fangs2"] for w in p["wardens"]), 1),
+                         f"{mal}" if mal else "·", _heat(thr, 2)])
+        T["wardens"] = {"cols": ["Pull", "Left: died (s)", "Left: Clutches", "Right: died (s)", "Right: Clutches",
+                                 "Second Fangs", "Malice cast", "Malice went through"], "rows": rows}
+    else:
+        T["wardens"] = None
+
     return T
 
 
@@ -565,6 +607,36 @@ def _tether_tokens(d: dict) -> dict:
         "teth_cut": (f" Pull{'s' if len(cut) > 1 else ''} {ls(cut)} wiped mid-round: "
                      "only the snaps before the wipe are counted, and the round isn&rsquo;t in the lede." if cut else ""),
         "teth_early": (f" Pull{'s' if len(tr['early']) > 1 else ''} {ls(tr['early'])} wiped before the tethers." if tr["early"] else ""),
+    }
+
+
+def _warden_tokens(d: dict) -> dict:
+    wd = [p for p in d["wardens"]["pulls"] if any(w["gest"] for w in p["wardens"])]
+    ls = lambda v: ", ".join(map(str, v[:-1])) + " and " + str(v[-1]) if len(v) > 1 else str(v[0])
+    cl = {sd: sum(g["clutches"] for p in wd for w in p["wardens"] if w["side"] == sd for g in w["gest"]) for sd in "LR"}
+    first = sum(g["clutches"] for p in wd for w in p["wardens"] for g in w["gest"][:1])
+    second = [(p["pull"], g["clutches"], None if w["died"] is None else w["died"] - g["t"])
+              for p in wd for w in p["wardens"] for g in w["gest"][1:2] if g["clutches"]]
+    med = {sd: _med([w["died"] for p in wd for w in p["wardens"] if w["side"] == sd and w["died"] is not None]) for sd in "LR"}
+    mal = sum(w["malice"] for p in wd for w in p["wardens"])
+    thr = sum(w["malice_through"] for p in wd for w in p["wardens"])
+    tot = cl["L"] + cl["R"]
+    from_ = (f"all from the right Warden" if not cl["L"] else f"all from the left Warden" if not cl["R"]
+             else f"{cl['R']} from the right Warden, {cl['L']} from the left")
+    lede = (f"<b>{tot} Clutch{'es' if tot != 1 else ''}</b> in {len(wd)} pulls, {from_}: {first} from first "
+            f"Gestations, {tot - first} from second ones" if wd else "No Warden got a Writhing Gestation off before a wipe")
+    if second:
+        lede += (", which a Warden outlived on pull" + ("s " if len(second) > 1 else " ")
+                 + ls([f"{n} ({'still alive' if x is None else f'by {x:.1f}s'}, {c})" for n, c, x in second]))
+    lede += "."
+    early = [p["pull"] for p in d["wardens"]["pulls"] if not any(w["gest"] for w in p["wardens"])]
+    return {
+        "ward_lede": lede,
+        "ward_med": (f"Median kill: left {med['L']:.1f}s, right {med['R']:.1f}s into stage two. "
+                     if med["L"] is not None and med["R"] is not None else ""),
+        "ward_malice": f"Malice went through {thr} time{'s' if thr != 1 else ''} out of {mal}." if mal else "",
+        "ward_early": (f" Pull{'s' if len(early) > 1 else ''} {ls(early)} wiped before the first Gestation and "
+                       f"{'aren&rsquo;t' if len(early) > 1 else 'isn&rsquo;t'} here." if early else ""),
     }
 
 
@@ -643,6 +715,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "s2_side_at": f"{S.S2_SIDE_AT:.0f}",
         **_side_tokens(d),
         **_tether_tokens(d),
+        **_warden_tokens(d),
         "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
                          if d["map"]["unplaced"] else ""),
     }

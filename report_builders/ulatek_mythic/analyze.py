@@ -882,6 +882,62 @@ class Analysis(Heroic):
                            "tethered": sorted(first), "fangs_at": round(on[0][0] - s2, 1)})
         return {"rounds": rounds, "early": early}
 
+    @cached_property
+    def wardens(self) -> dict:
+        """Per Stage Two pull: each Doomscale Warden's side and death, its Writhing
+        Gestations (the Warden's cast, and the Clutches that show up with it),
+        whether it got a second Grasping Fangs off, and its Malice casts that
+        went through (a completed cast; a kicked one only has its begincast)."""
+        name = lambda i: self.actors.get(i, {}).get("name")
+        ec = self.all("s2_enemy_casts", "Casts", hostility="Enemies")
+        deaths = self.all("enemy_deaths", "Deaths", hostility="Enemies")
+        hits = self.all("warden_hits", "DamageDone", resources=True)
+        out = []
+        for fid in self.ids:
+            s2 = self.stage_two(fid)
+            if s2 is None or (self.wipe[fid] is not None and self.wipe[fid] < s2):
+                continue
+            cut = self.cut(fid)
+            ws = defaultdict(lambda: {"gest": [], "fangs": [], "malice": 0, "malice_through": 0, "xs": []})
+            clutch_at = []
+            for e in ec:
+                if e["fight"] != fid or self.t(e) < s2 - 3:
+                    continue
+                src, t, ab = name(e.get("sourceID")), self.t(e), e["abilityGameID"]
+                if src == S.CLUTCH and e["type"] == "cast" and t <= cut:
+                    clutch_at.append(t)
+                if src != S.WARDEN:
+                    continue
+                w = ws[e.get("sourceInstance", 1)]
+                if e["type"] == "cast" and ab in S.WARDEN_GESTATION_IDS:
+                    w["gest"].append(t)
+                elif e["type"] == "cast" and ab == S.FANGS_CAST:
+                    w["fangs"].append(t)
+                elif ab == S.MALICE and t <= cut:
+                    w["malice"] += e["type"] == "begincast"
+                    w["malice_through"] += e["type"] == "cast"
+            for e in hits:
+                if e["fight"] == fid and name(e.get("targetID")) == S.WARDEN and e.get("resourceActor") == 2 \
+                        and e.get("x") is not None and self.t(e) >= s2:
+                    ws[e.get("targetInstance", 1)]["xs"].append(self._xy(e)[0])
+            for e in deaths:
+                if e["fight"] == fid and name(e.get("targetID")) == S.WARDEN:
+                    ws[e.get("targetInstance", 1)]["died"] = self.t(e)
+            rows = []
+            for inst, w in sorted(ws.items()):
+                died = w.get("died")
+                dead = died is not None and died <= cut
+                x = statistics.median(w["xs"]) if w["xs"] else None
+                gest = [{"t": round(g - s2, 1),
+                         "clutches": sum(1 for c in clutch_at if g - 0.05 <= c <= g + S.CLUTCH_LAG)}
+                        for g in w["gest"] if g <= cut]
+                rows.append({"inst": inst, "side": None if x is None else "L" if x < 0 else "R",
+                             "died": round(died - s2, 1) if dead else None,
+                             "gest": gest, "fangs2": sum(1 for f in w["fangs"][1:] if f <= cut),
+                             "malice": w["malice"], "malice_through": w["malice_through"]})
+            out.append({"pull": self.pull_no[fid], "cut": round(cut - s2, 1), "wardens": rows})
+        return {"pulls": out}
+
     # ---- everything for the page ----
 
     def build(self) -> dict:
@@ -907,5 +963,5 @@ class Analysis(Heroic):
             "shells": self.shells, "waves": [{k: v for k, v in w.items() if k != "fid"} for w in self.wave_hits],
             "minutes": {p: round(self.minutes_alive(p), 2) for p in self.players},
             "soaks": self.soaks, "bubbles": self.bubbles, "wretches": self.wretches, "heart": self.heart,
-            "extras": self.extras, "map": self.egg_map, "sides": self.sides, "tethers": self.tethers,
+            "extras": self.extras, "map": self.egg_map, "sides": self.sides, "tethers": self.tethers, "wardens": self.wardens,
         }

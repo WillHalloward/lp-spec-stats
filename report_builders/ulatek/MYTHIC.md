@@ -383,6 +383,17 @@ until 7 Dec, so it was fixed before this log.
   report missed casts, not names. Small eggs: everyone carries (healers may
   skip to heal).
 
+### Wardens, from the 13 Dec log
+
+- Each Warden cycles about every 45s: Shadow Molt (~2s in), Writhing Gestation
+  (Warden cast 1302950 ~8.5s in, again ~53s), Malice (1290779) right after it,
+  Grasping Fangs (1301117) ~23s in and again ~73s if alive.
+- **Every Clutch came from the right (east) Warden**: 2 at its first Gestation
+  every pull, 2–6 more at its second when it outlived it (pull 24 by 0.3s: 6;
+  pull 30 by 0.4s: 3). The left Warden's Gestations made none. Clutches show
+  up as Blightscale Clutches casting Writhing Gestation within 0.6s of it.
+- Malice: a begincast with no cast = kicked. 1 of 19 went through.
+
 ### Stage Two eggs, from the 13 Dec log
 
 - Plan: small eggs (stage-one rules: break the shell, pick up, no carrier

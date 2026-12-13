@@ -273,7 +273,7 @@ details.how li{margin-bottom:4px}
 
 <div class="group" id="grp-p2">
 <nav class="tabs sub">
-  <button data-t="sides">Sides</button><button data-t="tethers">Tethers</button>
+  <button data-t="sides">Sides</button><button data-t="tethers">Tethers</button><button data-t="wardens">Wardens</button>
 </nav>
 <div class="panel" id="tab-sides">
 <h2 class="phase-h">Stage two</h2>
@@ -300,6 +300,16 @@ details.how li{margin-bottom:4px}
   <div class="tblwrap"><table data-t="tether_players"></table></div>
 </section>
 </div>
+<div class="panel" id="tab-wardens">
+<h2 class="phase-h">Stage two</h2>
+<section>
+  <div class="head"><h2>The Wardens: kill time, Clutches, Malice</h2>
+  <p class="lede">{{ward_lede}} {{ward_med}}{{ward_malice}}</p>
+  <dl class="defs"><dt>died (s)</dt><dd>seconds into stage two. Red: it outlived its second Writhing Gestation (about 53s) and that Gestation made Clutches. &ldquo;alive&rdquo;: still up at the wipe</dd><dt>Clutches</dt><dd>eggs Writhing Gestation turned into Blightscale Clutches, per Gestation: 2 + 4 is two from the first, four from the second</dd><dt>Second Fangs</dt><dd>a Warden lived long enough to cast Grasping Fangs again (about 73s)</dd><dt>Malice went through</dt><dd>a Malice cast that finished; the rest were kicked</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Warden runs the same cycle about every 45s: Shadow Molt, then Writhing Gestation about 8s in (and again about 53s in), Malice right after it, and Grasping Fangs about 23s in (again about 73s in).</li><li>Clutches are counted as the Blightscale Clutches that cast Writhing Gestation within 0.6s of their Warden&rsquo;s cast.</li><li>A Warden&rsquo;s side is where it took its hits: left is west, as on the Sides tab.</li><li>A Malice cast with a start and no finish was interrupted. Only casts before the wipe count.{{ward_early}}</li></ul></details></div>
+  <div class="tblwrap"><table data-t="wardens"></table></div>
+</section>
+</div>
 </div>
 
 <footer>Built from Warcraft Logs report {{report}}.</footer>
@@ -308,6 +318,7 @@ details.how li{margin-bottom:4px}
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('payload').textContent);
+if(!D.T.wardens){document.querySelector('#grp-p2 [data-t="wardens"]')?.remove();document.getElementById('tab-wardens')?.remove();}
 if(!D.T.tethers){document.querySelector('#grp-p2 [data-t="tethers"]')?.remove();document.getElementById('tab-tethers')?.remove();}
 if(!D.T.s2_sides){document.querySelector('#tabs [data-g="p2"]')?.remove();document.getElementById('grp-p2')?.remove();}
 function cellHTML(c){
