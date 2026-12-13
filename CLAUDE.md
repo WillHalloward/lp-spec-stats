@@ -204,8 +204,8 @@ should write `·` and `–` themselves. A cell with markup in it is left alone.
   `frontend/`.
 - `serve.py`'s static mount at `/` swallows unknown paths — when adding a new
   API route, name it under `/api/...` so it isn't shadowed.
-- `_unwrap_player_details` in `enrich_wcl_auto.py` and a mirror in
-  `wcl_synthesis._unwrap` exist because WCL inconsistently nests
+- `_unwrap_player_details` in `enrich_wcl_auto.py` and the inline unwrap in
+  `wcl_synthesis._synthesize_signups_from_player_details` exist because WCL inconsistently nests
   `playerDetails` under `{data: {playerDetails: {...}}}`. If you touch
   player-details handling, unwrap defensively.
 - Boss attempt counts (`MIN_ATTEMPTS = 50`, now in `wcl_synthesis.py`) and roster size filters

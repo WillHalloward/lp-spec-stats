@@ -372,7 +372,7 @@ until 7 Dec, so it was fixed before this log.
   the group's first, the 6s tick lands too, at full stacks (~700k). A snap
   more than 4s after the group's last starts a new debuff (3 more ticks).
 - Team plan (Piian's Mid-Pressure): snap in two groups as tightly as possible,
-  1/5 at first, then 2/4 (from pull 21 on 13 Dec, by the log).
+  1/5 at first, then 2/4 (by pull 17 on 13 Dec; 3 and 9 were 1/5).
 - A **second** Grasping Fangs (e.g. 247s on 13 Dec pull 3) only comes when a
   Warden lives too long: a damage / people-alive failure, not a tether one.
   Don't score its snaps.
