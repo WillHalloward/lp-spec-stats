@@ -817,6 +817,71 @@ class Analysis(Heroic):
                 rows.append({"pull": n, "player": p, "side": side, "x": x, "planned": planned})
         return {"planned": bool(want), "pulls": scored, "short": short, "cells": rows}
 
+    def tether_plan(self, n) -> list[int] | None:
+        """The planned split ([2, 4]) for pull n, from the plan's "tethers" ranges."""
+        for r in self.plan.get("tethers", []):
+            a_, _, b_ = str(r["pulls"]).partition("-")
+            if int(a_) <= n <= int(b_ or a_):
+                return r["split"]
+        return None
+
+    @cached_property
+    def tethers(self) -> dict:
+        """The first Grasping Fangs of every Stage Two pull: each tether's snap, the
+        Blight Vein debuffs the snaps made and their ticks. A snap starts a new
+        debuff once the last one ran out (VEIN_DUR after its latest snap); the
+        ticks run every VEIN_TICK from a debuff's first snap until it ends. A
+        second Grasping Fangs (a Warden left alive too long) isn't scored, and
+        nothing after the wipe is."""
+        fangs = defaultdict(list)
+        for e in self.all("fangs", "Debuffs", ability=S.GRASPING_FANGS):
+            p = self.player_of(e.get("targetID"))
+            if p and e["type"] in ("applydebuff", "removedebuff"):
+                fangs[e["fight"]].append((self.t(e), e["type"], p))
+        vein = defaultdict(list)
+        for e in self.all("vein_dmg", "DamageTaken", ability=S.BLIGHT_VEIN_DMG):
+            vein[e["fight"]].append((self.t(e), e.get("amount", 0) + e.get("absorbed", 0)))
+        rounds, early = [], []
+        for fid in self.ids:
+            s2 = self.stage_two(fid)
+            if s2 is None or (self.wipe[fid] is not None and self.wipe[fid] < s2):
+                continue
+            n, cut = self.pull_no[fid], self.cut(fid)
+            ev = sorted(fangs.get(fid, []))
+            on = [(t, p) for t, k, p in ev if k == "applydebuff"]
+            if not on or on[0][0] > cut:
+                early.append(n)
+                continue
+            first = {p: t for t, p in on if t <= on[0][0] + S.FANGS_WINDOW}
+            snaps, unsnapped = [], []
+            for p, t_on in sorted(first.items(), key=lambda x: x[1]):
+                off = next((t for t, k, q in ev if q == p and k == "removedebuff" and t > t_on), None)
+                if off is None or off > cut + 0.05:
+                    unsnapped.append(p)
+                    continue
+                died = any(abs(d - off) <= S.TETHER_DEATH for d, _ in self.dead_spans.get((fid, p), []))
+                snaps.append({"player": p, "t": round(off, 2), "died": died})
+            snaps.sort(key=lambda x: x["t"])
+            debuffs = []
+            for sn in snaps:
+                if debuffs and sn["t"] <= debuffs[-1]["snaps"][-1]["t"] + S.VEIN_DUR:
+                    debuffs[-1]["snaps"].append(sn)
+                else:
+                    debuffs.append({"snaps": [sn]})
+            for db in debuffs:
+                s0, last = db["snaps"][0]["t"], db["snaps"][-1]["t"]
+                end = last + S.VEIN_DUR
+                db["start"], db["spread"] = s0, round(last - s0, 2)
+                db["ticks"] = sum(1 for k in range(20) if s0 + k * S.VEIN_TICK <= end + 0.05)
+                db["late"] = [x["player"] for x in db["snaps"] if x["t"] - s0 >= S.VEIN_TICK - 0.05]
+                db["damage"] = sum(a_ for t, a_ in vein.get(fid, []) if s0 - 0.3 <= t <= min(end, cut) + 0.3)
+                db["cut_short"] = end > cut
+                for x in db["snaps"]:
+                    x["delay"] = round(x["t"] - s0, 2)
+            rounds.append({"pull": n, "plan": self.tether_plan(n), "debuffs": debuffs, "unsnapped": unsnapped,
+                           "tethered": sorted(first), "fangs_at": round(on[0][0] - s2, 1)})
+        return {"rounds": rounds, "early": early}
+
     # ---- everything for the page ----
 
     def build(self) -> dict:
@@ -842,5 +907,5 @@ class Analysis(Heroic):
             "shells": self.shells, "waves": [{k: v for k, v in w.items() if k != "fid"} for w in self.wave_hits],
             "minutes": {p: round(self.minutes_alive(p), 2) for p in self.players},
             "soaks": self.soaks, "bubbles": self.bubbles, "wretches": self.wretches, "heart": self.heart,
-            "extras": self.extras, "map": self.egg_map, "sides": self.sides,
+            "extras": self.extras, "map": self.egg_map, "sides": self.sides, "tethers": self.tethers,
         }

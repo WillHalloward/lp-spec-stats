@@ -273,7 +273,7 @@ details.how li{margin-bottom:4px}
 
 <div class="group" id="grp-p2">
 <nav class="tabs sub">
-  <button data-t="sides">Sides</button>
+  <button data-t="sides">Sides</button><button data-t="tethers">Tethers</button>
 </nav>
 <div class="panel" id="tab-sides">
 <h2 class="phase-h">Stage two</h2>
@@ -285,6 +285,21 @@ details.how li{margin-bottom:4px}
   <div class="tblwrap"><table data-t="s2_sides"></table></div>
 </section>
 </div>
+<div class="panel" id="tab-tethers">
+<h2 class="phase-h">Stage two</h2>
+<section>
+  <div class="head"><h2>Tethers: how close the snaps were</h2>
+  <p class="lede">{{teth_lede}}</p>
+  <dl class="defs"><dt>Plan / Played</dt><dd>snaps per Blight Vein debuff, in order: 2/4 is two snapping together, then four</dd><dt>Spread (s)</dt><dd>first to last snap of each debuff. Under 2.0 keeps it to three ticks</dd><dt>Ticks</dt><dd>Blight Vein ticks each debuff dealt; three is the least</dd><dt>Extra ticks</dt><dd>a snap 2s or more after its debuff&rsquo;s first: one more tick, at full stacks</dd><dt>Extra debuffs</dt><dd>more debuffs than the plan has groups. Each is three more ticks</dd><dt>Snaps, by debuff</dt><dd>who snapped, and how many seconds after their debuff&rsquo;s first snap; | starts the next debuff. Red added a tick; ✝ died tethered</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Doomscale Warden tethers three players with Grasping Fangs about 23s into stage two. A tether coming off is a snap; a tether that comes off as its player dies counts too, as the raid takes the same Blight Vein.</li><li>Blight Vein ticks on the snap and every 2s after, and lasts 4s after the latest snap. A snap inside those 4s adds a stack and keeps the debuff up, so a group 2s or more apart pays a fourth tick. A snap after it ran out starts a new debuff.</li><li>Only the first Grasping Fangs is here. A second one comes when a Warden lives too long, which is a damage problem, not a tether one.</li><li>Who snaps in which group is the raid leader&rsquo;s call, so the page doesn&rsquo;t say who was in the wrong group, only how close each group was.</li><li>Nothing after the wipe counts.{{teth_cut}}{{teth_early}}</li><li><b>Blight Vein taken</b> is the raid&rsquo;s whole Blight Vein damage from those debuffs, absorbs included.</li></ul></details></div>
+  <div class="tblwrap"><table data-t="tethers"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Tethers by player</h2>
+  <dl class="defs"><dt>Median delay (s)</dt><dd>how long after their debuff&rsquo;s first snap they snapped; 0 is first</dd><dt>Added a tick</dt><dd>snapped 2s or more after their debuff&rsquo;s first</dd><dt>Alone, off plan</dt><dd>snapped on their own when the plan had no lone snapper, or one more than it had: a debuff of their own</dd></dl></div>
+  <div class="tblwrap"><table data-t="tether_players"></table></div>
+</section>
+</div>
 </div>
 
 <footer>Built from Warcraft Logs report {{report}}.</footer>
@@ -293,6 +308,7 @@ details.how li{margin-bottom:4px}
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('payload').textContent);
+if(!D.T.tethers){document.querySelector('#grp-p2 [data-t="tethers"]')?.remove();document.getElementById('tab-tethers')?.remove();}
 if(!D.T.s2_sides){document.querySelector('#tabs [data-g="p2"]')?.remove();document.getElementById('grp-p2')?.remove();}
 function cellHTML(c){
   if(c&&typeof c==='object'&&'p' in c){

@@ -6,6 +6,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -465,6 +466,74 @@ def tables(a: Analysis, d: dict) -> dict:
     else:
         T["s2_sides"] = None
 
+    # ---------- Stage Two: tethers ----------
+    tr = d["tethers"]
+    if tr["rounds"] and any(r["plan"] for r in tr["rounds"]):
+        def tv(r):
+            plan = r["plan"]
+            sizes = [len(db["snaps"]) for db in r["debuffs"]]
+            done = not r["unsnapped"]
+            xt = sum(db["ticks"] - 3 for db in r["debuffs"])
+            xd = max(0, len(sizes) - len(plan)) if plan and done else 0
+            return sizes, done, xt, xd
+
+        def snap_txt(db):
+            out = []
+            for x in db["snaps"]:
+                nm = html.escape(x["player"])
+                if x["died"]:
+                    out.append(f"{nm} ✝" + (f" {x['delay']:.1f}" if x["delay"] else ""))
+                elif x["player"] in db["late"]:
+                    out.append(f"<b style=\"color:var(--crit)\">{nm} {x['delay']:.1f}</b>")
+                else:
+                    out.append(nm + (f" {x['delay']:.1f}" if x["delay"] else ""))
+            return ", ".join(out)
+
+        rows = []
+        for r in tr["rounds"]:
+            sizes, done, xt, xd = tv(r)
+            played = "/".join(map(str, sizes)) + ("" if done else f", then the wipe ({len(r['unsnapped'])} still tethered)")
+            rows.append([r["pull"], "/".join(map(str, r["plan"])) if r["plan"] else "–", played,
+                         " · ".join(f"{db['spread']:.1f}" if len(db["snaps"]) > 1 else "–" for db in r["debuffs"]),
+                         " · ".join(str(db["ticks"]) for db in r["debuffs"]),
+                         _heat(xt, 3), _heat(xd, 2),
+                         _big(sum(db["damage"] for db in r["debuffs"])),
+                         " | ".join(snap_txt(db) for db in r["debuffs"])])
+        T["tethers"] = {"cols": ["Pull", "Plan", "Played", "Spread (s)", "Ticks", "Extra ticks", "Extra debuffs",
+                                 "Blight Vein taken", "Snaps, by debuff"],
+                        "rows": rows, "wrapcols": [2, 8], "leftcols": [8]}
+        per = defaultdict(lambda: {"n": 0, "delays": [], "late": 0, "died": 0, "alone": 0})
+        for r in tr["rounds"]:
+            for p in r["tethered"]:
+                per[p]["n"] += 1
+            ones = sum(1 for x in (r["plan"] or []) if x == 1)
+            for i, db in enumerate(r["debuffs"]):
+                for x in db["snaps"]:
+                    q = per[x["player"]]
+                    if x["died"]:
+                        q["died"] += 1
+                        continue
+                    q["delays"].append(x["delay"])
+                    q["late"] += x["player"] in db["late"]
+                if len(db["snaps"]) == 1 and r["plan"] and not db["snaps"][0]["died"]:
+                    if ones:
+                        ones -= 1
+                    else:
+                        per[db["snaps"][0]["player"]]["alone"] += 1
+        def delay_cell(q):
+            if not q["delays"]:
+                return "–"
+            v = f"{statistics.median(q['delays']):.1f}"
+            return {"v": v, "few": f"only {len(q['delays'])} snap"} if len(q["delays"]) < 2 else v
+        T["tether_players"] = {"cols": ["Player", "Tethers", "Snapped", "Median delay (s)", "Added a tick",
+                                        "Alone, off plan", "Died tethered"],
+                               "bars": {3: "lower"},
+                               "rows": [[_who(a, p), per[p]["n"], len(per[p]["delays"]), delay_cell(per[p]),
+                                         per[p]["late"] or "·", per[p]["alone"] or "·", per[p]["died"] or "·"]
+                                        for p in order if p in per]}
+    else:
+        T["tethers"] = T["tether_players"] = None
+
     return T
 
 
@@ -478,6 +547,25 @@ WAVE_CONTEXT = {
     140: "tail waves 141s, amp",
     150: "tail waves 154s",
 }
+
+
+def _tether_tokens(d: dict) -> dict:
+    tr = d["tethers"]
+    rs = [r for r in tr["rounds"] if not r["unsnapped"] and r["plan"]]
+    xt = sum(db["ticks"] - 3 for r in rs for db in r["debuffs"])
+    xd = sum(max(0, len(r["debuffs"]) - len(r["plan"])) for r in rs if r["plan"])
+    clean = sum(1 for r in rs if r["plan"] and len(r["debuffs"]) <= len(r["plan"]) and all(db["ticks"] == 3 for db in r["debuffs"]))
+    cut = [r["pull"] for r in tr["rounds"] if r["unsnapped"]]
+    ls = lambda v: ", ".join(map(str, v[:-1])) + " and " + str(v[-1]) if len(v) > 1 else str(v[0])
+    return {
+        "teth_lede": (f"<b>{clean} of {len(rs)}</b> tether rounds were clean: no more Blight Vein debuffs than "
+                      f"planned, three ticks each. The rest cost <b>{xt} extra tick{'s' if xt != 1 else ''}</b> and "
+                      f"<b>{xd} extra debuff{'s' if xd != 1 else ''}</b>, three ticks each." if rs else
+                      "No tether round finished before a wipe."),
+        "teth_cut": (f" Pull{'s' if len(cut) > 1 else ''} {ls(cut)} wiped mid-round: "
+                     "only the snaps before the wipe are counted, and the round isn&rsquo;t in the lede." if cut else ""),
+        "teth_early": (f" Pull{'s' if len(tr['early']) > 1 else ''} {ls(tr['early'])} wiped before the tethers." if tr["early"] else ""),
+    }
 
 
 def _side_tokens(d: dict) -> dict:
@@ -554,6 +642,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),
         "s2_side_at": f"{S.S2_SIDE_AT:.0f}",
         **_side_tokens(d),
+        **_tether_tokens(d),
         "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
                          if d["map"]["unplaced"] else ""),
     }
