@@ -391,9 +391,14 @@ until 7 Dec, so it was fixed before this log.
 - Four Doomscale Eggs begin **Hatching Doom** (1306862) the moment Stage Two
   starts (~174s): a 90s cast, so at ~264s each one still there hatches into a
   Ravenous Doomscale (Dread Roar). `stage_two()` keys off that begincast.
-- **Defect: Weakened** (1303410) turns one into a Weakened Doomscale (pull 30:
-  259s, then only 3 Hatching Doom casts landed; pull 24: 247s, 2 landed). What
-  triggers it is not yet known.
+- Carrying a big egg is the **Doomscale Shell** debuff (1300312; 1300314 is
+  its damage). **Defect: Weakened** (1303410, cast by the new Weakened
+  Doomscale) means a big egg went into the cauldron: it comes 1.0s after the
+  Doomscale Shell drop (13 Dec: pulls 9, 21, 24, 30). A drop with no Defect
+  after it missed the cauldron (pull 24 Valanarr 259.1; pull 17 Morphinetime,
+  after the wipe). The carrier's spot at a Defect drop fixes that side's
+  cauldron. Planned for a healer after the small eggs are cleared; on 13 Dec
+  it was grabbed early (Aelyssar, a DPS, on pull 24).
 - Small-egg carries start ~225–245s, after both Wardens die (222–230s).
 
 ## Nerf / hotfix timeline (Mythic-relevant)
