@@ -83,3 +83,8 @@ ARENA_CX, ARENA_CY = 0, 155330
 ARENA_APOTHEM = 36
 NOXIOUS_SHELL_DMG = 1307617  # ticks about once a second on a carrier: their path while carrying
 POS_GAP = 1.5  # a position more than this far in time from any sample isn't used
+
+# ---- Stage Two ----
+NECROTIC_VAPORS = 1286835  # hits the whole raid from ~170s on: everyone's position in Stage Two
+S2_SIDE_AT = 15.0  # seconds into Stage Two at which each player's side is read
+SIDE_X = 50  # yd east or west of the centre beyond which a player is on a side platform (they stand at ~75-105)

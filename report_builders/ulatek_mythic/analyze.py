@@ -764,6 +764,59 @@ class Analysis(Heroic):
         med = lambda v: [statistics.median(x for x, _ in v), statistics.median(y for _, y in v)] if v else None
         return {k: med(v) for k, v in spots.items()}
 
+    # ---- Stage Two ----
+
+    @cached_property
+    def s2_tracks(self) -> dict:
+        """(fight, player) -> sorted [(sec, x, y)] after 165s: Necrotic Vapors, which
+        hits everyone about once a second in Stage Two, plus the stage-one tracks."""
+        tr = defaultdict(list)
+        for e in self.all("vapors_pos", "DamageTaken", ability=S.NECROTIC_VAPORS, resources=True):
+            if e.get("x") is None or e.get("resourceActor") != 2:
+                continue
+            p = self.player_of(e.get("targetID"))
+            if p:
+                tr[(e["fight"], p)].append((self.t(e), *self._xy(e)))
+        for k, v in self.tracks.items():
+            tr[k] += [s for s in v if s[0] > 165]
+        for v in tr.values():
+            v.sort()
+        return tr
+
+    @cached_property
+    def sides(self) -> dict:
+        """Each player's side S2_SIDE_AT seconds into Stage Two, on every pull that got
+        that far before the wipe, against the plan's left/right groups. Left is
+        west (-x), the same left as the stage-one relocation."""
+        plan = self.plan.get("s2_sides") or {}
+        want = {g: s for s, gs in (("L", plan.get("left", [])), ("R", plan.get("right", []))) for g in gs}
+        rows, scored, short = [], [], []
+        for fid in self.ids:
+            s2 = self.stage_two(fid)
+            if s2 is None or (self.wipe[fid] is not None and self.wipe[fid] < s2):
+                continue
+            t = s2 + S.S2_SIDE_AT
+            n = self.pull_no[fid]
+            if t > self.cut(fid):
+                short.append(n)
+                continue
+            scored.append(n)
+            for p in self.players:
+                if not self.in_pull(fid, p):
+                    continue
+                planned = want.get(self.group.get(p))
+                if not self.alive(fid, p, t):
+                    rows.append({"pull": n, "player": p, "side": "dead", "planned": planned})
+                    continue
+                v = self.s2_tracks.get((fid, p), [])
+                i = bisect_right(v, (t, 1e9, 1e9))
+                near = min((s for s in v[max(0, i - 1):i + 1] if abs(s[0] - t) <= S.POS_GAP),
+                           key=lambda s: abs(s[0] - t), default=None)
+                x = near[1] if near else None
+                side = None if x is None else "L" if x <= -S.SIDE_X else "R" if x >= S.SIDE_X else "mid"
+                rows.append({"pull": n, "player": p, "side": side, "x": x, "planned": planned})
+        return {"planned": bool(want), "pulls": scored, "short": short, "cells": rows}
+
     # ---- everything for the page ----
 
     def build(self) -> dict:
@@ -789,5 +842,5 @@ class Analysis(Heroic):
             "shells": self.shells, "waves": [{k: v for k, v in w.items() if k != "fid"} for w in self.wave_hits],
             "minutes": {p: round(self.minutes_alive(p), 2) for p in self.players},
             "soaks": self.soaks, "bubbles": self.bubbles, "wretches": self.wretches, "heart": self.heart,
-            "extras": self.extras, "map": self.egg_map,
+            "extras": self.extras, "map": self.egg_map, "sides": self.sides,
         }

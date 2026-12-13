@@ -11,7 +11,10 @@ python -m report_builders.ulatek_mythic.build ... --publish
 Subclasses the heroic `ulatek` Analysis (fetcher, roster, heart windows via
 `burn()`, `downs()`), sharing its cache under `ulatek/cache/` (Mythic keys are
 prefixed `my_`). Research, ids and the hotfix history: `../ulatek/MYTHIC.md`.
-Stage one only for now: stage two is counted as reached, nothing more.
+Stage two so far: which side each player stood on (Stage two → Sides), shown
+only when the plan has `"s2_sides": {"left": [1, 3], "right": [2, 4]}`.
+Positions there come from Necrotic Vapors (`s2_tracks`). Research for the
+next sections (tethers, eggs, big eggs): `../ulatek/MYTHIC.md`, Stage Two.
 
 Tabs: the night (pulls, deaths before the wipe), eggs (every carry and how it
 ended, the second set against the 113s wave, Vipers, the shells), waves, Coils

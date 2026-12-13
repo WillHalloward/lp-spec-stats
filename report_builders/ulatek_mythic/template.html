@@ -98,7 +98,7 @@ details.how li{margin-bottom:4px}
      section tabs. To add a phase: a top button data-g="p2", a div.group
      id="grp-p2" with its own nav.tabs.sub and panels (panel ids stay unique). -->
 <nav class="tabs" id="tabs">
-  <button data-g="night">The night</button><button data-g="p1">Stage one</button>
+  <button data-g="night">The night</button><button data-g="p1">Stage one</button><button data-g="p2">Stage two</button>
 </nav>
 
 <div class="group" id="grp-night">
@@ -271,12 +271,29 @@ details.how li{margin-bottom:4px}
 </div>
 </div>
 
+<div class="group" id="grp-p2">
+<nav class="tabs sub">
+  <button data-t="sides">Sides</button>
+</nav>
+<div class="panel" id="tab-sides">
+<h2 class="phase-h">Stage two</h2>
+<section>
+  <div class="head"><h2>Who went to which side</h2>
+  <p class="lede">{{s2_side_lede}}</p>
+  <dl class="defs"><dt>L / R</dt><dd>the side platform they stood on {{s2_side_at}}s into stage two. Left is west, the same left as stage one&rsquo;s <b>Relocated</b></dd><dt>mid</dt><dd>not on either side platform yet</dd><dt>&ndash;</dt><dd>dead by then</dd><dt>Wrong side</dt><dd>pulls on the other side from their group, or not there yet</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Stage two starts when the four Doomscale Eggs begin Hatching Doom, at about 174s.</li><li>Positions come from Necrotic Vapors, which hits everyone about once a second in stage two. The side platforms are 75&ndash;105 yards east and west of the centre; anyone more than 50 yards out counts as on one.</li><li>Only the {{s2_side_pulls}} pulls still going {{s2_side_at}}s into stage two are here.{{s2_side_short}}</li><li>The planned side is the group&rsquo;s, from the raid-frame screenshot.</li></ul></details></div>
+  <div class="tblwrap"><table data-t="s2_sides"></table></div>
+</section>
+</div>
+</div>
+
 <footer>Built from Warcraft Logs report {{report}}.</footer>
 </div>
 <script type="application/json" id="payload">__PAYLOAD__</script>
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('payload').textContent);
+if(!D.T.s2_sides){document.querySelector('#tabs [data-g="p2"]')?.remove();document.getElementById('grp-p2')?.remove();}
 function cellHTML(c){
   if(c&&typeof c==='object'&&'p' in c){
     const col=c.cls?`var(--cls-${c.cls})`:'var(--ink)';

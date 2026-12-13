@@ -422,6 +422,49 @@ def tables(a: Analysis, d: dict) -> dict:
     T["rawlings"] = {"cols": ["Pull", "Rawlings that enraged", "Acidic Expulsions cast"],
                      "rows": [[n, re_.get(n) or re_.get(str(n)) or "·", d["extras"]["expulsions"].get(n) or d["extras"]["expulsions"].get(str(n)) or "·"]
                               for n in plist if (re_.get(n) or re_.get(str(n)))]}
+    # ---------- Stage Two: sides ----------
+    sd = d["sides"]
+    if sd["planned"]:
+        SIDE = {"L": "left", "R": "right"}
+        cell_of = {(c["player"], c["pull"]): c for c in sd["cells"]}
+        plan_of = {c["player"]: c["planned"] for c in sd["cells"]}
+
+        def side_cell(p, n):
+            c = cell_of.get((p, n))
+            if not c:
+                return {"v": "out", "out": 1}
+            if c["side"] == "dead":
+                return "–"
+            if c["side"] is None:
+                return {"v": "?", "h": 0, "k": "bad", "t": "no position logged"}
+            where = f"{abs(c['x']):.0f} yd {'west' if c['x'] < 0 else 'east'}"
+            if c["side"] == "mid":
+                return {"v": "mid", "h": 0.4, "k": "bad", "t": f"not on a side yet: {where}"}
+            if c["planned"] and c["side"] != c["planned"]:
+                return {"v": SIDE[c["side"]][0].upper(), "h": 0.8, "k": "bad",
+                        "t": f"planned {SIDE[c['planned']]}, stood {SIDE[c['side']]} ({where})"}
+            return {"v": SIDE[c["side"]][0].upper(), "h": 0, "k": "bad", "t": where}
+
+        def wrong(p):
+            return sum(1 for n in sd["pulls"] if (c := cell_of.get((p, n))) and c["planned"]
+                       and c["side"] in ("L", "R", "mid") and c["side"] != c["planned"])
+
+        groups_of = lambda side: sorted({a.group[p] for p in a.group if plan_of.get(p) == side})
+        rows = []
+        for side, label in (("L", "Left (west)"), ("R", "Right (east)"), (None, "No side in the plan")):
+            ps = [p for p in order if plan_of.get(p, None) == side and any((p, n) in cell_of for n in sd["pulls"])]
+            if not ps:
+                continue
+            gs = groups_of(side) if side else []
+            rows.append({"section": [label + (f": groups {' and '.join(map(str, gs))}" if gs else ""),
+                                     "", *[""] * len(sd["pulls"]), ""]})
+            rows += [[_who(a, p), a.group.get(p, "–"), *[side_cell(p, n) for n in sd["pulls"]], wrong(p) or "·"]
+                     for p in ps]
+        T["s2_sides"] = {"cols": ["Player", "Group", *[f"Pull {n}" for n in sd["pulls"]], "Wrong side"],
+                         "grid": True, "rows": rows}
+    else:
+        T["s2_sides"] = None
+
     return T
 
 
@@ -435,6 +478,25 @@ WAVE_CONTEXT = {
     140: "tail waves 141s, amp",
     150: "tail waves 154s",
 }
+
+
+def _side_tokens(d: dict) -> dict:
+    sd = d["sides"]
+    bad = defaultdict(list)
+    for c in sd["cells"]:
+        if c["planned"] and c["side"] in ("L", "R", "mid") and c["side"] != c["planned"]:
+            bad[c["player"]].append(c["pull"])
+    n = sum(len(v) for v in bad.values())
+    and_ = lambda v: ", ".join(map(str, v[:-1])) + " and " + str(v[-1]) if len(v) > 1 else str(v[0])
+    who = "; ".join(f"{p}, pull{'s' if len(v) > 1 else ''} {and_(v)}" for p, v in sorted(bad.items()))
+    lede = (f"<b>{n} time{'s' if n != 1 else ''}</b> someone was on the wrong side ({who})." if n
+            else "<b>Everyone</b> was on their side on every pull.")
+    short = sd["short"]
+    return {
+        "s2_side_lede": lede, "s2_side_pulls": len(sd["pulls"]),
+        "s2_side_short": (f" Pull{'s' if len(short) > 1 else ''} {and_(short)} "
+                          f"wiped before that and {'aren&rsquo;t' if len(short) > 1 else 'isn&rsquo;t'} here." if short else ""),
+    }
 
 
 def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -> dict:
@@ -490,6 +552,8 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "heart_short": sum(h["dur"] < 19 for h in heart),
         "wrath_fails": len(d["extras"]["wrath_fails"]),
         "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),
+        "s2_side_at": f"{S.S2_SIDE_AT:.0f}",
+        **_side_tokens(d),
         "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
                          if d["map"]["unplaced"] else ""),
     }
