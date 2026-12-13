@@ -376,6 +376,12 @@ until 7 Dec, so it was fixed before this log.
 - A **second** Grasping Fangs (e.g. 247s on 13 Dec pull 3) only comes when a
   Warden lives too long: a damage / people-alive failure, not a tether one.
   Don't score its snaps.
+- Who snaps in which group is a raid-leader call, so the log can't say who
+  snapped in the wrong group. Score how tightly each group snapped, nothing more.
+- Sides: groups 1 and 3 go left (west), 2 and 4 right (east); anyone else is
+  a mistake. Malice: 2 casters per side, 8 kickers per side, no rotation, so
+  report missed casts, not names. Small eggs: everyone carries (healers may
+  skip to heal).
 
 ### Stage Two eggs, from the 13 Dec log
 
