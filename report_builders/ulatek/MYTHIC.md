@@ -360,6 +360,23 @@ Doomscales, then a wipe at 275s.] **Dec 7 fix:** Stage Two Blightscale Spawn
 couldn't be picked up after Hardened was removed on Mythic. That was a real bug
 until 7 Dec, so it was fixed before this log.
 
+### Tethers (Grasping Fangs), from the 13 Dec log
+
+- Each Warden casts Grasping Fangs ~23s into Stage Two and tethers 3 players
+  (debuff 1311611), the second Warden ~1.2s after the first: 6 tethers.
+- A snap (the tether debuff coming off) puts **Blight Vein** (1311609, damage
+  1317955) on the whole raid. It ticks on the snap and every 2s after; the
+  debuff lasts 4s after the latest snap. Each snap inside that window adds a
+  stack and resets the 4s, but the tick schedule stays on the first snap.
+- So a group snapped together takes 3 ticks. If the last snap is ≥ 2s after
+  the group's first, the 6s tick lands too, at full stacks (~700k). A snap
+  more than 4s after the group's last starts a new debuff (3 more ticks).
+- Team plan (Piian's Mid-Pressure): snap in two groups as tightly as possible,
+  1/5 at first, then 2/4 (from pull 21 on 13 Dec, by the log).
+- A **second** Grasping Fangs (e.g. 247s on 13 Dec pull 3) only comes when a
+  Warden lives too long: a damage / people-alive failure, not a tether one.
+  Don't score its snaps.
+
 ## Nerf / hotfix timeline (Mythic-relevant)
 
 From Blizzard's own hotfix posts (news/24296142, 24307310, 24315749). ✔ = the
