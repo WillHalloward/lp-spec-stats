@@ -1,5 +1,5 @@
 {
-  "_note": "Piian's Mid-Pressure, Ula'tek Mythic, 13 Dec. Carried over from 10 Dec (no new raid-frame screenshot): both Coils are carriers / non-carriers, carriers take the first slam (west on the second Coils), everyone else the second. Wuschle in for Molyn, assumed in Molyn's group 1 slot. Groups are kept for the record only. Laradendusk tanks the tail (flex).",
+  "_note": "Piian's Mid-Pressure, Ula'tek Mythic, 13 Dec. Carried over from 10 Dec (no new raid-frame screenshot): both Coils are carriers / non-carriers, carriers take the first slam (west on the second Coils), everyone else the second. Wuschle in for Molyn, assumed in Molyn's group 1 slot. Groups are kept for the record only. Laradendusk tanks the tail (flex). Stage Two tethers (first Grasping Fangs only): 1/5 snap, then 2/4 from pull 14.",
   "groups": {
     "1": [
       "Vesemirr",
@@ -33,5 +33,21 @@
   "flex": [
     "Laradendusk"
   ],
-  "coils2": "carriers"
+  "coils2": "carriers",
+  "tethers": [
+    {
+      "pulls": "1-13",
+      "split": [
+        1,
+        5
+      ]
+    },
+    {
+      "pulls": "14-31",
+      "split": [
+        2,
+        4
+      ]
+    }
+  ]
 }
