@@ -273,7 +273,7 @@ details.how li{margin-bottom:4px}
 
 <div class="group" id="grp-p2">
 <nav class="tabs sub">
-  <button data-t="sides">Sides</button><button data-t="tethers">Tethers</button><button data-t="wardens">Wardens</button>
+  <button data-t="sides">Sides</button><button data-t="tethers">Tethers</button><button data-t="wardens">Wardens</button><button data-t="eggs2">Eggs</button>
 </nav>
 <div class="panel" id="tab-sides">
 <h2 class="phase-h">Stage two</h2>
@@ -310,6 +310,25 @@ details.how li{margin-bottom:4px}
   <div class="tblwrap"><table data-t="wardens"></table></div>
 </section>
 </div>
+<div class="panel" id="tab-eggs2">
+<h2 class="phase-h">Stage two</h2>
+<section>
+  <div class="head"><h2>Eggs to the cauldron</h2>
+  <p class="lede">{{egg2_lede}}</p>
+  <dl class="defs"><dt>carried</dt><dd>small eggs picked up on that side, before the wipe</dd><dt>at the cauldron</dt><dd>dropped within {{egg2_r}} yards of the cauldron by a carrier still alive</dd><dt>drop spread (s)</dt><dd>first to last of those drops: how together the side dropped</dd><dt>Dropped away</dt><dd>dropped alive, further than that from the cauldron</dd><dt>Big eggs hatched</dt><dd>Doomscale Eggs still out when Hatching Doom finished (264s), each a Ravenous Doomscale</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>A small egg is carried from Noxious Shell going on to it coming off, as in stage one. Rancid Yolk comes with every drop, so it doesn&rsquo;t say where the egg went.</li><li>Nothing in the log marks a small egg going into the cauldron, so it&rsquo;s judged by where the carrier stood. The cauldrons are where the big eggs that went in were dropped, about 114 yards west and 111 yards east of the centre. Positions come from Necrotic Vapors.</li><li>Putrid Membrane goes on the whole raid whenever any egg hatches, so it isn&rsquo;t held against a carrier who was alive at their drop.</li><li>A big egg went in when Defect: Weakened follows its drop by about a second. The four Doomscale Eggs start Hatching Doom as stage two begins; it finishes at about 264s.</li><li>Nothing after the wipe counts, apart from the big-egg list, which marks it.</li></ul></details></div>
+  <div class="tblwrap"><table data-t="s2_eggs_pulls"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Small eggs by player</h2></div>
+  <div class="tblwrap"><table data-t="s2_eggs_players"></table></div>
+</section>
+<section>
+  <div class="head"><h2>Big eggs</h2>
+  <dl class="defs"><dt>Picked up / Dropped (s)</dt><dd>seconds into stage two</dd><dt>Note</dt><dd>the plan is a healer, once the small eggs are cleared</dd></dl></div>
+  <div class="tblwrap"><table data-t="s2_big"></table></div>
+</section>
+</div>
 </div>
 
 <footer>Built from Warcraft Logs report {{report}}.</footer>
@@ -318,6 +337,7 @@ details.how li{margin-bottom:4px}
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('payload').textContent);
+if(!D.T.s2_eggs_pulls){document.querySelector('#grp-p2 [data-t="eggs2"]')?.remove();document.getElementById('tab-eggs2')?.remove();}
 if(!D.T.wardens){document.querySelector('#grp-p2 [data-t="wardens"]')?.remove();document.getElementById('tab-wardens')?.remove();}
 if(!D.T.tethers){document.querySelector('#grp-p2 [data-t="tethers"]')?.remove();document.getElementById('tab-tethers')?.remove();}
 if(!D.T.s2_sides){document.querySelector('#tabs [data-g="p2"]')?.remove();document.getElementById('grp-p2')?.remove();}

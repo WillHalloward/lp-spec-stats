@@ -102,3 +102,10 @@ MALICE = 1290779  # the Warden's kickable cast; a "cast" event means it went thr
 CLUTCH_LAG = 0.6  # Clutches made by a Gestation show up this soon after the Warden's cast
 WARDEN_GESTATION_IDS = {1302950, 1290990}  # the Warden's Writhing Gestation casts
 FANGS_CAST = 1301117  # Grasping Fangs, the Warden's cast
+# The cauldrons, yd from the arena centre: where the big eggs that went in were
+# dropped (13 Dec, pulls 9, 21, 24 and 30; they don't move)
+CAULDRON = {"L": (-114.4, 4.7), "R": (110.8, 9.9)}
+CAULDRON_R = 13  # a small egg dropped within this of its side's cauldron counts as at it
+DOOMSCALE_SHELL = 1300312  # debuff: carrying a big egg
+DEFECT_WEAKENED = 1303410  # cast 1.0s after a big egg goes into the cauldron
+HATCHING_DOOM = 1306862

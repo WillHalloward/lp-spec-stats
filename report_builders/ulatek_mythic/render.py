@@ -576,6 +576,52 @@ def tables(a: Analysis, d: dict) -> dict:
     else:
         T["wardens"] = None
 
+    # ---------- Stage Two: eggs ----------
+    eg = d["s2_eggs"]
+    sm = [x for x in eg["small"] if x["before_wipe"]]
+    bg = eg["big"]
+    if d["sides"]["planned"] and (sm or bg):
+        pls = sorted({x["pull"] for x in sm} | {b["pull"] for b in bg} | {n for n, v in eg["pulls"].items() if v["hatched"]})
+
+        def spread(n, sd):
+            ts = sorted(x["off"] for x in sm if x["pull"] == n and x["side"] == sd and x["end"] == "at the cauldron")
+            return f"{ts[-1] - ts[0]:.1f}" if len(ts) > 1 else "–"
+
+        rows = []
+        for n in pls:
+            xs = [x for x in sm if x["pull"] == n]
+            c = lambda sd, end=None: sum(1 for x in xs if x["side"] == sd and (end is None or x["end"] == end))
+            bi = sum(1 for b in bg if b["pull"] == n and b["in"] and b["before_wipe"])
+            rows.append([n, c("L") or "·", c("L", "at the cauldron") or "·", spread(n, "L"),
+                         c("R") or "·", c("R", "at the cauldron") or "·", spread(n, "R"),
+                         _heat(sum(1 for x in xs if x["end"] == "carrier died"), 4),
+                         _heat(sum(1 for x in xs if x["end"] == "touched a carrier"), 2),
+                         _heat(sum(1 for x in xs if x["end"] in ("dropped away", "hatched")), 2),
+                         bi or "·", _heat(eg["pulls"].get(n, {}).get("hatched", 0), 4)])
+        T["s2_eggs_pulls"] = {"cols": ["Pull", "Left: carried", "at the cauldron", "drop spread (s)",
+                                       "Right: carried", "at the cauldron", "drop spread (s)",
+                                       "Carrier died", "Touched a carrier", "Dropped away", "Big eggs in",
+                                       "Big eggs hatched"], "rows": rows}
+        per = defaultdict(Counter)
+        for x in sm:
+            per[x["player"]][x["end"]] += 1
+        T["s2_eggs_players"] = {"cols": ["Player", "Carried", "At the cauldron", "Dropped away", "Carrier died",
+                                         "Touched a carrier"],
+                                "rows": [[_who(a, p), sum(per[p].values()), per[p]["at the cauldron"] or "·",
+                                          (per[p]["dropped away"] + per[p]["hatched"]) or "·",
+                                          per[p]["carrier died"] or "·", per[p]["touched a carrier"] or "·"]
+                                         for p in order if p in per]}
+        SD = {"L": "left", "R": "right", None: "–"}
+        T["s2_big"] = {"cols": ["Pull", "Carrier", "Side", "Picked up (s)", "Dropped (s)", "Into the cauldron", "Note"],
+                       "rows": [[b["pull"], _who(a, b["player"]), SD[b["side"]], f"{b['on']:.1f}", f"{b['off']:.1f}",
+                                 "yes" if b["in"] else "no",
+                                 "; ".join(x for x in ("after the wipe" if not b["before_wipe"] else "",
+                                                       "carrier died" if b["died"] else "",
+                                                       "not a healer" if b["role"] != "healer" else "") if x) or ""]
+                                for b in bg], "leftcols": [1, 6]}
+    else:
+        T["s2_eggs_pulls"] = T["s2_eggs_players"] = T["s2_big"] = None
+
     return T
 
 
@@ -638,6 +684,23 @@ def _warden_tokens(d: dict) -> dict:
         "ward_early": (f" Pull{'s' if len(early) > 1 else ''} {ls(early)} wiped before the first Gestation and "
                        f"{'aren&rsquo;t' if len(early) > 1 else 'isn&rsquo;t'} here." if early else ""),
     }
+
+
+def _egg2_tokens(d: dict) -> dict:
+    eg = d["s2_eggs"]
+    sm = [x for x in eg["small"] if x["before_wipe"]]
+    ls = lambda v: ", ".join(map(str, v[:-1])) + " and " + str(v[-1]) if len(v) > 1 else str(v[0])
+    k = Counter(x["end"] for x in sm)
+    bin_ = [b["pull"] for b in eg["big"] if b["in"] and b["before_wipe"]]
+    hat = {n: v["hatched"] for n, v in eg["pulls"].items() if v["hatched"]}
+    lede = (f"<b>{k['at the cauldron']} of {len(sm)}</b> small eggs reached the cauldron before the wipe; "
+            f"{k['carrier died']} were lost with a carrier who died, {k['touched a carrier']} to carriers touching"
+            + (f", {k['dropped away'] + k['hatched']} were dropped away from it" if k["dropped away"] + k["hatched"] else "")
+            + ". ") if sm else ""
+    lede += (f"<b>{len(bin_)}</b> big egg{'s' if len(bin_) != 1 else ''} went in (pull{'s' if len(bin_) > 1 else ''} {ls(bin_)})"
+             if bin_ else "No big egg went in before a wipe")
+    lede += ("; " + ls([f"{v} hatched on pull {n}" for n, v in sorted(hat.items())]) + " at 264s." if hat else ".")
+    return {"egg2_lede": lede, "egg2_r": S.CAULDRON_R}
 
 
 def _side_tokens(d: dict) -> dict:
@@ -716,6 +779,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         **_side_tokens(d),
         **_tether_tokens(d),
         **_warden_tokens(d),
+        **_egg2_tokens(d),
         "map_unplaced": (f"{sum(d['map']['unplaced'].values())} events had no position in the log and aren&rsquo;t drawn."
                          if d["map"]["unplaced"] else ""),
     }

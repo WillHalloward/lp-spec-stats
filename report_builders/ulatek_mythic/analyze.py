@@ -268,7 +268,7 @@ class Analysis(Heroic):
 
     @cached_property
     def _hatches(self) -> tuple[list[dict], list[dict]]:
-        carries = [dict(c) for c in self._carries_raw]
+        carries = [dict(c) for c in self._carries_raw if c["on"] <= S.STAGE_ONE_END]
         first, where = {}, {}
         for tid in self.viper_ids:
             for e in self.all(f"viperres_{tid}", "DamageDone", target=tid, resources=True):
@@ -938,6 +938,73 @@ class Analysis(Heroic):
             out.append({"pull": self.pull_no[fid], "cut": round(cut - s2, 1), "wardens": rows})
         return {"pulls": out}
 
+    def _s2_pos(self, fid, p, sec, tol=1.0):
+        v = self.s2_tracks.get((fid, p), [])
+        i = bisect_right(v, (sec, 1e9, 1e9))
+        near = min((s for s in v[max(0, i - 1):i + 1] if abs(s[0] - sec) <= tol), key=lambda s: abs(s[0] - sec), default=None)
+        return (near[1], near[2]) if near else None
+
+    @cached_property
+    def s2_eggs(self) -> dict:
+        """Stage Two eggs. Small eggs: every Noxious Shell carried in Stage Two, the
+        side it was dropped on and how it ended; a drop by a living carrier
+        with nothing hitting them is "at the cauldron" within CAULDRON_R of
+        that side's cauldron. Big eggs: every Doomscale Shell carry, in when
+        Defect: Weakened follows the drop. Hatched: Hatching Doom casts (264s)."""
+        small = []
+        for c in self._carries_raw:
+            fid = c["fid"]
+            s2 = self.stage_two(fid)
+            if s2 is None or c["on"] < s2 or (self.wipe[fid] is not None and self.wipe[fid] < s2):
+                continue
+            pos = self._s2_pos(fid, c["player"], c["off"]) or self._s2_pos(fid, c["player"], c["on"])
+            side = None if pos is None else "L" if pos[0] < 0 else "R"
+            dist = None if pos is None else math.dist(pos, S.CAULDRON[side])
+            f = c["fate"]
+            # Putrid Membrane goes on the whole raid when any egg hatches, so a living
+            # carrier with only that on them at the drop is judged by where they were
+            free = f == "other" or f.startswith("hatched")
+            end = ("touched a carrier" if f == "collision" else "carrier died" if f.startswith("died")
+                   else "hatched" if f in ("wave", "pool")
+                   else "at the cauldron" if free and dist is not None and dist <= S.CAULDRON_R
+                   else "dropped away" if free else f)
+            small.append({"pull": c["pull"], "player": c["player"], "side": side, "on": round(c["on"] - s2, 1),
+                          "off": round(c["off"] - s2, 1), "end": end, "dist": None if dist is None else round(dist, 1),
+                          "before_wipe": c["off"] <= self.cut(fid)})
+        ec = self.all("s2_enemy_casts", "Casts", hostility="Enemies")
+        defect, hatched = defaultdict(list), Counter()
+        for e in ec:
+            if e["type"] == "cast" and e["abilityGameID"] == S.DEFECT_WEAKENED:
+                defect[e["fight"]].append(self.t(e))
+            if e["type"] == "cast" and e["abilityGameID"] == S.HATCHING_DOOM and self.t(e) <= self.cut(e["fight"]):
+                hatched[e["fight"]] += 1
+        big, on_ = [], {}
+        for e in sorted(self.all("doomshell", "Debuffs", ability=S.DOOMSCALE_SHELL), key=lambda e: e["timestamp"]):
+            p = self.player_of(e.get("targetID"))
+            if not p or e["type"] not in ("applydebuff", "removedebuff"):
+                continue
+            fid, sec = e["fight"], self.t(e)
+            if e["type"] == "applydebuff":
+                on_[(fid, p)] = sec
+                continue
+            t0 = on_.pop((fid, p), None)
+            s2 = self.stage_two(fid)
+            if t0 is None or s2 is None:
+                continue
+            pos = self._s2_pos(fid, p, sec)
+            big.append({"pull": self.pull_no[fid], "player": p, "role": self.role.get(p, ""),
+                        "side": None if pos is None else "L" if pos[0] < 0 else "R",
+                        "on": round(t0 - s2, 1), "off": round(sec - s2, 1),
+                        "in": any(0 <= d - sec <= 1.5 for d in defect[fid]),
+                        "died": not self.alive(fid, p, sec + 0.1), "before_wipe": sec <= self.cut(fid)})
+        pulls = {}
+        for fid in self.ids:
+            s2 = self.stage_two(fid)
+            if s2 is None or (self.wipe[fid] is not None and self.wipe[fid] < s2):
+                continue
+            pulls[self.pull_no[fid]] = {"cut": round(self.cut(fid) - s2, 1), "hatched": hatched[fid]}
+        return {"small": small, "big": big, "pulls": pulls}
+
     # ---- everything for the page ----
 
     def build(self) -> dict:
@@ -963,5 +1030,5 @@ class Analysis(Heroic):
             "shells": self.shells, "waves": [{k: v for k, v in w.items() if k != "fid"} for w in self.wave_hits],
             "minutes": {p: round(self.minutes_alive(p), 2) for p in self.players},
             "soaks": self.soaks, "bubbles": self.bubbles, "wretches": self.wretches, "heart": self.heart,
-            "extras": self.extras, "map": self.egg_map, "sides": self.sides, "tethers": self.tethers, "wardens": self.wardens,
+            "extras": self.extras, "map": self.egg_map, "sides": self.sides, "tethers": self.tethers, "wardens": self.wardens, "s2_eggs": self.s2_eggs,
         }

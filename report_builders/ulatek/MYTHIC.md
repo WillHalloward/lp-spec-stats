@@ -417,6 +417,11 @@ until 7 Dec, so it was fixed before this log.
   cauldron. Planned for a healer after the small eggs are cleared; on 13 Dec
   it was grabbed early (Aelyssar, a DPS, on pull 24).
 - Small-egg carries start ~225–245s, after both Wardens die (222–230s).
+- Cauldrons (yd from arena centre, from the big eggs that went in): left
+  (-114, 5), right (111, 10). Nothing marks a small egg going in; the page
+  counts a living carrier's drop within 13 yd as at the cauldron.
+- Stage-one tables used to count Stage Two carries too (fixed 14 Dec: carries
+  stop at STAGE_ONE_END). 13 Dec soak rate 73% -> 81%.
 
 ## Nerf / hotfix timeline (Mythic-relevant)
 
