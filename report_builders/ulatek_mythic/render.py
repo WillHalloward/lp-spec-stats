@@ -496,19 +496,54 @@ def tables(a: Analysis, d: dict) -> dict:
                     out.append(nm + (f" {x['delay']:.1f}" if x["delay"] else ""))
             return ", ".join(out)
 
+        def strip(db):
+            """0-4s after the debuff's first snap: a dot per snap, the 2s+ zone shaded (a snap there adds a tick)."""
+            W, H, pad = 150, 16, 5
+            x = lambda t: pad + min(t, S.VEIN_DUR) / S.VEIN_DUR * (W - 2 * pad)
+            o = [f'<svg class="tstrip" width="{W}" height="{H}" viewBox="0 0 {W} {H}" aria-hidden="true">',
+                 f'<rect x="{x(S.VEIN_TICK):.1f}" y="1" width="{x(S.VEIN_DUR) - x(S.VEIN_TICK):.1f}" height="{H - 2}" '
+                 f'style="fill:color-mix(in srgb,var(--crit) 18%,transparent)"/>',
+                 f'<line x1="{pad}" x2="{W - pad}" y1="{H / 2}" y2="{H / 2}" style="stroke:var(--rule)"/>']
+            for sn in db["snaps"]:
+                late = sn["player"] in db["late"]
+                o.append(f'<circle cx="{x(sn["delay"]):.1f}" cy="{H / 2}" r="3.5" '
+                         f'style="fill:{"var(--crit)" if late else "var(--ink)"};fill-opacity:.85"/>')
+            return "".join(o) + "</svg>"
+
+        def who(db):
+            out = []
+            for k, x in enumerate(db["snaps"]):
+                nm = html.escape(x["player"]) + (" ✝" if x["died"] else "")
+                t = "first" if k == 0 else f"+{x['delay']:.1f}s"
+                txt = f"{nm} <span class=\"muted\">{t}</span>"
+                out.append(f"<b style=\"color:var(--crit)\">{nm} {t}</b>" if x["player"] in db["late"] else txt)
+            return ", ".join(out)
+
         rows = []
         for r in tr["rounds"]:
             sizes, done, xt, xd = tv(r)
-            played = "/".join(map(str, sizes)) + ("" if done else f", then the wipe ({len(r['unsnapped'])} still tethered)")
-            rows.append([r["pull"], "/".join(map(str, r["plan"])) if r["plan"] else "–", played,
-                         " · ".join(f"{db['spread']:.1f}" if len(db["snaps"]) > 1 else "–" for db in r["debuffs"]),
-                         " · ".join(str(db["ticks"]) for db in r["debuffs"]),
-                         _heat(xt, 3), _heat(xd, 2),
-                         _big(sum(db["damage"] for db in r["debuffs"])),
-                         " | ".join(snap_txt(db) for db in r["debuffs"])])
-        T["tethers"] = {"cols": ["Pull", "Plan", "Played", "Spread (s)", "Ticks", "Extra ticks", "Extra debuffs",
-                                 "Blight Vein taken", "Snaps, by debuff"],
-                        "rows": rows, "wrapcols": [2, 8], "leftcols": [8]}
+            plan = "/".join(map(str, r["plan"])) if r["plan"] else "none"
+            played = "/".join(map(str, sizes)) or "nobody"
+            bits = [f"<b>Pull {r['pull']}</b>", f"plan {plan}", f"played {played}"]
+            if not done:
+                bits.append(f"wiped with {len(r['unsnapped'])} still tethered")
+            if xd:
+                bits.append(f"<b style=\"color:var(--crit)\">{xd} extra debuff{'s' if xd > 1 else ''}</b>")
+            if xt:
+                bits.append(f"<b style=\"color:var(--crit)\">{xt} extra tick{'s' if xt > 1 else ''}</b>")
+            if r["debuffs"]:
+                bits.append(f"{_big(sum(db['damage'] for db in r['debuffs']))} Blight Vein taken")
+            rows.append({"section": [" · ".join(bits)]})
+            n = len(r["debuffs"])
+            for k, db in enumerate(r["debuffs"]):
+                extra = r["plan"] and done and k >= len(r["plan"])
+                rows.append([f"{k + 1} of {n}", len(db["snaps"]),
+                             f"{db['spread']:.1f}" if len(db["snaps"]) > 1 else "–", strip(db),
+                             {**_heat(db["ticks"] - 3, 1), "v": db["ticks"]} if db["ticks"] > 3 else db["ticks"],
+                             _big(db["damage"]), who(db)])
+        T["tethers"] = {"cols": ["Debuff", "Snaps", "Spread (s)", "When they snapped (0–4s)", "Ticks",
+                                 "Blight Vein", "Who, after the first snap"],
+                        "rows": rows, "wrapcols": [6], "leftcols": [6], "indent": True}
         per = defaultdict(lambda: {"n": 0, "delays": [], "late": 0, "died": 0})
         for r in tr["rounds"]:
             for p in r["tethered"]:
