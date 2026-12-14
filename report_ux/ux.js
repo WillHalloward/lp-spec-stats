@@ -7,6 +7,8 @@
  *     such a link switches to the right tab first.
  *   - Prev/next night links keep the section/tab you are on.
  *   - A contents list beside long pages that have no tabs (wide screens only).
+ *   - Copy as image: a button beside every chart's or table's heading puts a PNG
+ *     of that section on the clipboard (renderer fetched from /reports/_ux/).
  * Everything is defensive: a page this doesn't understand is left as it was. */
 (() => {
   "use strict";
@@ -611,6 +613,71 @@
     }
   }
 
+  /* ---------- copy a section as an image ---------- */
+  // Every section with a chart or a table gets a button beside its heading
+  // that puts a PNG of it on the clipboard, ready to paste: the title, the
+  // lede and the chart or table, without the column key or "How it's
+  // counted". The renderer (html-to-image, vendored in report_ux/vendor) is
+  // fetched on the first click, so pages don't carry it.
+  const LIB = "/reports/_ux/html-to-image.js";
+  let libP = null, fontCSS = null;
+  function lib() {
+    if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
+    return libP || (libP = new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = LIB; s.dataset.ux = "";
+      s.onload = () => (window.htmlToImage ? ok(window.htmlToImage) : no(new Error("renderer missing")));
+      s.onerror = () => { libP = null; no(new Error("renderer didn't load")); };
+      document.head.appendChild(s);
+    }));
+  }
+  const SHOT_SKIP = "dl.defs, details.how, details:not([open]), .ux-anchor, .ux-copy, script";
+  // The renderer drops CSS-set fill and font on SVG text (axis labels come out
+  // black and serif), so they are written inline for the shot and put back.
+  const SVG_TEXT = ["fill", "font-family", "font-size", "font-weight", "letter-spacing", "text-anchor", "opacity"];
+  function inlineSvgText(sec) {
+    const saved = [];
+    for (const t of $$("svg text, svg tspan", sec)) {
+      const cs = getComputedStyle(t);
+      saved.push([t, t.getAttribute("style")]);
+      for (const k of SVG_TEXT) t.style.setProperty(k, cs.getPropertyValue(k));
+    }
+    return () => saved.forEach(([t, st]) => (st == null ? t.removeAttribute("style") : t.setAttribute("style", st)));
+  }
+  async function shoot(sec) {
+    const h = await lib();
+    if (fontCSS === null) fontCSS = await h.getFontEmbedCSS(sec).catch(() => "");
+    const pad = 20, w = sec.offsetWidth, ht = sec.offsetHeight;
+    const restore = mute(() => inlineSvgText(sec));
+    return h.toBlob(sec, {
+      pixelRatio: 2, backgroundColor: opaqueBg(sec), fontEmbedCSS: fontCSS || undefined,
+      width: w + 2 * pad, height: ht + 2 * pad,
+      style: { margin: "0", padding: pad + "px", width: w + "px", height: ht + "px", boxSizing: "content-box" },
+      filter: n => !(n.nodeType === 1 && n.matches && n.matches(SHOT_SKIP)),
+    }).finally(() => mute(restore));
+  }
+  function copyImage(sec, btn) {
+    if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy images"); return; }
+    sec.classList.add("ux-shot"); btn.disabled = true; toast("Copying…");
+    const png = shoot(sec).finally(() => { sec.classList.remove("ux-shot"); btn.disabled = false; });
+    // the ClipboardItem is made inside the click, holding the promise: Safari needs that
+    navigator.clipboard.write([new ClipboardItem({ "image/png": png })])
+      .then(() => toast("Image copied"),
+            () => toast(location.protocol === "file:" ? "Copy as image works on the live site" : "Couldn't copy the image"));
+  }
+  function copyButtons() {
+    for (const h of $$("section h2")) {
+      if (h.closest(UX) || h.querySelector(".ux-copy")) continue;
+      const sec = h.closest("section");
+      if (!sec || !sec.querySelector("table, svg, canvas")) continue;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ux-copy"; b.textContent = "⧉";
+      b.title = "Copy this as an image"; b.setAttribute("aria-label", "Copy this as an image");
+      b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); copyImage(sec, b); });
+      h.appendChild(b);
+    }
+  }
+
   /* ---------- print ---------- */
   // Collapsed "How it's counted" blocks print open; restored afterwards.
   // Pages print in their light theme (paper is white; most browsers drop
@@ -631,12 +698,13 @@
   });
 
   /* ---------- boot ---------- */
-  function refresh() { roleIcons(); anchors(); numberStyle(); rateBars(); blameFree(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
+  function refresh() { roleIcons(); anchors(); copyButtons(); numberStyle(); rateBars(); blameFree(); $$("table").forEach(sortable); tables(); pullLinks(); if (me) mark(); }
   function boot() {
     roleIcons();
     addEventListener("resize", () => tables());
     document.addEventListener("click", () => setTimeout(tables, 0));
     anchors();
+    copyButtons();
     numberStyle();
     rateBars();
     blameFree();

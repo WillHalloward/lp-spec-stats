@@ -17,6 +17,13 @@ h2[id]{scroll-margin-top:72px}
 .ux-anchor{margin-left:.4em;font-size:.7em;color:var(--muted,#8b95ad);text-decoration:none;opacity:0;transition:opacity .15s}
 h2:hover .ux-anchor,.ux-anchor:focus{opacity:1}
 .ux-anchor:hover{color:var(--accent,#e0a526)}
+/* copy as image */
+.ux-copy{margin-left:.3em;font-size:.6em;line-height:1;background:none;border:0;padding:0 .15em;color:var(--muted,#8b95ad);
+  cursor:pointer;opacity:0;transition:opacity .15s;vertical-align:middle}
+h2:hover .ux-copy,.ux-copy:focus{opacity:1}
+.ux-copy:hover{color:var(--accent,#e0a526)}
+.ux-copy:disabled{cursor:progress}
+.ux-shot dl.defs,.ux-shot details.how,.ux-shot details:not([open]),.ux-shot .ux-anchor,.ux-shot .ux-copy{display:none!important}
 
 /* sortable headers */
 th.ux-sortable{cursor:pointer;user-select:none}

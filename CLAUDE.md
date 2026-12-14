@@ -41,7 +41,9 @@ renders ~20 chart cards across five sections.
   `/reports` index, serves `reports/<slug>.html` verbatim. Adding a report is a
   file plus an index row — no code change, nothing generated at request time.
 - `report_ux/` — `ux.js` + `ux.css`, appended to every report when it is served
-  (`reports.report_page`): find me, sortable tables, section links, contents.
+  (`reports.report_page`): find me, sortable tables, section links, contents,
+  copy a section as an image (renderer vendored in `report_ux/vendor/`, served
+  at `/reports/_ux/` by `serve.py` and loaded on the first click).
   Changes here reach all published reports without a rebuild. Keep it to things
   that are safe on every builder's markup; layout that needs the data goes in
   the builders.

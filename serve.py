@@ -296,6 +296,19 @@ def reports_index() -> HTMLResponse:
     return HTMLResponse(reports_mod.index_page())
 
 
+UX_VENDOR = {"html-to-image.js": Path(__file__).parent / "report_ux" / "vendor" / "html-to-image.js"}
+
+
+@app.get("/reports/_ux/{name}")
+def report_ux_vendor(name: str) -> Response:
+    """Scripts report_ux loads on demand (copy as image). A fixed list, never a path."""
+    path = UX_VENDOR.get(name)
+    if path is None or not path.exists():
+        return PlainTextResponse("not found", status_code=404)
+    return Response(path.read_bytes(), media_type="application/javascript",
+                    headers={"Cache-Control": "public, max-age=604800"})
+
+
 @app.get("/reports/{slug}", response_class=HTMLResponse)
 def report(slug: str) -> HTMLResponse:
     """Serve a report page. Each one is a frozen, self-contained file; the only
