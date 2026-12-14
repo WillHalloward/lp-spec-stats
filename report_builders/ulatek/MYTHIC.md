@@ -547,3 +547,12 @@ grind the raid down after the second egg set, and the amp starts short-handed.
 - The ids differ from the guides for Toxic Womb (1303620 vs 1310738), Toxic
   Incubation (1299759 vs 1299757) and every NPC. Key `spells.py` off names, as
   the heroic builder does.
+
+## Two Vipers is the wipe (team rule, 14 Dec)
+
+One Viper can be burned down (Bloodlust, focus); two up at once is death. The
+Mythic builder ends a pull the moment a second Viper is up while another is
+still alive, if that is earlier than the death run. A Viper is up from its
+first hit (on it or by it) until it dies; the log has a death for only ~4 of
+123 Vipers, so most end 1s after they were last seen (`VIPER_GONE`). On 13 Dec
+this ended 24 of 31 pulls, most around 2:00 when the second egg set breaks.

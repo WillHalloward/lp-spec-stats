@@ -115,10 +115,17 @@ def tables(a: Analysis, d: dict) -> dict:
         made the wipe, by what killed them: '3 eggs broke (wave) → Spectral
         Coils ×2, Putrid Membrane'. Hover for who and when."""
         ws = p["wiped_by"]
-        if p["wipe"] is None or not ws:
+        if p["wipe"] is None or (not ws and p.get("wipe_kind") != "vipers"):
             return "–"
         w = p["wipe"]
         broke = sorted((v for v in vipers_of[p["pull"]] if w - WIPE_EGG_S <= v["t"] <= w), key=lambda v: v["t"])
+        if p.get("wipe_kind") == "vipers":
+            mmss = lambda t: f"{int(t // 60)}:{int(t % 60):02d}"
+            why = Counter(egg_reason(v) for v in broke)
+            txt = "2 Vipers up" + (" in stage two" if p["s2_clean"] else "") + (" (" + ", ".join(k if n == 1 else f"{k} {n}" for k, n in why.most_common()) + ")" if why else "")
+            tip = ("Vipers seen: " + "; ".join(f"{mmss(v['t'])} " + (f"{v['player']}'s egg, " if v.get("player") else "")
+                                               + egg_reason(v) for v in broke)) if broke else "two Vipers up at once"
+            return f'<span title="{html.escape(tip, quote=True)}">{html.escape(txt)}</span>'
         groups = defaultdict(list)
         for x in ws:
             groups[x["src"] if x["by"] == "Melee" else x["by"]].append(x)
@@ -664,7 +671,7 @@ def _warden_tokens(d: dict) -> dict:
     thr = sum(w["malice_through"] for p in wd for w in p["wardens"])
     later = sum(sum(p["later"].values()) for p in wd)
     tot = cl["L"] + cl["R"]
-    lede = (f"<b>{tot + later} Clutch{'es' if tot + later != 1 else ''}</b> in {len(wd)} pulls ({cl['L']} left, {cl['R']} right"
+    lede = (f"<b>{tot + later} Clutch{'es' if tot + later != 1 else ''}</b> in {len(wd)} pull{'s' if len(wd) != 1 else ''} ({cl['L']} left, {cl['R']} right"
             + (f", {later} later" if later else "") + f"): {first} from the first Writhing Gestations, {tot - first} from second ones"
             if wd else "No Warden got a Writhing Gestation off before a wipe")
     ok = [(p["pull"], {"L": "left", "R": "right"}.get(w["side"], "?")) for p in wd for w in p["wardens"]

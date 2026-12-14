@@ -91,7 +91,54 @@ class Analysis(Heroic):
         return sum(self.alive(fid, p, sec) for p in self.players)
 
     @cached_property
+    def viper_spans(self) -> dict[int, list[tuple[float, float]]]:
+        """Fight -> [(up, down)] for every Viper, stage one or two: up when first
+        seen (the first hit on it or by it, up to ~6s after it hatched), down
+        at its death, else VIPER_GONE after it was last seen. The log has a
+        death for only a few Vipers (4 of 123 on 13 Dec), so last-seen is the
+        usual end: a Viper still alive keeps hitting and being hit."""
+        name = lambda i: self.actors.get(i, {}).get("name")
+        seen = {}
+        def note(k, t):
+            a_, b_ = seen.get(k, (1e9, -1e9))
+            seen[k] = (min(a_, t), max(b_, t))
+        for tid in self.viper_ids:
+            for e in self.all(f"viperres_{tid}", "DamageDone", target=tid, resources=True):
+                note((e["fight"], tid, e.get("targetInstance", 0)), self.t(e))
+        for e in self.all("melee", "DamageTaken", ability=1):
+            if e.get("sourceID") in self.viper_ids:
+                note((e["fight"], e["sourceID"], e.get("sourceInstance", 0)), self.t(e))
+        dead = {}
+        for e in self.all("enemy_deaths", "Deaths", hostility="Enemies"):
+            if name(e.get("targetID")) == S.VIPER:
+                dead[(e["fight"], e["targetID"], e.get("targetInstance", 0))] = self.t(e)
+        out = defaultdict(list)
+        for k, (up, last) in seen.items():
+            out[k[0]].append((up, dead.get(k, min(last + S.VIPER_GONE, self.dur(k[0])))))
+        return {f: sorted(v) for f, v in out.items()}
+
+    @cached_property
+    def two_vipers(self) -> dict[int, float | None]:
+        """Fight -> the moment a second Viper was up while another was still alive.
+        One Viper can be burned down; two are the wipe (the raid's own call)."""
+        out = {}
+        for fid in self.ids:
+            sp = self.viper_spans.get(fid, [])
+            out[fid] = next((up for i, (up, _) in enumerate(sp)
+                             if any(a < up < b for a, b in sp[:i])), None)
+        return out
+
+    @cached_property
+    def wipe_kind(self) -> dict[int, str | None]:
+        return {fid: None if self.wipe[fid] is None else
+                "vipers" if self.two_vipers[fid] is not None and self.wipe[fid] == self.two_vipers[fid] else "deaths"
+                for fid in self.ids}
+
+    @cached_property
     def wipe(self) -> dict[int, float | None]:
+        """When the pull was lost: the first death of a run of CASCADE_N deaths
+        in CASCADE_S that the raid never recovers from, or the moment two Vipers
+        are up at once, whichever is earlier."""
         out = {}
         for fid in self.ids:
             ts = [self.rel(fid, d["t"]) for d in self.downs(fid)]
@@ -103,6 +150,9 @@ class Analysis(Heroic):
 
             out[fid] = next((t for i, t in enumerate(ts)
                              if bisect_right(ts, t + S.CASCADE_S) - i >= S.CASCADE_N and never_recovers(i)), None)
+            v2 = self.two_vipers[fid]
+            if v2 is not None and (out[fid] is None or v2 < out[fid]):
+                out[fid] = v2
             if self.fight[fid].get("kill"):
                 out[fid] = None
         return out
@@ -530,16 +580,17 @@ class Analysis(Heroic):
         for fid in self.ids:
             n = self.pull_no[fid]
             fo = next(x for x in b["fights"] if x["pull"] == n)
-            if not fo["n_windows"]:
-                continue
+            if not fo["n_windows"] or (self.wipe[fid] is not None and self.wipe[fid] <= 145.5):
+                continue  # no window, or the pull was already lost when the heart opened
             pulls.append({"pull": n, "dmg": fo["window_dmg"][0], "heart": fo["window_heart"][0],
                           "boss": fo["window_boss"][0], "dur": fo["window_dur"][0],
                           "pre": self.boss_hp(fid, 136, 139), "post": self.boss_hp(fid, 160, 167),
                           "alive": self.n_alive(fid, 145.5),
                           "before_wipe": self.wipe[fid] is None or self.wipe[fid] > 145.5})
         per_pull = {}
+        kept = {p["pull"] for p in pulls}
         for n, wins in b["bins"].items():
-            if wins:
+            if wins and int(n) in kept:
                 per_pull[n] = {p: [round(sum(v["h"])), round(sum(v["b"]))] for p, v in wins[0].items() if p in self.players}
         return {"pulls": pulls, "per_pull": per_pull}
 
@@ -1031,6 +1082,7 @@ class Analysis(Heroic):
                 s2_clean = s2 is not None
             pulls.append({"pull": self.pull_no[fid], "fid": fid, "dur": round(self.dur(fid), 1), "s2_clean": s2_clean,
                           "pct": self.fight[fid].get("bossPercentage"), "wipe": self.wipe[fid],
+                          "wipe_kind": self.wipe_kind[fid],
                           "stage_two": s2, "side": self.side[fid],
                           "vipers1": sum(v["set"] == 1 for v in vs), "vipers2": sum(v["set"] == 2 for v in vs),
                           "wiped_by": self.wipe_causes.get(self.pull_no[fid], [])})

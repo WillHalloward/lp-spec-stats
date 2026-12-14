@@ -110,3 +110,4 @@ CAULDRON_R = 13  # a small egg dropped within this of its side's cauldron counts
 DOOMSCALE_SHELL = 1300312  # debuff: carrying a big egg
 DEFECT_WEAKENED = 1303410  # cast 1.0s after a big egg goes into the cauldron
 HATCHING_DOOM = 1306862
+VIPER_GONE = 1.0  # a Viper with no death logged is counted down this long after it was last seen
