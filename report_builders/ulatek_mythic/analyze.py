@@ -885,9 +885,12 @@ class Analysis(Heroic):
     @cached_property
     def wardens(self) -> dict:
         """Per Stage Two pull: each Doomscale Warden's side and death, its Writhing
-        Gestations (the Warden's cast, and the Clutches that show up with it),
-        whether it got a second Grasping Fangs off, and its Malice casts that
-        went through (a completed cast; a kicked one only has its begincast)."""
+        Gestations and the Clutches each made, whether it got a second Grasping
+        Fangs off, and its Malice casts that went through (a completed cast; a
+        kicked one only has its begincast). Clutches are counted from the hits
+        on them: each instance's side from its own position, its Gestation from
+        when it was first hit (only the right side's Clutches cast anything).
+        A Clutch first hit after both Gestations is "later"."""
         name = lambda i: self.actors.get(i, {}).get("name")
         ec = self.all("s2_enemy_casts", "Casts", hostility="Enemies")
         deaths = self.all("enemy_deaths", "Deaths", hostility="Enemies")
@@ -899,13 +902,10 @@ class Analysis(Heroic):
                 continue
             cut = self.cut(fid)
             ws = defaultdict(lambda: {"gest": [], "fangs": [], "malice": 0, "malice_through": 0, "xs": []})
-            clutch_at = []
             for e in ec:
                 if e["fight"] != fid or self.t(e) < s2 - 3:
                     continue
                 src, t, ab = name(e.get("sourceID")), self.t(e), e["abilityGameID"]
-                if src == S.CLUTCH and e["type"] == "cast" and t <= cut:
-                    clutch_at.append(t)
                 if src != S.WARDEN:
                     continue
                 w = ws[e.get("sourceInstance", 1)]
@@ -916,10 +916,21 @@ class Analysis(Heroic):
                 elif ab == S.MALICE and t <= cut:
                     w["malice"] += e["type"] == "begincast"
                     w["malice_through"] += e["type"] == "cast"
+            cl = defaultdict(lambda: {"t": 1e9, "xs": []})
             for e in hits:
-                if e["fight"] == fid and name(e.get("targetID")) == S.WARDEN and e.get("resourceActor") == 2 \
-                        and e.get("x") is not None and self.t(e) >= s2:
+                if e["fight"] != fid or self.t(e) < s2:
+                    continue
+                tn = name(e.get("targetID"))
+                if tn == S.WARDEN and e.get("resourceActor") == 2 and e.get("x") is not None:
                     ws[e.get("targetInstance", 1)]["xs"].append(self._xy(e)[0])
+                elif tn == S.CLUTCH:
+                    c = cl[e.get("targetInstance", 1)]
+                    c["t"] = min(c["t"], self.t(e))
+                    if e.get("resourceActor") == 2 and e.get("x") is not None:
+                        c["xs"].append(self._xy(e)[0])
+            clutches = [{"side": "L" if statistics.median(c["xs"]) < 0 else "R",
+                         "g": 1 if c["t"] - s2 < S.GESTATION2_FROM else 2 if c["t"] - s2 < S.GESTATION2_TO else 0}
+                        for c in cl.values() if c["xs"] and c["t"] <= cut]
             for e in deaths:
                 if e["fight"] == fid and name(e.get("targetID")) == S.WARDEN:
                     ws[e.get("targetInstance", 1)]["died"] = self.t(e)
@@ -928,14 +939,16 @@ class Analysis(Heroic):
                 died = w.get("died")
                 dead = died is not None and died <= cut
                 x = statistics.median(w["xs"]) if w["xs"] else None
+                side = None if x is None else "L" if x < 0 else "R"
                 gest = [{"t": round(g - s2, 1),
-                         "clutches": sum(1 for c in clutch_at if g - 0.05 <= c <= g + S.CLUTCH_LAG)}
-                        for g in w["gest"] if g <= cut]
+                         "clutches": sum(1 for c in clutches if c["side"] == side and c["g"] == i + 1)}
+                        for i, g in enumerate(w["gest"][:2]) if g <= cut]
                 rows.append({"inst": inst, "side": None if x is None else "L" if x < 0 else "R",
                              "died": round(died - s2, 1) if dead else None,
                              "gest": gest, "fangs2": sum(1 for f in w["fangs"][1:] if f <= cut),
                              "malice": w["malice"], "malice_through": w["malice_through"]})
-            out.append({"pull": self.pull_no[fid], "cut": round(cut - s2, 1), "wardens": rows})
+            out.append({"pull": self.pull_no[fid], "cut": round(cut - s2, 1), "wardens": rows,
+                        "later": {sd: sum(1 for c in clutches if c["side"] == sd and c["g"] == 0) for sd in "LR"}})
         return {"pulls": out}
 
     def _s2_pos(self, fid, p, sec, tol=1.0):

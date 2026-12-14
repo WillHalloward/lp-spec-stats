@@ -99,7 +99,8 @@ WARDEN = "Doomscale Warden"
 CLUTCH = "Blightscale Clutch"
 WRITHING_GESTATION = "Writhing Gestation"  # by name: the Warden's cast and the Clutches it makes share it
 MALICE = 1290779  # the Warden's kickable cast; a "cast" event means it went through
-CLUTCH_LAG = 0.6  # Clutches made by a Gestation show up this soon after the Warden's cast
+GESTATION2_FROM = 30.0  # a Clutch first hit before this many s into Stage Two came from the first Gestation (~8-11s)
+GESTATION2_TO = 65.0  # ... before this, from the second (~53-56s); later ones are counted apart
 WARDEN_GESTATION_IDS = {1302950, 1290990}  # the Warden's Writhing Gestation casts
 FANGS_CAST = 1301117  # Grasping Fangs, the Warden's cast
 # The cauldrons, yd from the arena centre: where the big eggs that went in were

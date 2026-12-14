@@ -463,7 +463,7 @@ details.how li{margin-bottom:4px}
 </section>
 <section>
   <div class="head"><h2>Tethers by player</h2>
-  <dl class="defs"><dt>Median delay (s)</dt><dd>how long after their debuff&rsquo;s first snap they snapped; 0 is first</dd><dt>Added a tick</dt><dd>snapped 2s or more after their debuff&rsquo;s first</dd><dt>Alone, off plan</dt><dd>snapped on their own when the plan had no lone snapper, or one more than it had: a debuff of their own</dd></dl></div>
+  <dl class="defs"><dt>Median delay (s)</dt><dd>how long after their debuff&rsquo;s first snap they snapped; 0 is first</dd><dt>Added a tick</dt><dd>snapped 2s or more after their debuff&rsquo;s first</dd></dl></div>
   <div class="tblwrap"><table data-t="tether_players"></table></div>
 </section>
 </div>
@@ -471,9 +471,9 @@ details.how li{margin-bottom:4px}
 <h2 class="phase-h">Stage two</h2>
 <section>
   <div class="head"><h2>The Wardens: kill time, Clutches, Malice</h2>
-  <p class="lede"><b>6 Clutches</b> in 2 pulls, all from the right Warden: 2 from first Gestations, 4 from second ones, which a Warden outlived on pull 38 (by 10.4s, 4). Malice went through 0 times out of 4.</p>
-  <dl class="defs"><dt>died (s)</dt><dd>seconds into stage two. Red: it outlived its second Writhing Gestation (about 53s) and that Gestation made Clutches. &ldquo;alive&rdquo;: still up at the wipe</dd><dt>Clutches</dt><dd>eggs Writhing Gestation turned into Blightscale Clutches, per Gestation: 2 + 4 is two from the first, four from the second</dd><dt>Second Fangs</dt><dd>a Warden lived long enough to cast Grasping Fangs again (about 73s)</dd><dt>Malice went through</dt><dd>a Malice cast that finished; the rest were kicked</dd></dl>
-  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Warden runs the same cycle about every 45s: Shadow Molt, then Writhing Gestation about 8s in (and again about 53s in), Malice right after it, and Grasping Fangs about 23s in (again about 73s in).</li><li>Clutches are counted as the Blightscale Clutches that cast Writhing Gestation within 0.6s of their Warden&rsquo;s cast.</li><li>A Warden&rsquo;s side is where it took its hits: left is west, as on the Sides tab.</li><li>A Malice cast with a start and no finish was interrupted. Only casts before the wipe count. Pulls 24 and 26 wiped before the first Gestation and aren&rsquo;t here.</li></ul></details></div>
+  <p class="lede"><b>10 Clutches</b> in 2 pulls (4 left, 6 right): 5 from the first Writhing Gestations, 5 from second ones. A Warden outlived its second Gestation <b>2 times</b>. Malice went through 0 times out of 4.</p>
+  <dl class="defs"><dt>died (s)</dt><dd>seconds into stage two. Red: it outlived its second Writhing Gestation (about 53s) and that Gestation made Clutches. &ldquo;alive&rdquo;: still up at the wipe</dd><dt>Clutches</dt><dd>eggs Writhing Gestation turned into Blightscale Clutches on that side, per Gestation: 2 + 4 is two from the first, four from the second</dd><dt>Later Clutches</dt><dd>Clutches that first show up after both Gestations, from either side</dd><dt>Second Fangs</dt><dd>a Warden lived long enough to cast Grasping Fangs again (about 73s)</dd><dt>Malice went through</dt><dd>a Malice cast that finished; the rest were kicked</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each Warden runs the same cycle about every 45s: Shadow Molt, then Writhing Gestation about 8s in (and again about 53s in), Malice right after it, and Grasping Fangs about 23s in (again about 73s in).</li><li>Clutches are counted from the hits on them: each one&rsquo;s side from where it stood, and its Gestation from when it was first hit (before 30s into stage two is the first, before 65s the second). Only the right side&rsquo;s Clutches cast anything, so casts can&rsquo;t be used.</li><li>A Warden&rsquo;s side is where it took its hits: left is west, as on the Sides tab.</li><li>A Malice cast with a start and no finish was interrupted. Only casts before the wipe count. Pulls 24 and 26 wiped before the first Gestation and aren&rsquo;t here.</li></ul></details></div>
   <div class="tblwrap"><table data-t="wardens"></table></div>
 </section>
 </div>

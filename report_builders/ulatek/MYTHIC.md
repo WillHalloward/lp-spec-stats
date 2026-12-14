@@ -388,10 +388,12 @@ until 7 Dec, so it was fixed before this log.
 - Each Warden cycles about every 45s: Shadow Molt (~2s in), Writhing Gestation
   (Warden cast 1302950 ~8.5s in, again ~53s), Malice (1290779) right after it,
   Grasping Fangs (1301117) ~23s in and again ~73s if alive.
-- **Every Clutch came from the right (east) Warden**: 2 at its first Gestation
-  every pull, 2–6 more at its second when it outlived it (pull 24 by 0.3s: 6;
-  pull 30 by 0.4s: 3). The left Warden's Gestations made none. Clutches show
-  up as Blightscale Clutches casting Writhing Gestation within 0.6s of it.
+- Clutches spawn on **both** sides: each Warden's first Gestation makes ~2
+  (right) / ~3 (left), and its second makes 2–6 more if it outlives it. Only
+  the right side's Clutches cast Writhing Gestation, so count them from the
+  hits on them (instance, own x, first hit), not from casts. (A first pass
+  counted casts and wrongly said "all from the right"; fixed 14 Dec.) 13 Dec:
+  79 Clutches, 42 left, 33 right, 4 first hit after both Gestations.
 - Malice: a begincast with no cast = kicked. 1 of 19 went through.
 
 ### Necrotic Vapors (1286835), from the 13 Dec log

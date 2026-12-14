@@ -502,11 +502,10 @@ def tables(a: Analysis, d: dict) -> dict:
         T["tethers"] = {"cols": ["Pull", "Plan", "Played", "Spread (s)", "Ticks", "Extra ticks", "Extra debuffs",
                                  "Blight Vein taken", "Snaps, by debuff"],
                         "rows": rows, "wrapcols": [2, 8], "leftcols": [8]}
-        per = defaultdict(lambda: {"n": 0, "delays": [], "late": 0, "died": 0, "alone": 0})
+        per = defaultdict(lambda: {"n": 0, "delays": [], "late": 0, "died": 0})
         for r in tr["rounds"]:
             for p in r["tethered"]:
                 per[p]["n"] += 1
-            ones = sum(1 for x in (r["plan"] or []) if x == 1)
             for i, db in enumerate(r["debuffs"]):
                 for x in db["snaps"]:
                     q = per[x["player"]]
@@ -515,21 +514,16 @@ def tables(a: Analysis, d: dict) -> dict:
                         continue
                     q["delays"].append(x["delay"])
                     q["late"] += x["player"] in db["late"]
-                if len(db["snaps"]) == 1 and r["plan"] and not db["snaps"][0]["died"]:
-                    if ones:
-                        ones -= 1
-                    else:
-                        per[db["snaps"][0]["player"]]["alone"] += 1
         def delay_cell(q):
             if not q["delays"]:
                 return "–"
             v = f"{statistics.median(q['delays']):.1f}"
             return {"v": v, "few": f"only {len(q['delays'])} snap"} if len(q["delays"]) < 2 else v
         T["tether_players"] = {"cols": ["Player", "Tethers", "Snapped", "Median delay (s)", "Added a tick",
-                                        "Alone, off plan", "Died tethered"],
+                                        "Died tethered"],
                                "bars": {3: "lower"},
                                "rows": [[_who(a, p), per[p]["n"], len(per[p]["delays"]), delay_cell(per[p]),
-                                         per[p]["late"] or "·", per[p]["alone"] or "·", per[p]["died"] or "·"]
+                                         per[p]["late"] or "·", per[p]["died"] or "·"]
                                         for p in order if p in per]}
     else:
         T["tethers"] = T["tether_players"] = None
@@ -569,10 +563,11 @@ def tables(a: Analysis, d: dict) -> dict:
             mal = sum(w["malice"] for w in p["wardens"])
             thr = sum(w["malice_through"] for w in p["wardens"])
             rows.append([p["pull"], died_cell(p, L), clutch_cell(L), died_cell(p, R), clutch_cell(R),
+                         _heat(sum(p["later"].values()), 4),
                          _heat(sum(w["fangs2"] for w in p["wardens"]), 1),
                          f"{mal}" if mal else "·", _heat(thr, 2)])
         T["wardens"] = {"cols": ["Pull", "Left: died (s)", "Left: Clutches", "Right: died (s)", "Right: Clutches",
-                                 "Second Fangs", "Malice cast", "Malice went through"], "rows": rows}
+                                 "Later Clutches", "Second Fangs", "Malice cast", "Malice went through"], "rows": rows}
     else:
         T["wardens"] = None
 
@@ -661,19 +656,25 @@ def _warden_tokens(d: dict) -> dict:
     ls = lambda v: ", ".join(map(str, v[:-1])) + " and " + str(v[-1]) if len(v) > 1 else str(v[0])
     cl = {sd: sum(g["clutches"] for p in wd for w in p["wardens"] if w["side"] == sd for g in w["gest"]) for sd in "LR"}
     first = sum(g["clutches"] for p in wd for w in p["wardens"] for g in w["gest"][:1])
-    second = [(p["pull"], g["clutches"], None if w["died"] is None else w["died"] - g["t"])
+    second = [(p["pull"], {"L": "left", "R": "right"}.get(w["side"], "?"), g["clutches"],
+               None if w["died"] is None else w["died"] - g["t"])
               for p in wd for w in p["wardens"] for g in w["gest"][1:2] if g["clutches"]]
     med = {sd: _med([w["died"] for p in wd for w in p["wardens"] if w["side"] == sd and w["died"] is not None]) for sd in "LR"}
     mal = sum(w["malice"] for p in wd for w in p["wardens"])
     thr = sum(w["malice_through"] for p in wd for w in p["wardens"])
+    later = sum(sum(p["later"].values()) for p in wd)
     tot = cl["L"] + cl["R"]
-    from_ = (f"all from the right Warden" if not cl["L"] else f"all from the left Warden" if not cl["R"]
-             else f"{cl['R']} from the right Warden, {cl['L']} from the left")
-    lede = (f"<b>{tot} Clutch{'es' if tot != 1 else ''}</b> in {len(wd)} pulls, {from_}: {first} from first "
-            f"Gestations, {tot - first} from second ones" if wd else "No Warden got a Writhing Gestation off before a wipe")
-    if second:
-        lede += (", which a Warden outlived on pull" + ("s " if len(second) > 1 else " ")
-                 + ls([f"{n} ({'still alive' if x is None else f'by {x:.1f}s'}, {c})" for n, c, x in second]))
+    lede = (f"<b>{tot + later} Clutch{'es' if tot + later != 1 else ''}</b> in {len(wd)} pulls ({cl['L']} left, {cl['R']} right"
+            + (f", {later} later" if later else "") + f"): {first} from the first Writhing Gestations, {tot - first} from second ones"
+            if wd else "No Warden got a Writhing Gestation off before a wipe")
+    ok = [(p["pull"], {"L": "left", "R": "right"}.get(w["side"], "?")) for p in wd for w in p["wardens"]
+          if w["died"] is not None and len(w["gest"]) < 2]
+    close = [(n, sd, x) for n, sd, c, x in second if x is not None and x < 1.0]
+    if second or ok:
+        lede += (f". A Warden outlived its second Gestation <b>{len(second)} time{'s' if len(second) != 1 else ''}</b>"
+                 + (f" and died before it {len(ok)} time{'s' if len(ok) != 1 else ''} ("
+                    + ls([f"pull {n} {sd}" for n, sd in ok]) + ")" if ok else "")
+                 + ("; " + ls([f"pull {n} {sd} by {x:.1f}s" for n, sd, x in close]) + " missed by under a second" if close else ""))
     lede += "."
     early = [p["pull"] for p in d["wardens"]["pulls"] if not any(w["gest"] for w in p["wardens"])]
     return {
