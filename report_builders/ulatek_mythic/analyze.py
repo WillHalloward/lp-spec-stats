@@ -891,7 +891,9 @@ class Analysis(Heroic):
                 fangs[e["fight"]].append((self.t(e), e["type"], p))
         vein = defaultdict(list)
         for e in self.all("vein_dmg", "DamageTaken", ability=S.BLIGHT_VEIN_DMG):
-            vein[e["fight"]].append((self.t(e), e.get("amount", 0) + e.get("absorbed", 0)))
+            vein[e["fight"]].append((self.t(e), e.get("amount", 0) + e.get("absorbed", 0), e.get("unmitigatedAmount", 0)))
+        for v in vein.values():
+            v.sort()
         rounds, early = [], []
         for fid in self.ids:
             s2 = self.stage_two(fid)
@@ -925,13 +927,37 @@ class Analysis(Heroic):
                 db["start"], db["spread"] = s0, round(last - s0, 2)
                 db["ticks"] = sum(1 for k in range(20) if s0 + k * S.VEIN_TICK <= end + 0.05)
                 db["late"] = [x["player"] for x in db["snaps"] if x["t"] - s0 >= S.VEIN_TICK - 0.05]
-                db["damage"] = sum(a_ for t, a_ in vein.get(fid, []) if s0 - 0.3 <= t <= min(end, cut) + 0.3)
                 db["cut_short"] = end > cut
+            # Each damage event goes to one debuff: the latest one started by then
+            # (a debuff's last tick and the next one's first can land 0.04s apart).
+            for i, db in enumerate(debuffs):
+                s0 = db["start"]
+                nxt = debuffs[i + 1]["start"] if i + 1 < len(debuffs) else 1e9
+                hits = [(t, a_, u) for t, a_, u in vein.get(fid, [])
+                        if s0 - 0.02 <= t < nxt - 0.02 and t <= min(db["snaps"][-1]["t"] + S.VEIN_DUR, cut) + 0.3]
+                db["damage"] = sum(a_ for _, a_, _ in hits)
+                ticks = []  # a tick: the hits within half a second of each other
+                for t, _, u in hits:
+                    if ticks and t - ticks[-1]["t"] <= 0.5:
+                        ticks[-1]["u"].append(u)
+                    else:
+                        ticks.append({"t": t, "u": [u]})
+                db["tick_raw"] = [statistics.median(k["u"]) for k in ticks]
+                db["tick_hits"] = [len(k["u"]) for k in ticks]
+                if ticks:
+                    db["ticks"] = len(ticks)
                 for x in db["snaps"]:
                     x["delay"] = round(x["t"] - s0, 2)
             rounds.append({"pull": n, "plan": self.tether_plan(n), "debuffs": debuffs, "unsnapped": unsnapped,
                            "tethered": sorted(first), "fangs_at": round(on[0][0] - s2, 1)})
-        return {"rounds": rounds, "early": early}
+        # one stack's tick, before mitigation: the smallest tick of the night
+        # (every debuff's first tick is one snap, so one stack, unless two snap at once)
+        raw = [u for r in rounds for db in r["debuffs"] for u in db["tick_raw"] if u]
+        one = min(raw) if raw else None
+        for r in rounds:
+            for db in r["debuffs"]:
+                db["stacks"] = [max(1, round(u / one)) for u in db.pop("tick_raw")] if one else []
+        return {"rounds": rounds, "early": early, "stack_raw": one}
 
     @cached_property
     def wardens(self) -> dict:

@@ -540,10 +540,11 @@ def tables(a: Analysis, d: dict) -> dict:
                 rows.append([f"{k + 1} of {n}", len(db["snaps"]),
                              f"{db['spread']:.1f}" if len(db["snaps"]) > 1 else "–", strip(db),
                              {**_heat(db["ticks"] - 3, 1), "v": db["ticks"]} if db["ticks"] > 3 else db["ticks"],
+                             " → ".join(map(str, db["stacks"])) or "–",
                              _big(db["damage"]), who(db)])
         T["tethers"] = {"cols": ["Debuff", "Snaps", "Spread (s)", "When they snapped (0–4s)", "Ticks",
-                                 "Blight Vein", "Who, after the first snap"],
-                        "rows": rows, "wrapcols": [6], "leftcols": [6], "indent": True}
+                                 "Stacks per tick", "Blight Vein", "Who, after the first snap"],
+                        "rows": rows, "wrapcols": [7], "leftcols": [7], "indent": True}
         per = defaultdict(lambda: {"n": 0, "delays": [], "late": 0, "died": 0})
         for r in tr["rounds"]:
             for p in r["tethered"]:
