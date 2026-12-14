@@ -394,6 +394,13 @@ until 7 Dec, so it was fixed before this log.
   up as Blightscale Clutches casting Writhing Gestation within 0.6s of it.
 - Malice: a begincast with no cast = kicked. 1 of 19 went through.
 
+### Necrotic Vapors (1286835), from the 13 Dec log
+
+- A pull-long raid aura, not a Stage Two mechanic: every player, once a second
+  from the pull, ~52k a tick; it doubles to ~108k as Stage Two starts (~170s)
+  and stays flat. Nothing a player does changes it, so the page has no
+  section for it; its Stage Two hits are only used as everyone's position.
+
 ### Stage Two eggs, from the 13 Dec log
 
 - Plan: small eggs (stage-one rules: break the shell, pick up, no carrier
