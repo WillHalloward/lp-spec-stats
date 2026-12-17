@@ -65,29 +65,21 @@ def _heat(v, hi, kind="bad"):
     return {"v": v, "h": round(min(1.0, v / hi), 2) if hi else 0, "k": kind}
 
 
-def tables(a: Analysis, d: dict) -> dict:
-    T: dict = {}
-    pulls = d["pulls"]
-    fight_of = {p["pull"]: p["fid"] for p in pulls}
-    plist = [p["pull"] for p in pulls]
-    order = sorted(a.players, key=lambda p: ({"tank": 0, "healer": 1}.get(a.role.get(p), 2), p))
-    heart = {h["pull"]: h for h in d["heart"]["pulls"]}
+# An egg that broke this long before the wipe still counts against it: its
+# Viper's Putrid Membrane lasts 20s, and a Viper is first seen (first damage)
+# after it hatches, never before.
+WIPE_EGG_S = 20.0
+EGG_SHORT = {"wave": "wave", "collision": "carriers touching", "pool": "venom pool", "died, egg hatched": "carrier died",
+             "floor": "left on the floor", "no carrier drop logged": "not traced"}
 
-    # ---------- the night ----------
-    # An egg that broke this long before the wipe still counts against it: its
-    # Viper's Putrid Membrane lasts 20s, and a Viper is first seen (first
-    # damage) after it hatches, never before.
-    WIPE_EGG_S = 20.0
-    EGG_SHORT = {"wave": "wave", "collision": "carriers touching", "pool": "venom pool", "died, egg hatched": "carrier died",
-                 "floor": "left on the floor", "no carrier drop logged": "not traced"}
-    vipers_of = defaultdict(list)
-    for v in d["vipers"]:
-        vipers_of[v["pull"]].append(v)
 
+def egg_tools(d: dict):
+    """(carrier_end, egg_reason) for one night: why each egg broke, in the
+    words the night page uses. The progress page names wipes with these too."""
     # An egg whose carrier died: what killed the carrier says why it broke.
     # Noxious Shell is the egg's own damage, so that carrier bled out.
     deaths_of = defaultdict(list)
-    for x in d["extras"]["deaths"] + [x for p in pulls for x in p["wiped_by"]]:
+    for x in d["extras"]["deaths"] + [x for p in d["pulls"] for x in p["wiped_by"]]:
         if x not in deaths_of[(x["pull"], x["player"])]:
             deaths_of[(x["pull"], x["player"])].append(x)
 
@@ -108,6 +100,23 @@ def tables(a: Analysis, d: dict) -> dict:
             if r:
                 return r
         return EGG_SHORT.get(v["cause"], v["cause"])
+
+    return carrier_end, egg_reason
+
+
+def tables(a: Analysis, d: dict) -> dict:
+    T: dict = {}
+    pulls = d["pulls"]
+    fight_of = {p["pull"]: p["fid"] for p in pulls}
+    plist = [p["pull"] for p in pulls]
+    order = sorted(a.players, key=lambda p: ({"tank": 0, "healer": 1}.get(a.role.get(p), 2), p))
+    heart = {h["pull"]: h for h in d["heart"]["pulls"]}
+
+    # ---------- the night ----------
+    carrier_end, egg_reason = egg_tools(d)
+    vipers_of = defaultdict(list)
+    for v in d["vipers"]:
+        vipers_of[v["pull"]].append(v)
 
     def wiped_by(p):
         """What lost the pull. Eggs that broke in the WIPE_EGG_S before the wipe

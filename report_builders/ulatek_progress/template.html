@@ -1,0 +1,300 @@
+<title>Ula'tek Mythic Progress</title>
+__SHARED_CSS__
+.hm td{padding:4px 6px;text-align:center;font-size:11px;min-width:54px;font-variant-numeric:tabular-nums}
+.hm th{padding:6px 6px;text-align:center;font-size:11px}
+.hm td:first-child,.hm th:first-child{text-align:left;padding-left:10px;min-width:150px}
+.cmp{width:100%;table-layout:fixed}
+.cmp td{font-variant-numeric:tabular-nums;white-space:normal;vertical-align:top}
+.cmp td.l,.cmp th.l{white-space:normal;width:34%}
+/* the note under a value goes on its own line, so the nights fit the page */
+.cmp td .sm{display:block;line-height:1.3;margin-top:1px}
+.cmp td.thin{color:var(--muted)}
+@media (max-width:720px){.cmp{table-layout:auto;width:auto}.cmp td.l,.cmp th.l{width:auto;min-width:150px}}
+.cmp tr.grp td{background:var(--surface-2);font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--ink-2)}
+.d{font-size:10px;margin-left:4px}
+#pl-pick button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);padding:4px 9px;border-radius:3px;cursor:pointer}
+#pl-pick button.on{border-color:var(--accent);color:var(--ink);background:var(--surface-2)}
+#t-pl tfoot td{border-top:2px solid var(--muted)}
+</style>
+<div class="wrap">
+<header>
+  <div class="lab">{{nights}} nights &middot; {{difficulty}}</div>
+  <h1>{{boss}} {{difficulty}},<br>night against night</h1>
+  <div class="rule"></div>
+  <p>{{team}}&rsquo;s {{difficulty}} prog on {{boss}}, {{first_label}} to {{last_label}}: how far the pulls got, what ended them, and each mechanic&rsquo;s numbers side by side. Everything comes from the same analysis as each night&rsquo;s own page, so the two always agree; follow a date to that night.</p>
+  <div class="meta">
+    <span>{{zone}} &middot; {{difficulty}}</span><span>{{pulls}} pulls</span><span>{{hours}} hours on the boss</span>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="lab">Best pull, latest night</span><span class="n">{{last_best_pct}}%<small> {{last_label}}, pull {{last_best_pull}}</small></span><span class="muted">{{first_label}}: {{first_best_pct}}%</span></div>
+  <div class="tile"><span class="lab">Pulls into stage two</span><span class="n">{{last_s2_share}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_s2_share}}</span></div>
+  <div class="tile"><span class="lab">Wipes to two Vipers in stage one</span><span class="n">{{last_vip_share}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_vip_share}}</span></div>
+  <div class="tile"><span class="lab">Deaths before the wipe, per pull</span><span class="n">{{last_pre_pp}}<small> {{last_label}}</small></span><span class="muted">{{first_label}}: {{first_pre_pp}}</span></div>
+</div>
+
+<section>
+  <div class="head"><h2>Every pull</h2>
+  <p class="lede">One bar per pull, a row per night, in the order they were pulled. Hover for what ended it.</p>
+  <dl class="defs"><dt>Height</dt><dd>how long the pull lived before its wipe started</dd><dt>Colour</dt><dd>how far it got before the wipe: stage one, the heart window (145s), or stage two</dd></dl></div>
+  <figure><div class="legend" id="lg-pulls"></div><svg id="c-pulls"></svg></figure>
+</section>
+
+<section>
+  <div class="head"><h2>How far the pulls got</h2>
+  <p class="lede">{{last_label}}: <b>{{last_s2_share}}</b> of pulls into stage two, against {{first_s2_share}} on {{first_label}}. Where a night&rsquo;s line drops sharply is the wall that night.</p>
+  <dl class="defs"><dt>Checkpoint</dt><dd>a moment of the fight; the stage-two ones are counted from the start of stage two</dd><dt>Cell</dt><dd>the share of that night&rsquo;s pulls still alive past the checkpoint, before its wipe started</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Times are the usual ones in the log: the Coils slams at 40s and 44s, then 134s and 138s; Ula&rsquo;tek relocates at 77s; the second egg set&rsquo;s wave at 113s; the heart opens at 145s; stage two starts at about 174s.</li><li>The tethers come about 23s into stage two and the second Writhing Gestation about 55s in. The big eggs hatch at 264s.</li><li>A stage counts as reached only if it started before the wipe.</li></ul></details></div>
+  <figure><div class="legend" id="lg-fun"></div><svg id="c-fun"></svg></figure>
+  <div class="tblwrap"><table class="hm" id="t-fun"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Night by night</h2>
+  <dl class="defs"><dt>&#x25B2; &#x25BC;</dt><dd>the change from the night before, green where that is better and red where it is worse</dd><dt>Grey</dt><dd>a stage-two rate over fewer than {{few_s2}} pulls or rounds: too few to compare, so no arrow</dd><dt>–</dt><dd>nothing to count, or no plan that night to score against</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every number is a rate where the size of the night would otherwise decide it: per pull, per egg, per minute alive, per cast or per round.</li><li>Only what happened before each wipe counts.</li><li>The stage-one rates are the night page&rsquo;s own &ldquo;since last night&rdquo; numbers.</li><li>First Coils: non-carriers who soaked the first slam (the carriers&rsquo;), of those alive for both slams, as on the night page. The rule is the same every night; the second Coils changed on 10 Dec, so it isn&rsquo;t compared here.</li><li>Tethers and sides are scored against that night&rsquo;s plan; 8 and 10 Dec had none.</li></ul></details></div>
+  <div class="tblwrap"><table class="cmp" id="t-cmp"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>What ended the pulls</h2>
+  <p class="lede">{{last_label}}: <b>{{last_vip_share}}</b> of wipes to two Vipers up in stage one, against {{first_vip_share}} on {{first_label}}.</p>
+  <dl class="defs"><dt>Two Vipers up</dt><dd>a second Viper while another was alive; in brackets, how most of the eggs behind them broke</dd><dt>Egg broke, then deaths</dt><dd>a run of deaths with an egg broken in the 20s before it</dd><dt>Stage two</dt><dd>a wipe that began in stage two, by what killed most of its first four deaths</dd><dt>Other causes</dt><dd>what killed most of the first four deaths of the wipe</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The wipe and its first deaths are the night page&rsquo;s own: the first run of four deaths in eight seconds the raid never recovers from, or a second Viper up while another is alive.</li><li>Shares are of that night&rsquo;s wipes.</li></ul></details></div>
+  <figure><div class="legend" id="lg-wc"></div><svg id="c-wc"></svg></figure>
+  <div class="tblwrap"><table class="hm" id="t-wc"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Deaths before the wipe</h2>
+  <p class="lede">{{last_label}}: <b>{{last_pre_pp}}</b> deaths before the wipe per pull, against {{first_pre_pp}} on {{first_label}}.</p>
+  <dl class="defs"><dt>Cell</dt><dd>deaths per ten pulls, so the nights compare (the small number is the count). Darker is more</dd><dt>Killed by</dt><dd>the killing ability; melee is named by the add or the tail that hit</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every death before its pull&rsquo;s wipe started.</li></ul></details></div>
+  <div class="tblwrap"><table class="hm" id="t-pre"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Players</h2>
+  <p class="lede">One mechanic at a time, player by player, night by night. Hover a cell for the raw numbers.</p>
+  <dl class="defs"><dt>Blank</dt><dd>a night they were not in, or too little to count</dd></dl></div>
+  <div class="legend" id="pl-pick" style="gap:6px"></div>
+  <p class="muted" id="pl-note" style="font-size:13px;margin:4px 0 8px"></p>
+  <div class="tblwrap"><table class="hm" id="t-pl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<footer>Built from the Warcraft Logs v2 API &middot; {{codes}}.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+const N=D.nights,FEW=D.few_s2;
+__SHARED_JS__
+const f1=x=>x==null?'–':(+x).toFixed(1);
+const f2=x=>x==null?'–':(+x).toFixed(2);
+const pc=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const PH={S1:'var(--s1)',AMP:'var(--s5)',S2:'var(--crit)'};
+const PHN={S1:'Stage one',AMP:'Heart window',S2:'Stage two'};
+const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</a></th>`).join('');
+
+/* ---------- every pull ---------- */
+(function(){
+  const s=document.getElementById('c-pulls'),W=900,L=64,R=10,rowH=70,gap=14,T=6;
+  const mx=Math.max(...N.flatMap(n=>n.pull_rows.map(p=>p.lived)));
+  const most=Math.max(...N.map(n=>n.pull_rows.length));
+  const bw=(W-L-R)/most;
+  N.forEach((n,i)=>{const y0=T+i*(rowH+gap),Y=v=>y0+rowH-rowH*v/mx;
+    txt(s,L-10,y0+rowH/2,n.label,{anchor:'end',size:11,fill:'var(--ink-2)'});
+    txt(s,L-10,y0+rowH/2+13,`${n.pulls} pulls`,{anchor:'end',size:9});
+    mk(s,'line',{x1:L,x2:W-R,y1:y0+rowH,y2:y0+rowH,stroke:'var(--rule)'});
+    [60,120,180,240].filter(t=>t<mx).forEach(t=>mk(s,'line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:'var(--grid)','stroke-dasharray':'2 3'}));
+    n.pull_rows.forEach((p,j)=>{const r=mk(s,'rect',{x:L+j*bw+1,y:Y(p.lived),width:Math.max(1,bw-2),height:y0+rowH-Y(p.lived),fill:PH[p.reached],opacity:.9,
+        ...(p.kill?{stroke:'var(--accent)','stroke-width':2.5}:{})});
+      if(p.kill)txt(s,L+j*bw+bw/2,Y(p.lived)-4,'kill',{size:9.5,fill:'var(--accent)',attr:{'font-weight':700}});
+      hook(r,`<b>${esc(n.label)}, pull ${p.pull}</b><br>${PHN[p.reached]}, boss at ${f1(p.pct)}%<br>${Math.floor(p.lived/60)}:${String(Math.round(p.lived%60)).padStart(2,'0')}${p.kill?', the kill':` before the wipe<br>${esc(p.cause||'–')}`}`);});
+  });
+  const H=T+N.length*(rowH+gap);
+  txt(s,L,H+2,'grid lines every minute',{anchor:'start',size:9});
+  s.setAttribute('viewBox',`0 0 ${W} ${H+8}`);
+  document.getElementById('lg-pulls').innerHTML=Object.entries(PHN).map(([k,l])=>`<span><i style="background:${PH[k]}"></i>${l}</span>`).join('');
+})();
+
+/* ---------- the funnel ---------- */
+(function(){
+  const labs=N[0].funnel.map(f=>f.label);
+  const C=['var(--s1)','var(--s4)','var(--s3)','var(--crit)','var(--s5)','var(--s2)'];
+  const s=document.getElementById('c-fun'),W=900,L=44,R=30,T=10,H=220,B=58;
+  const X=i=>L+(W-L-R)*i/(labs.length-1),Y=v=>T+H*(1-v);
+  [0,.25,.5,.75,1].forEach(v=>{mk(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});txt(s,L-6,Y(v)+4,Math.round(v*100)+'%',{anchor:'end',size:9.5});});
+  // wrap each label to lines of about 14 characters, so nine checkpoints fit side by side
+  const wrap=l=>l.split(' ').reduce((L,w)=>{const t=L[L.length-1];if(t&&(t+' '+w).length<=14)L[L.length-1]=t+' '+w;else L.push(w);return L;},[]);
+  labs.forEach((l,i)=>wrap(l).forEach((w,k)=>txt(s,X(i),T+H+14+k*11,w,{size:9.5})));
+  // the latest night in the accent, drawn last and thicker; the older ones faded
+  const last=N.length-1,col=k=>k===last?'var(--accent)':C[k%C.length];
+  N.forEach((n,k)=>{const pts=n.funnel.map((f,i)=>[X(i),Y(f.n/n.pulls)]);const g=mk(s,'g',{opacity:k===last?1:.5});
+    mk(g,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col(k),'stroke-width':k===last?3.5:2});
+    pts.forEach((p,i)=>{const c=mk(g,'circle',{cx:p[0],cy:p[1],r:k===last?4.5:3.5,fill:col(k)});
+      hook(c,`<b>${esc(n.label)}</b><br>${esc(labs[i])}<br>${n.funnel[i].n} of ${n.pulls} pulls (${pc(n.funnel[i].n,n.pulls)})`);});});
+  s.setAttribute('viewBox',`0 0 ${W} ${T+H+B}`);
+  document.getElementById('lg-fun').innerHTML=N.map((n,k)=>`<span${k===last?'':' style="opacity:.6"'}><i style="background:${col(k)}"></i>${esc(n.label)}</span>`).join('');
+  document.querySelector('#t-fun thead').innerHTML=`<tr><th>Checkpoint</th>${nightHead()}</tr>`;
+  document.querySelector('#t-fun tbody').innerHTML=labs.map((l,i)=>`<tr><td>${esc(l)}</td>`+N.map(n=>{const f=n.funnel[i],prev=i?n.funnel[i-1].n:n.pulls;
+    const lost=prev-f.n;return `<td title="${lost} of ${prev} lost here">${pc(f.n,n.pulls)} <span class="sm">${f.n}${lost?' −'+lost:''}</span></td>`;}).join('')+'</tr>').join('');
+})();
+
+/* ---------- night by night ---------- */
+(function(){
+  // [label, value(n) for display, number(n) for the arrow, better: +1 higher / -1 lower / 0 none, sample(n) (optional)]
+  const G=(t)=>({group:t});
+  const MM=x=>x==null?'–':x>=1e6?(x/1e6).toFixed(1)+'M':Math.round(x/1e3)+'k';
+  const of=(a,b)=>b?`${pc(a,b)} <span class="sm">${a} of ${b}</span>`:'–';
+  const per=(a,b,k,note)=>b?`${f1(k*a/b)} <span class="sm">${note}</span>`:'–';
+  const fate=(n,k)=>n.fates[k]||0;
+  const rows=[
+    G('The pulls'),
+    ['Pulls',n=>n.pulls,n=>n.pulls,0],
+    ['Minutes on the boss',n=>n.minutes,n=>n.minutes,0],
+    ['Best pull',n=>n.kill?`<b style="color:var(--accent)">kill</b> <span class="sm">#${n.kill}</span>`:`${f1(n.best.pct)}% <span class="sm">#${n.best.pull}</span>`,n=>n.kill?-1:n.best.pct,-1],
+    ['Reached the heart window',n=>of(n.at_least.AMP,n.pulls),n=>n.at_least.AMP/n.pulls,1],
+    ['Reached stage two',n=>of(n.at_least.S2,n.pulls),n=>n.at_least.S2/n.pulls,1],
+    ['Median time before the wipe',n=>`${Math.round(n.lived_med)}s`,n=>n.lived_med,1],
+    ['Five longest pulls, median',n=>`${Math.round(n.lived_top5)}s`,n=>n.lived_top5,1],
+    ['Deaths before the wipe, per pull',n=>f1(n.pre_deaths/n.pulls),n=>n.pre_deaths/n.pulls,-1],
+    G('Stage one: the eggs'),
+    ['Wipes to two Vipers up',n=>of(n.vipers_wipes,n.wipes),n=>n.vipers_wipes/n.wipes,-1],
+    ['Eggs broken in a soak',n=>of(n.eggs_soaked,n.eggs_ended),n=>n.rates.soaked,1],
+    ['Hatched by the carrier, per 100 eggs',n=>per(n.rates.bad*n.eggs/100,n.eggs,100,`of ${n.eggs} carried`),n=>n.rates.bad,-1],
+    ['… by a wave',n=>per(fate(n,'wave'),n.eggs,100,`${fate(n,'wave')}`),n=>fate(n,'wave')/n.eggs,-1],
+    ['… by carriers touching',n=>per(fate(n,'collision'),n.eggs,100,`${fate(n,'collision')}`),n=>fate(n,'collision')/n.eggs,-1],
+    ['… in the venom pool',n=>per(fate(n,'pool'),n.eggs,100,`${fate(n,'pool')}`),n=>fate(n,'pool')/n.eggs,-1],
+    ['… with the carrier dead',n=>per(fate(n,'died, egg hatched'),n.eggs,100,`${fate(n,'died, egg hatched')}`),n=>fate(n,'died, egg hatched')/n.eggs,-1],
+    ['Vipers per 100 eggs',n=>per(n.vipers,n.eggs,100,`${n.vipers} Vipers`),n=>n.rates.vipers,-1],
+    ['Wave hits per 10 min alive',n=>per(n.waves,n.s1_min,10,`${n.waves} hits`),n=>n.rates.waves,-1],
+    G('Stage one: Coils, Wretch, heart'),
+    ['Second slam fully soaked',n=>of(n.slam2_floor,n.slam2_n),n=>n.rates.slam,1],
+    ['Second slam, median soakers',n=>n.slam2_med==null?'–':`${f1(n.slam2_med)} <span class="sm">8 is the floor</span>`,n=>n.slam2_med,1],
+    ['First Coils: non-carriers in the carriers’ slam',n=>of(n.c1_wrong,n.c1_n),n=>n.c1_n?n.c1_wrong/n.c1_n:null,-1],
+    ['Bubble misses per Fester Burst',n=>n.bub_casts?`${f2(n.bub_hits/n.bub_casts)} <span class="sm">${n.bub_hits} over ${n.bub_casts}</span>`:'–',n=>n.bub_casts?n.bub_hits/n.bub_casts:null,-1],
+    ['Wretches enraged',n=>of(n.wretch_enraged,n.wretches),n=>n.wretches?n.wretch_enraged/n.wretches:null,-1],
+    ['Rawlings enraged, per pull',n=>f2(n.rawlings_enraged/n.pulls),n=>n.rawlings_enraged/n.pulls,-1],
+    ['Mother’s Wrath missed, per pull',n=>f2(n.wrath_fails/n.pulls),n=>n.wrath_fails/n.pulls,-1],
+    ['Heart windows played',n=>n.heart_n,n=>n.heart_n,0],
+    ['Boss health taken in the window, median',n=>n.amp_med==null?'–':`${f1(n.amp_med)}% <span class="sm">best ${f1(n.amp_best)}%</span>`,n=>n.amp_med,1],
+    G('Stage two'),
+    ['Pulls in stage two',n=>n.s2_pulls,n=>n.s2_pulls,0],
+    ['Tether rounds clean',n=>n.teth_plan?of(n.teth_clean,n.teth_rounds):'–',n=>n.teth_plan&&n.teth_rounds?n.teth_clean/n.teth_rounds:null,1,n=>n.teth_rounds],
+    ['Extra Blight Vein ticks per round',n=>n.teth_plan&&n.teth_rounds?`${f2(n.teth_xt/n.teth_rounds)} <span class="sm">${n.teth_xt} over ${n.teth_rounds}</span>`:'–',n=>n.teth_plan&&n.teth_rounds?n.teth_xt/n.teth_rounds:null,-1,n=>n.teth_rounds],
+    ['On the wrong side, 15s in',n=>n.side_plan?of(n.side_wrong,n.side_cells):'–',n=>n.side_plan&&n.side_cells?n.side_wrong/n.side_cells:null,-1,n=>n.s2_pulls],
+    ['Wardens that outlived their second Gestation',n=>of(n.ward_outlived,n.wardens),n=>n.wardens?n.ward_outlived/n.wardens:null,-1,n=>n.s2_pulls],
+    ['Malice let through',n=>of(n.malice_through,n.malice),n=>n.malice?n.malice_through/n.malice:null,-1,n=>n.s2_pulls],
+    ['Small eggs to the cauldron',n=>of(n.small_ok,n.small_eggs),n=>n.small_eggs?n.small_ok/n.small_eggs:null,1,n=>n.s2_pulls],
+    ['Big eggs in, per stage-two pull',n=>n.s2_pulls?`${f2(n.big_in/n.s2_pulls)} <span class="sm">${n.big_in}</span>`:'–',n=>n.s2_pulls?n.big_in/n.s2_pulls:null,1,n=>n.s2_pulls],
+  ];
+  document.querySelector('#t-cmp thead').innerHTML=`<tr><th class="l"></th>${nightHead()}</tr>`;
+  document.querySelector('#t-cmp tbody').innerHTML=rows.map(r=>{
+    if(r.group)return `<tr class="grp"><td class="l" colspan="${N.length+1}">${esc(r.group)}</td></tr>`;
+    const [lab,show,num,dir,sample]=r;
+    const thin=n=>sample&&sample(n)<FEW;
+    return `<tr><td class="l">${esc(lab)}</td>`+N.map((n,i)=>{
+      let arrow='';
+      if(i&&dir&&!thin(n)&&!thin(N[i-1])){const a=num(N[i-1]),b=num(n);
+        if(a!=null&&b!=null&&Math.abs(b-a)>1e-9){const good=(b-a)*dir>0;arrow=`<span class="d ${good?'pos':'neg'}">${b>a?'▲':'▼'}</span>`;}}
+      // the arrow sits beside the value, before any note under it
+      let h=String(show(n));if(!h.includes('<'))h=`<span>${h}</span>`;const k=h.indexOf('<span class="sm"');
+      const t=thin(n)&&h!=='<span>–</span>';
+      return `<td${t?` class="thin" title="only ${sample(n)}: too few to compare"`:''}>${k<0?h+arrow:h.slice(0,k)+arrow+h.slice(k)}</td>`;}).join('')+'</tr>';}).join('');
+})();
+
+/* ---------- what ended the pulls ---------- */
+(function(){
+  const tot={};N.forEach(n=>Object.entries(n.wipe_causes).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const main=order.slice(0,6);const rest=order.slice(6);
+  const C=['var(--crit)','var(--s4)','var(--s1)','var(--s5)','var(--s3)','var(--s2)'];
+  const col=k=>main.includes(k)?C[main.indexOf(k)]:'var(--inter)';
+  const bucket=n=>{const o={};main.forEach(k=>o[k]=n.wipe_causes[k]||0);o.Other=rest.reduce((s,k)=>s+(n.wipe_causes[k]||0),0);return o;};
+  const s=document.getElementById('c-wc'),W=900,L=64,R=10,rh=26,T=4;
+  N.forEach((n,i)=>{const y=T+i*(rh+8);let x=L;const b=bucket(n);
+    txt(s,L-10,y+rh/2+4,n.label,{anchor:'end',size:11,fill:'var(--ink-2)'});
+    Object.entries(b).forEach(([k,v])=>{if(!v)return;const w=(W-L-R)*v/n.wipes;
+      const r=mk(s,'rect',{x,y,width:Math.max(1,w-1),height:rh,fill:k==='Other'?'var(--inter)':col(k),opacity:.9});
+      hook(r,`<b>${esc(n.label)}</b><br>${esc(k)}: ${v} of ${n.wipes} wipes (${pc(v,n.wipes)})`+(k==='Other'?'<br>'+rest.filter(c=>n.wipe_causes[c]).map(c=>`${esc(c)} ${n.wipe_causes[c]}`).join('<br>'):''));
+      if(w>34)txt(s,x+w/2,y+rh/2+4,pc(v,n.wipes),{size:10,fill:'#fff'});x+=w;});
+  });
+  s.setAttribute('viewBox',`0 0 ${W} ${T+N.length*(rh+8)}`);
+  document.getElementById('lg-wc').innerHTML=main.map(k=>`<span><i style="background:${col(k)}"></i>${esc(k)}</span>`).join('')+(rest.length?'<span><i style="background:var(--inter)"></i>Other</span>':'');
+  document.querySelector('#t-wc thead').innerHTML=`<tr><th>Cause</th>${nightHead()}</tr>`;
+  document.querySelector('#t-wc tbody').innerHTML=order.map(k=>`<tr><td>${esc(k)}</td>`+N.map(n=>{const v=n.wipe_causes[k]||0;
+    return `<td${v?'':' class="muted"'}>${v?`${v} <span class="sm">${pc(v,n.wipes)}</span>`:'·'}</td>`;}).join('')+'</tr>').join('')
+    +`<tr><td><b>Wipes</b></td>${N.map(n=>`<td><b>${n.wipes}</b></td>`).join('')}</tr>`;
+})();
+
+/* ---------- heat helpers ---------- */
+const heat=(v,max,good)=>{if(v==null||!max)return '';const a=Math.min(1,v/max);
+  return ` style="background:color-mix(in srgb, ${good?'var(--s3)':'var(--crit)'} ${Math.round(a*55)}%, transparent)"`;};
+
+/* ---------- deaths before the wipe ---------- */
+(function(){
+  const tot={};N.forEach(n=>Object.entries(n.pre_groups).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const rate=(n,k)=>10*(n.pre_groups[k]||0)/n.pulls;
+  const mx=Math.max(...order.flatMap(k=>N.map(n=>rate(n,k))));
+  document.querySelector('#t-pre thead').innerHTML=`<tr><th>Killed by</th>${nightHead()}</tr>`;
+  document.querySelector('#t-pre tbody').innerHTML=order.map(k=>`<tr><td>${esc(k)}</td>`+N.map(n=>{const c=n.pre_groups[k]||0;
+    return c?`<td${heat(rate(n,k),mx)}>${f1(rate(n,k))} <span class="sm">${c}</span></td>`:'<td class="muted">·</td>';}).join('')+'</tr>').join('')
+    +`<tr><td><b>All, per 10 pulls</b></td>${N.map(n=>`<td><b>${f1(10*n.pre_deaths/n.pulls)}</b> <span class="sm">${n.pre_deaths}</span></td>`).join('')}</tr>`;
+})();
+
+/* ---------- players ---------- */
+(function(){
+  const M1=x=>x==null?'–':(x/1e6).toFixed(1)+'M';
+  const METRICS=[
+    {key:'deaths',lab:'Deaths before the wipe',note:'Per ten pulls the player was in. Lower is better.',bad:true,
+      v:p=>p.pulls?10*p.deaths/p.pulls:null,show:v=>f1(v),tip:p=>`${p.deaths} in ${p.pulls} pulls`+(p.deaths?': '+Object.entries(p.dgroups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v}× ${k}`).join(', '):'')},
+    {key:'soak',lab:'Eggs broken in a soak',note:'Of the eggs they carried that ended before the pull did, the share broken in a Coils soak. Nights with fewer than five are left blank. Higher is better.',bad:false,
+      v:p=>p.ended>=5?p.soaked/p.ended:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.soaked} soaked of ${p.ended} (${p.carried} carried)`},
+    {key:'bad',lab:'Eggs hatched by the carrier',note:'Of the eggs they carried that ended before the pull did, the share that hatched: a wave, carriers touching, the venom pool, or the carrier died. Nights with fewer than five are left blank. Lower is better.',bad:true,
+      v:p=>p.ended>=5?p.bad/p.ended:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.bad} hatched of ${p.ended} (${p.carried} carried)`},
+    {key:'waves',lab:'Wave hits',note:'Caustic Waves hits per ten minutes alive in stage one, before the wipe. Nights with under five minutes alive are left blank. Lower is better.',bad:true,
+      v:p=>p.s1_min>=5?10*p.waves/p.s1_min:null,show:v=>f1(v),tip:p=>`${p.waves} hits in ${f1(p.s1_min)} min alive`},
+    {key:'c1',lab:'First Coils, wrong slam',note:'As a non-carrier on the first Coils, in the first slam (the carriers’), of the Coils they were alive for. Tanks are left out. Nights with fewer than five are left blank. Lower is better.',bad:true,
+      v:p=>p.c1_n>=5?p.c1_wrong/p.c1_n:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.c1_wrong} of ${p.c1_n}`},
+    {key:'bub',lab:'Bubbles missed',note:'Fester Burst hits (outside the bubble) per ten casts they were alive for, stage one, before the wipe. The tail tank is left out. Nights with fewer than ten casts are left blank. Lower is better.',bad:true,
+      v:p=>p.bub_casts>=10?10*p.bub_hits/p.bub_casts:null,show:v=>f1(v),tip:p=>`${p.bub_hits} hits over ${p.bub_casts} casts alive`},
+    {key:'heart',lab:'Heart damage per window',note:'Damage into the Venomous Heart per heart window they were in. Nights with fewer than three windows are left blank. Higher is better.',bad:false,
+      v:p=>p.heart_n>=3?p.heart_dmg/p.heart_n:null,show:M1,tip:p=>`${M1(p.heart_dmg)} over ${p.heart_n} windows`},
+    {key:'side',lab:'Wrong side, stage two',note:'On the other side from their group’s, fifteen seconds into stage two, of the pulls they were placed in. Only nights with a sides plan (from 13 Dec). Nights with fewer than three are left blank. Lower is better.',bad:true,
+      v:p=>p.side_n>=3?p.side_wrong/p.side_n:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.side_wrong} of ${p.side_n}`},
+  ];
+  const names=[...new Set(N.flatMap(n=>Object.keys(n.players)))];
+  const ccol=k=>{for(let i=N.length-1;i>=0;i--){const p=N[i].players[k];if(p&&p.cls)return `var(--cls-${p.cls})`;}return 'var(--muted)';};
+  let cur=METRICS[0];
+  function draw(){
+    document.getElementById('pl-note').textContent=cur.note;
+    const vals=k=>N.map(n=>n.players[k]?cur.v(n.players[k]):null);
+    const has=names.filter(k=>vals(k).some(v=>v!=null));
+    const mean=k=>{const L=vals(k).filter(v=>v!=null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:0;};
+    has.sort((a,b)=>mean(b)-mean(a));
+    const all=has.flatMap(vals).filter(v=>v!=null);const mx=Math.max(...all),mn=Math.min(...all);
+    document.querySelector('#t-pl thead').innerHTML=`<tr><th>Player</th>${nightHead()}<th>Trend</th></tr>`;
+    document.querySelector('#t-pl tbody').innerHTML=has.map(k=>{const V=vals(k);const L=V.filter(v=>v!=null);
+      let tr='';if(L.length>=2){const d=L[L.length-1]-L[0];if(Math.abs(d)>1e-9){const good=cur.bad?d<0:d>0;tr=`<span class="${good?'pos':'neg'}">${d>0?'▲':'▼'}</span>`;}}
+      return `<tr><td><span style="color:${ccol(k)}">${esc(k)}</span></td>`+N.map((n,i)=>{const p=n.players[k],v=V[i];if(v==null)return `<td${p?` title="${esc(cur.tip(p))}"`:''}></td>`;
+        const sh=cur.bad?heat(v,mx):heat(mx>mn?(v-mn)/(mx-mn):0,1,true);
+        return `<td${sh} title="${esc(cur.tip(p))}">${cur.show(v)}</td>`;}).join('')+`<td>${tr}</td></tr>`;}).join('');
+    // night average: the mean of that night's cells above, so it reads as the average player that night
+    const AV=N.map((n,i)=>{const L=has.map(k=>vals(k)[i]).filter(v=>v!=null);return L.length?{v:L.reduce((a,b)=>a+b,0)/L.length,n:L.length}:null;});
+    const AL=AV.filter(Boolean).map(a=>a.v);
+    let atr='';if(AL.length>=2){const d=AL[AL.length-1]-AL[0];if(Math.abs(d)>1e-9){const good=cur.bad?d<0:d>0;atr=`<span class="${good?'pos':'neg'}">${d>0?'▲':'▼'}</span>`;}}
+    document.querySelector('#t-pl tfoot').innerHTML=`<tr class="avg"><td><b>Night average</b></td>`+AV.map(a=>a==null?'<td></td>':
+      `<td title="mean of the ${a.n} players with a value that night"><b>${cur.show(a.v)}</b></td>`).join('')+`<td>${atr}</td></tr>`;
+    document.querySelectorAll('#pl-pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur.key));
+  }
+  document.getElementById('pl-pick').innerHTML=METRICS.map(m=>`<button data-k="${m.key}">${esc(m.lab)}</button>`).join('');
+  document.querySelectorAll('#pl-pick button').forEach(b=>b.addEventListener('click',()=>{cur=METRICS.find(m=>m.key===b.dataset.k);draw();}));
+  draw();
+})();
+})();
+</script>

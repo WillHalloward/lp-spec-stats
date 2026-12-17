@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Ula&#x27;tek Mythic: progress (Piian&#x27;s Mid-Pressure, 8 Dec – 17 Dec)</title>
+<meta name="description" content="Piian&#x27;s Mid-Pressure, 4 Mythic nights on Ula&#x27;tek (8 Dec to 17 Dec, 133 pulls) side by side: how far each pull got, what ended them, deaths before the wipe, the eggs, the Coils soaks, the Wretch, the heart, stage two&#x27;s tethers, sides and Wardens, and each player.">
+<meta name="theme-color" content="#e0a526">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Low Pressure">
+<meta property="og:title" content="Ula&#x27;tek Mythic: progress (Piian&#x27;s Mid-Pressure, 8 Dec – 17 Dec)">
+<meta property="og:description" content="Piian&#x27;s Mid-Pressure, 4 Mythic nights on Ula&#x27;tek (8 Dec to 17 Dec, 133 pulls) side by side: how far each pull got, what ended them, deaths before the wipe, the eggs, the Coils soaks, the Wretch, the heart, stage two&#x27;s tethers, sides and Wardens, and each player.">
+<meta property="og:url" content="https://low-pressure-stats.halloward.com/reports/ulatek-mythic-progress">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ula&#x27;tek Mythic: progress (Piian&#x27;s Mid-Pressure, 8 Dec – 17 Dec)">
+<meta name="twitter:description" content="Piian&#x27;s Mid-Pressure, 4 Mythic nights on Ula&#x27;tek (8 Dec to 17 Dec, 133 pulls) side by side: how far each pull got, what ended them, deaths before the wipe, the eggs, the Coils soaks, the Wretch, the heart, stage two&#x27;s tethers, sides and Wardens, and each player.">
+<link rel="canonical" href="https://low-pressure-stats.halloward.com/reports/ulatek-mythic-progress">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* The shared look of every report page (all builders but nekzali and
+ * rouse_spawns, which are deliberate one-offs). Builders put it in with
+ * report_builders/page.py: shared_head() replaces __SHARED_CSS__ in a
+ * template's <head>, then the template's own rules follow in the same <style>
+ * and win over these. Change the house look here, not in a template. */
+:root{
+  --ground:#eaeee6; --surface:#f7faf3; --surface-2:#eef2e8;
+  --ink:#131c17; --ink-2:#3c4c42; --muted:#63735f; --rule:#cdd6c6;
+  --accent:#5f7a0d;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --crit:#c93b3a;
+  --fatal:#4b0a17; --inter:#9aa595;
+  --cls-DeathKnight:#b0182f; --cls-DemonHunter:#8a26ab; --cls-Druid:#b45900; --cls-Evoker:#23786a;
+  --cls-Hunter:#4f7419; --cls-Mage:#16708d; --cls-Monk:#007a52; --cls-Paladin:#b8487a; --cls-Priest:#5c5c5c;
+  --cls-Rogue:#6f6200; --cls-Shaman:#0063c4; --cls-Warlock:#5d60c8; --cls-Warrior:#8a6235;
+  --grid:#d7dfd0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0e1411; --surface:#151d18; --surface-2:#1b241d;
+  --ink:#e9efe5; --ink-2:#c3cfbe; --muted:#93a397; --rule:#2b3830;
+  --accent:#a9c93c;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
+  --fatal:#ffc2cd; --inter:#4d5a50;
+  --cls-DeathKnight:#f0505f; --cls-DemonHunter:#c45ce8; --cls-Druid:#ff7c0a; --cls-Evoker:#3fb39b;
+  --cls-Hunter:#aad372; --cls-Mage:#3fc7eb; --cls-Monk:#00ff98; --cls-Paladin:#f48cba; --cls-Priest:#e8e8e8;
+  --cls-Rogue:#fff468; --cls-Shaman:#3d9bff; --cls-Warlock:#8788ee; --cls-Warrior:#c69b6d;
+  --grid:#26312a;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --ground:#0e1411; --surface:#151d18; --surface-2:#1b241d;
+  --ink:#e9efe5; --ink-2:#c3cfbe; --muted:#93a397; --rule:#2b3830;
+  --accent:#a9c93c;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --crit:#e66767;
+  --fatal:#ffc2cd; --inter:#4d5a50;
+  --cls-DeathKnight:#f0505f; --cls-DemonHunter:#c45ce8; --cls-Druid:#ff7c0a; --cls-Evoker:#3fb39b;
+  --cls-Hunter:#aad372; --cls-Mage:#3fc7eb; --cls-Monk:#00ff98; --cls-Paladin:#f48cba; --cls-Priest:#e8e8e8;
+  --cls-Rogue:#fff468; --cls-Shaman:#3d9bff; --cls-Warlock:#8788ee; --cls-Warrior:#c69b6d;
+  --grid:#26312a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);
+  font-family:"Newsreader",Georgia,serif;font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:40px 72px;
+  display:flex;flex-direction:column;gap:44px}
+h1,h2,h3,.lab{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+h1{font-size:clamp(38px,7vw,60px);font-weight:700;line-height:.98;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:26px;font-weight:600;letter-spacing:.02em}
+h3{font-size:17px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.lab{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:600;color:var(--muted)}
+p{margin:0;max-width:66ch;color:var(--ink-2)}
+a{color:var(--accent)}
+header .rule{height:3px;background:var(--accent);width:74px;margin:14px 0 18px}
+header .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;padding:1px}
+.tile{box-shadow:0 0 0 1px var(--rule)}
+.tile{background:var(--surface);padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.tile .n{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .n small{font-size:14px;color:var(--muted);font-weight:400}
+.tile .lab{font-size:11px}
+section{display:flex;flex-direction:column;gap:14px}
+section > .head{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--rule);padding-top:14px}
+figure{margin:0;background:var(--surface);border:1px solid var(--rule);padding:16px 14px 10px}
+figcaption{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);padding-top:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2);padding-bottom:8px}
+.legend i{width:11px;height:11px;display:inline-block;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.tblwrap{overflow-x:auto;border:1px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;
+  text-align:right;color:var(--muted);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+td.l,th.l{text-align:left}
+.pos{color:var(--s3)} .neg{color:var(--crit)}
+.note{background:var(--surface-2);border-left:3px solid var(--accent);padding:14px 16px;font-size:14.5px;display:flex;flex-direction:column;gap:10px}
+.note p{max-width:78ch}
+.mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;padding:1px}
+.mech div{box-shadow:0 0 0 1px var(--rule)}
+.mech div{background:var(--surface);padding:14px 16px;font-size:14.5px;color:var(--ink-2)}
+.mech b{font-family:"Barlow Condensed",sans-serif;font-size:16px;letter-spacing:.04em;color:var(--ink);display:block;margin-bottom:4px}
+.tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,.25);
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.45;padding:7px 9px;z-index:9;max-width:260px}
+.role{font-family:"Barlow Condensed",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;
+  border:1px solid currentColor;padding:0 3px;margin-right:5px;opacity:.75;vertical-align:1px}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding-top:14px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:10px}
+.chips button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface-2);color:var(--ink-2);
+  border:1px solid var(--rule);padding:3px 8px;cursor:pointer;border-radius:2px}
+.chips button.on{background:var(--accent);color:var(--ground);border-color:var(--accent)}
+.chips button.ko{border-bottom:2px solid var(--crit)}
+.grid td{padding:4px 2px;text-align:center;font-size:11px}
+.grid th{padding:9px 3px}
+.grid td.c{min-width:52px}
+td.names{white-space:normal;min-width:150px;line-height:1.35}
+td.names .nm{display:inline-block;white-space:nowrap;margin-right:8px}
+.grid th{text-align:center}
+.burst{background:color-mix(in srgb,var(--crit) 18%,var(--surface));color:var(--ink);font-weight:600}
+tbody tr:hover td.burst{background:color-mix(in srgb,var(--crit) 22%,var(--surface-2))}
+.sm{font-size:11px;color:var(--muted)}
+.key{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);max-width:none}
+.lead ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;max-width:78ch;color:var(--ink-2)}
+.lead b{color:var(--ink)}
+/* charts keep a readable size on a phone and scroll sideways instead */
+figure{overflow-x:auto}
+figure > svg{min-width:640px}
+/* the first column stays put when a wide table scrolls */
+.tblwrap th:first-child,.tblwrap td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;box-shadow:1px 0 0 var(--rule)}
+@media (max-width:480px){.tblwrap td .role{display:none}}
+.lgwrap summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer;padding-bottom:6px}
+.grid td .sm{margin-left:1px}
+tbody tr:hover td:first-child{background:var(--surface-2)}
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:0 6px;border:1px solid var(--rule);border-radius:9px;color:var(--ink-2)}
+.bar{display:inline-block;height:9px;background:var(--accent);vertical-align:-1px;margin-right:6px;border-radius:1px}
+/* section heads: result, column key, how it's counted (CLAUDE.md) */
+p.lede{font-size:17px;color:var(--ink);max-width:72ch}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:78ch;font-size:14px}
+dl.defs dt{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;
+  font-weight:600;color:var(--ink);padding-top:1px;white-space:nowrap}
+dl.defs dd{margin:0;color:var(--ink-2)}
+@media (max-width:600px){dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+details.how summary{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);cursor:pointer}
+details.how ul{margin:8px 0 0;padding-left:18px;max-width:78ch;font-size:14px;color:var(--ink-2)}
+details.how li{margin-bottom:4px}
+/* a head part-way down a section, over its next chart or table */
+.subhead{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+.hm td{padding:4px 6px;text-align:center;font-size:11px;min-width:54px;font-variant-numeric:tabular-nums}
+.hm th{padding:6px 6px;text-align:center;font-size:11px}
+.hm td:first-child,.hm th:first-child{text-align:left;padding-left:10px;min-width:150px}
+.cmp{width:100%;table-layout:fixed}
+.cmp td{font-variant-numeric:tabular-nums;white-space:normal;vertical-align:top}
+.cmp td.l,.cmp th.l{white-space:normal;width:34%}
+/* the note under a value goes on its own line, so the nights fit the page */
+.cmp td .sm{display:block;line-height:1.3;margin-top:1px}
+.cmp td.thin{color:var(--muted)}
+@media (max-width:720px){.cmp{table-layout:auto;width:auto}.cmp td.l,.cmp th.l{width:auto;min-width:150px}}
+.cmp tr.grp td{background:var(--surface-2);font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--ink-2)}
+.d{font-size:10px;margin-left:4px}
+#pl-pick button{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--surface);color:var(--ink-2);border:1px solid var(--rule);padding:4px 9px;border-radius:3px;cursor:pointer}
+#pl-pick button.on{border-color:var(--accent);color:var(--ink);background:var(--surface-2)}
+#t-pl tfoot td{border-top:2px solid var(--muted)}
+</style>
+<style>img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Strip tying the report back to the site it is served from. */
+.report-nav{display:flex;gap:18px;align-items:center;justify-content:center;
+  background:#070912;color:#8b95ad;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;
+  padding:10px 16px;border-bottom:1px solid #1c2438}
+.report-nav a{color:#8b95ad;text-decoration:none}
+.report-nav a:hover{color:#e0a526}
+.report-nav span{color:#e0a526;letter-spacing:.12em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<nav class="report-nav">
+  <a href="/reports">&larr; Reports</a>
+  <span>Low Pressure</span>
+  <a href="https://www.warcraftlogs.com/reports/LgJzdqN1TMvfRFVY">Warcraft Logs</a>
+</nav>
+<div class="wrap">
+<header>
+  <div class="lab">4 nights &middot; Mythic</div>
+  <h1>Ula&rsquo;tek Mythic,<br>night against night</h1>
+  <div class="rule"></div>
+  <p>Piian's Mid-Pressure&rsquo;s Mythic prog on Ula&rsquo;tek, 8 Dec to 17 Dec: how far the pulls got, what ended them, and each mechanic&rsquo;s numbers side by side. Everything comes from the same analysis as each night&rsquo;s own page, so the two always agree; follow a date to that night.</p>
+  <div class="meta">
+    <span>The Venomous Abyss &middot; Mythic</span><span>133 pulls</span><span>6.4 hours on the boss</span>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="lab">Best pull, latest night</span><span class="n">63.7%<small> 17 Dec, pull 27</small></span><span class="muted">8 Dec: 70.6%</span></div>
+  <div class="tile"><span class="lab">Pulls into stage two</span><span class="n">35%<small> 17 Dec</small></span><span class="muted">8 Dec: 5%</span></div>
+  <div class="tile"><span class="lab">Wipes to two Vipers in stage one</span><span class="n">35%<small> 17 Dec</small></span><span class="muted">8 Dec: 71%</span></div>
+  <div class="tile"><span class="lab">Deaths before the wipe, per pull</span><span class="n">1.7<small> 17 Dec</small></span><span class="muted">8 Dec: 2.3</span></div>
+</div>
+
+<section>
+  <div class="head"><h2>Every pull</h2>
+  <p class="lede">One bar per pull, a row per night, in the order they were pulled. Hover for what ended it.</p>
+  <dl class="defs"><dt>Height</dt><dd>how long the pull lived before its wipe started</dd><dt>Colour</dt><dd>how far it got before the wipe: stage one, the heart window (145s), or stage two</dd></dl></div>
+  <figure><div class="legend" id="lg-pulls"></div><svg id="c-pulls"></svg></figure>
+</section>
+
+<section>
+  <div class="head"><h2>How far the pulls got</h2>
+  <p class="lede">17 Dec: <b>35%</b> of pulls into stage two, against 5% on 8 Dec. Where a night&rsquo;s line drops sharply is the wall that night.</p>
+  <dl class="defs"><dt>Checkpoint</dt><dd>a moment of the fight; the stage-two ones are counted from the start of stage two</dd><dt>Cell</dt><dd>the share of that night&rsquo;s pulls still alive past the checkpoint, before its wipe started</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Times are the usual ones in the log: the Coils slams at 40s and 44s, then 134s and 138s; Ula&rsquo;tek relocates at 77s; the second egg set&rsquo;s wave at 113s; the heart opens at 145s; stage two starts at about 174s.</li><li>The tethers come about 23s into stage two and the second Writhing Gestation about 55s in. The big eggs hatch at 264s.</li><li>A stage counts as reached only if it started before the wipe.</li></ul></details></div>
+  <figure><div class="legend" id="lg-fun"></div><svg id="c-fun"></svg></figure>
+  <div class="tblwrap"><table class="hm" id="t-fun"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Night by night</h2>
+  <dl class="defs"><dt>&#x25B2; &#x25BC;</dt><dd>the change from the night before, green where that is better and red where it is worse</dd><dt>Grey</dt><dd>a stage-two rate over fewer than 4 pulls or rounds: too few to compare, so no arrow</dd><dt>–</dt><dd>nothing to count, or no plan that night to score against</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every number is a rate where the size of the night would otherwise decide it: per pull, per egg, per minute alive, per cast or per round.</li><li>Only what happened before each wipe counts.</li><li>The stage-one rates are the night page&rsquo;s own &ldquo;since last night&rdquo; numbers.</li><li>First Coils: non-carriers who soaked the first slam (the carriers&rsquo;), of those alive for both slams, as on the night page. The rule is the same every night; the second Coils changed on 10 Dec, so it isn&rsquo;t compared here.</li><li>Tethers and sides are scored against that night&rsquo;s plan; 8 and 10 Dec had none.</li></ul></details></div>
+  <div class="tblwrap"><table class="cmp" id="t-cmp"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>What ended the pulls</h2>
+  <p class="lede">17 Dec: <b>35%</b> of wipes to two Vipers up in stage one, against 71% on 8 Dec.</p>
+  <dl class="defs"><dt>Two Vipers up</dt><dd>a second Viper while another was alive; in brackets, how most of the eggs behind them broke</dd><dt>Egg broke, then deaths</dt><dd>a run of deaths with an egg broken in the 20s before it</dd><dt>Stage two</dt><dd>a wipe that began in stage two, by what killed most of its first four deaths</dd><dt>Other causes</dt><dd>what killed most of the first four deaths of the wipe</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The wipe and its first deaths are the night page&rsquo;s own: the first run of four deaths in eight seconds the raid never recovers from, or a second Viper up while another is alive.</li><li>Shares are of that night&rsquo;s wipes.</li></ul></details></div>
+  <figure><div class="legend" id="lg-wc"></div><svg id="c-wc"></svg></figure>
+  <div class="tblwrap"><table class="hm" id="t-wc"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Deaths before the wipe</h2>
+  <p class="lede">17 Dec: <b>1.7</b> deaths before the wipe per pull, against 2.3 on 8 Dec.</p>
+  <dl class="defs"><dt>Cell</dt><dd>deaths per ten pulls, so the nights compare (the small number is the count). Darker is more</dd><dt>Killed by</dt><dd>the killing ability; melee is named by the add or the tail that hit</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every death before its pull&rsquo;s wipe started.</li></ul></details></div>
+  <div class="tblwrap"><table class="hm" id="t-pre"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Players</h2>
+  <p class="lede">One mechanic at a time, player by player, night by night. Hover a cell for the raw numbers.</p>
+  <dl class="defs"><dt>Blank</dt><dd>a night they were not in, or too little to count</dd></dl></div>
+  <div class="legend" id="pl-pick" style="gap:6px"></div>
+  <p class="muted" id="pl-note" style="font-size:13px;margin:4px 0 8px"></p>
+  <div class="tblwrap"><table class="hm" id="t-pl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<footer>Built from the Warcraft Logs v2 API &middot; m8CMQpJnrWBZh3xV &middot; FhgAyCYRpG3wdcZ8 &middot; 7FwadVTDtzLcZMbH &middot; LgJzdqN1TMvfRFVY.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script id="data" type="application/json">{"nights":[{"code":"m8CMQpJnrWBZh3xV","date":"2026-12-08","slug":"ulatek-mythic-prog-2026-12-08","label":"8 Dec","pulls":38,"minutes":99,"best":{"pull":38,"pct":70.63,"reached":"S2"},"kill":null,"at_least":{"AMP":3,"S2":2},"lived_med":118.8,"lived_top5":150.6,"pull_rows":[{"pull":1,"reached":"S1","pct":90.51,"lived":54.9,"cause":"Egg broke, then deaths","kill":false},{"pull":2,"reached":"S1","pct":87.97,"lived":73.4,"cause":"Two Vipers up (not traced)","kill":false},{"pull":3,"reached":"S1","pct":92.09,"lived":44.6,"cause":"Egg broke, then deaths","kill":false},{"pull":4,"reached":"S1","pct":87.6,"lived":100.9,"cause":"Rattler Slam","kill":false},{"pull":5,"reached":"S1","pct":86.55,"lived":112.9,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":6,"reached":"S1","pct":84.96,"lived":117.1,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":7,"reached":"S1","pct":82.5,"lived":114.5,"cause":"Two Vipers up (wave)","kill":false},{"pull":8,"reached":"S1","pct":83.25,"lived":114.5,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":9,"reached":"S1","pct":83.95,"lived":118.4,"cause":"Noxious Splash","kill":false},{"pull":10,"reached":"S1","pct":83.39,"lived":123.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":11,"reached":"S1","pct":82.18,"lived":123.0,"cause":"Two Vipers up (wave)","kill":false},{"pull":12,"reached":"S1","pct":83.98,"lived":108.4,"cause":"Fester Burst","kill":false},{"pull":13,"reached":"S1","pct":89.14,"lived":74.1,"cause":"Two Vipers up (wave)","kill":false},{"pull":14,"reached":"S1","pct":86.94,"lived":123.9,"cause":"Egg broke, then deaths","kill":false},{"pull":15,"reached":"S1","pct":83.56,"lived":120.8,"cause":"Two Vipers up (wave)","kill":false},{"pull":16,"reached":"S1","pct":82.43,"lived":127.9,"cause":"Egg broke, then deaths","kill":false},{"pull":17,"reached":"S1","pct":79.68,"lived":118.8,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":18,"reached":"S1","pct":84.54,"lived":117.4,"cause":"Caustic Waves","kill":false},{"pull":19,"reached":"S1","pct":83.12,"lived":122.5,"cause":"Two Vipers up (wave)","kill":false},{"pull":20,"reached":"S1","pct":83.43,"lived":119.3,"cause":"Two Vipers up (wave)","kill":false},{"pull":21,"reached":"S1","pct":82.57,"lived":130.3,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":22,"reached":"S1","pct":83.27,"lived":126.1,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":23,"reached":"AMP","pct":74.44,"lived":150.6,"cause":"Two Vipers up (wave)","kill":false},{"pull":24,"reached":"S1","pct":74.64,"lived":137.0,"cause":"Two Vipers up (wave)","kill":false},{"pull":25,"reached":"S1","pct":80.68,"lived":119.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":26,"reached":"S2","pct":74.46,"lived":178.0,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":27,"reached":"S1","pct":82.48,"lived":118.7,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":28,"reached":"S1","pct":88.75,"lived":35.7,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":29,"reached":"S1","pct":73.12,"lived":121.3,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":30,"reached":"S1","pct":79.17,"lived":119.8,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":31,"reached":"S1","pct":83.07,"lived":115.9,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":32,"reached":"S1","pct":79.95,"lived":117.3,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":33,"reached":"S1","pct":85.13,"lived":116.1,"cause":"Egg broke, then deaths","kill":false},{"pull":34,"reached":"S1","pct":92.73,"lived":31.4,"cause":"Two Vipers up (not traced)","kill":false},{"pull":35,"reached":"S1","pct":82.07,"lived":114.8,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":36,"reached":"S1","pct":82.09,"lived":122.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":37,"reached":"S1","pct":80.44,"lived":127.3,"cause":"Two Vipers up (wave)","kill":false},{"pull":38,"reached":"S2","pct":70.63,"lived":256.0,"cause":"Stage two: Necrotic Vapors","kill":false}],"wipe_causes":{"Egg broke, then deaths":5,"Two Vipers up (not traced)":2,"Rattler Slam":1,"Two Vipers up (carrier died)":11,"Two Vipers up (wave)":12,"Noxious Splash":1,"Fester Burst":1,"Two Vipers up (left on the floor)":2,"Caustic Waves":1,"Stage two: Necrotic Vapors":2},"wipes":38,"vipers_wipes":27,"pre_deaths":86,"pre_groups":{"Vipers":7,"Spectral Coils":5,"Caustic Waves":19,"Fester Burst":14,"Tail (Gore Rattle)":3,"Wretch":4,"Noxious Shell":2,"Necrotic Vapors":9,"Noxious Splash":3,"Mephitic Thrash":7,"Putrid Membrane":1,"Rage of the Shackled":3,"Rawlings":4,"Stone Venom":1,"Virulent Spit":2,"Blight Vein":2},"funnel":[{"label":"Past the first Coils (44s)","n":35},{"label":"Past the relocation (77s)","n":32},{"label":"Past the second set’s wave (113s)","n":25},{"label":"Past the second Coils (138s)","n":3},{"label":"Heart window (145s)","n":3},{"label":"Stage two (174s)","n":2},{"label":"Past the tethers (+30s)","n":1},{"label":"Past the second Gestation (+60s)","n":1},{"label":"Past the big eggs’ hatch (264s)","n":0}],"rates":{"best":70.6,"s2":5.2631578947368425,"soaked":66.3685152057245,"bad":32.021466905187836,"vipers":32.91592128801431,"slam":0.0,"waves":3.0713846945043644},"eggs":559,"eggs_ended":559,"eggs_soaked":371,"fates":{"wave":66,"collision":50,"pool":6,"died, egg hatched":57,"died":9,"hatched, cause not logged":0},"vipers":184,"waves":430,"s1_min":1400.0,"slam2_floor":0,"slam2_n":38,"slam2_med":4,"c1_n":362,"c1_wrong":228,"bub_hits":163,"bub_casts":104,"wretches":75,"wretch_enraged":72,"heart_n":3,"amp_med":7.9,"amp_best":12.0,"wrath_fails":2,"rawlings_enraged":37,"s1_pulls":38,"s2_pulls":2,"teth_plan":false,"teth_rounds":0,"teth_clean":0,"teth_xt":0,"side_plan":false,"side_cells":0,"side_wrong":0,"wardens":2,"ward_outlived":2,"malice":4,"malice_through":0,"small_eggs":2,"small_ok":2,"big_in":0,"players":{"Aeonara":{"pulls":38,"deaths":0,"dgroups":{},"carried":55,"ended":55,"soaked":34,"bad":14,"waves":25,"s1_min":71.0,"c1_n":7,"c1_wrong":2,"bub_hits":9,"bub_casts":104,"heart_n":1,"heart_dmg":9613,"side_n":0,"side_wrong":0,"cls":"Priest","role":"healer"},"Angryde":{"pulls":38,"deaths":4,"dgroups":{"Caustic Waves":1,"Fester Burst":2,"Mephitic Thrash":1},"carried":15,"ended":15,"soaked":8,"bad":7,"waves":24,"s1_min":69.19,"c1_n":30,"c1_wrong":25,"bub_hits":4,"bub_casts":102,"heart_n":3,"heart_dmg":12873665,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"dps"},"Taranus":{"pulls":38,"deaths":11,"dgroups":{"Wretch":3,"Caustic Waves":3,"Necrotic Vapors":1,"Mephitic Thrash":3,"Rage of the Shackled":1},"carried":15,"ended":15,"soaked":9,"bad":6,"waves":22,"s1_min":69.23,"c1_n":30,"c1_wrong":16,"bub_hits":4,"bub_casts":100,"heart_n":3,"heart_dmg":25441738,"side_n":0,"side_wrong":0,"cls":"Shaman","role":"dps"},"Aelyssar":{"pulls":38,"deaths":6,"dgroups":{"Tail (Gore Rattle)":1,"Spectral Coils":1,"Necrotic Vapors":2,"Rawlings":1,"Caustic Waves":1},"carried":6,"ended":6,"soaked":5,"bad":1,"waves":27,"s1_min":70.1,"c1_n":31,"c1_wrong":28,"bub_hits":2,"bub_casts":103,"heart_n":3,"heart_dmg":24233901,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"dps"},"Vesemirr":{"pulls":38,"deaths":2,"dgroups":{"Vipers":1,"Stone Venom":1},"carried":1,"ended":1,"soaked":0,"bad":1,"waves":47,"s1_min":70.88,"c1_n":0,"c1_wrong":0,"bub_hits":3,"bub_casts":103,"heart_n":3,"heart_dmg":2664095,"side_n":0,"side_wrong":0,"cls":"Warrior","role":"tank"},"Morphinetime":{"pulls":38,"deaths":4,"dgroups":{"Spectral Coils":1,"Fester Burst":2,"Caustic Waves":1},"carried":32,"ended":32,"soaked":20,"bad":11,"waves":20,"s1_min":70.19,"c1_n":23,"c1_wrong":23,"bub_hits":13,"bub_casts":103,"heart_n":0,"heart_dmg":0,"side_n":0,"side_wrong":0,"cls":"Evoker","role":"healer"},"Huibalast":{"pulls":38,"deaths":6,"dgroups":{"Fester Burst":2,"Noxious Shell":1,"Rage of the Shackled":1,"Caustic Waves":1,"Tail (Gore Rattle)":1},"carried":65,"ended":65,"soaked":44,"bad":21,"waves":18,"s1_min":70.35,"c1_n":1,"c1_wrong":0,"bub_hits":20,"bub_casts":104,"heart_n":2,"heart_dmg":18481463,"side_n":0,"side_wrong":0,"cls":"Mage","role":"dps"},"Angiê":{"pulls":38,"deaths":9,"dgroups":{"Fester Burst":4,"Wretch":1,"Necrotic Vapors":1,"Caustic Waves":2,"Rawlings":1},"carried":1,"ended":1,"soaked":0,"bad":1,"waves":7,"s1_min":67.8,"c1_n":36,"c1_wrong":16,"bub_hits":16,"bub_casts":101,"heart_n":3,"heart_dmg":4935990,"side_n":0,"side_wrong":0,"cls":"Druid","role":"dps"},"Wuschle":{"pulls":38,"deaths":1,"dgroups":{"Vipers":1},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":42,"s1_min":70.9,"c1_n":36,"c1_wrong":35,"bub_hits":18,"bub_casts":104,"heart_n":1,"heart_dmg":79943,"side_n":0,"side_wrong":0,"cls":"Priest","role":"healer"},"Monkeydgarp":{"pulls":38,"deaths":5,"dgroups":{"Tail (Gore Rattle)":1,"Vipers":2,"Fester Burst":1,"Mephitic Thrash":1},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":7,"s1_min":68.88,"c1_n":33,"c1_wrong":14,"bub_hits":1,"bub_casts":100,"heart_n":3,"heart_dmg":15399145,"side_n":0,"side_wrong":0,"cls":"Warrior","role":"dps"},"Indris":{"pulls":38,"deaths":1,"dgroups":{"Caustic Waves":1},"carried":3,"ended":3,"soaked":1,"bad":2,"waves":11,"s1_min":70.81,"c1_n":35,"c1_wrong":16,"bub_hits":2,"bub_casts":104,"heart_n":3,"heart_dmg":32759941,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"dps"},"Backtospawn":{"pulls":38,"deaths":0,"dgroups":{},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":11,"s1_min":71.12,"c1_n":36,"c1_wrong":8,"bub_hits":7,"bub_casts":104,"heart_n":3,"heart_dmg":34010796,"side_n":0,"side_wrong":0,"cls":"DeathKnight","role":"dps"},"Iylenvur":{"pulls":38,"deaths":3,"dgroups":{"Caustic Waves":1,"Mephitic Thrash":1,"Vipers":1},"carried":66,"ended":66,"soaked":43,"bad":23,"waves":14,"s1_min":69.68,"c1_n":2,"c1_wrong":2,"bub_hits":11,"bub_casts":102,"heart_n":3,"heart_dmg":37882447,"side_n":0,"side_wrong":0,"cls":"Mage","role":"dps"},"Piiaan":{"pulls":38,"deaths":10,"dgroups":{"Caustic Waves":3,"Spectral Coils":2,"Necrotic Vapors":1,"Noxious Splash":1,"Noxious Shell":1,"Fester Burst":1,"Rage of the Shackled":1},"carried":57,"ended":57,"soaked":39,"bad":18,"waves":28,"s1_min":67.56,"c1_n":3,"c1_wrong":1,"bub_hits":4,"bub_casts":100,"heart_n":3,"heart_dmg":4674478,"side_n":0,"side_wrong":0,"cls":"Hunter","role":"dps"},"Шамшыммыч":{"pulls":38,"deaths":6,"dgroups":{"Noxious Splash":1,"Necrotic Vapors":1,"Rawlings":2,"Virulent Spit":1,"Blight Vein":1},"carried":64,"ended":64,"soaked":41,"bad":23,"waves":22,"s1_min":70.63,"c1_n":2,"c1_wrong":1,"bub_hits":13,"bub_casts":104,"heart_n":2,"heart_dmg":15501089,"side_n":0,"side_wrong":0,"cls":"Shaman","role":"dps"},"Valanarr":{"pulls":38,"deaths":7,"dgroups":{"Fester Burst":2,"Mephitic Thrash":1,"Necrotic Vapors":1,"Putrid Membrane":1,"Caustic Waves":2},"carried":1,"ended":1,"soaked":0,"bad":1,"waves":19,"s1_min":69.24,"c1_n":36,"c1_wrong":33,"bub_hits":21,"bub_casts":102,"heart_n":1,"heart_dmg":43040,"side_n":0,"side_wrong":0,"cls":"Druid","role":"healer"},"Laradendusk":{"pulls":38,"deaths":0,"dgroups":{},"carried":4,"ended":4,"soaked":0,"bad":4,"waves":19,"s1_min":71.12,"c1_n":0,"c1_wrong":0,"bub_hits":0,"bub_casts":104,"heart_n":3,"heart_dmg":22443114,"side_n":0,"side_wrong":0,"cls":"Monk","role":"tank"},"Niydra":{"pulls":38,"deaths":5,"dgroups":{"Caustic Waves":2,"Necrotic Vapors":2,"Virulent Spit":1},"carried":27,"ended":27,"soaked":20,"bad":7,"waves":26,"s1_min":70.11,"c1_n":20,"c1_wrong":7,"bub_hits":9,"bub_casts":102,"heart_n":2,"heart_dmg":17641512,"side_n":0,"side_wrong":0,"cls":"Warlock","role":"dps"},"Mattiseppo":{"pulls":38,"deaths":1,"dgroups":{"Spectral Coils":1},"carried":71,"ended":71,"soaked":56,"bad":14,"waves":8,"s1_min":70.62,"c1_n":0,"c1_wrong":0,"bub_hits":2,"bub_casts":103,"heart_n":3,"heart_dmg":42222085,"side_n":0,"side_wrong":0,"cls":"Rogue","role":"dps"},"Alfi":{"pulls":38,"deaths":5,"dgroups":{"Vipers":2,"Noxious Splash":1,"Caustic Waves":1,"Blight Vein":1},"carried":70,"ended":70,"soaked":48,"bad":22,"waves":33,"s1_min":70.61,"c1_n":1,"c1_wrong":1,"bub_hits":4,"bub_casts":103,"heart_n":3,"heart_dmg":29524185,"side_n":0,"side_wrong":0,"cls":"DemonHunter","role":"dps"}}},{"code":"FhgAyCYRpG3wdcZ8","date":"2026-12-10","slug":"ulatek-mythic-prog-2026-12-10","label":"10 Dec","pulls":33,"minutes":95,"best":{"pull":22,"pct":66.41,"reached":"S2"},"kill":null,"at_least":{"AMP":8,"S2":8},"lived_med":127.8,"lived_top5":216.4,"pull_rows":[{"pull":1,"reached":"S1","pct":83.49,"lived":126.6,"cause":"Egg broke, then deaths","kill":false},{"pull":2,"reached":"S1","pct":81.68,"lived":130.3,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":3,"reached":"S2","pct":74.33,"lived":216.4,"cause":"Stage two: Blight Vein","kill":false},{"pull":4,"reached":"S1","pct":82.27,"lived":128.9,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":5,"reached":"S1","pct":83.4,"lived":119.4,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":6,"reached":"S1","pct":91.7,"lived":37.5,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":7,"reached":"S1","pct":80.49,"lived":122.0,"cause":"Two Vipers up (wave)","kill":false},{"pull":8,"reached":"S2","pct":71.89,"lived":207.5,"cause":"Stage two: Blight Vein","kill":false},{"pull":9,"reached":"S1","pct":82.43,"lived":125.9,"cause":"Two Vipers up (wave)","kill":false},{"pull":10,"reached":"S1","pct":81.59,"lived":123.8,"cause":"Two Vipers up (wave)","kill":false},{"pull":11,"reached":"S1","pct":80.07,"lived":131.7,"cause":"Egg broke, then deaths","kill":false},{"pull":12,"reached":"S1","pct":81.81,"lived":124.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":13,"reached":"S1","pct":79.14,"lived":123.8,"cause":"Two Vipers up (wave)","kill":false},{"pull":14,"reached":"S1","pct":83.33,"lived":120.1,"cause":"Two Vipers up (wave)","kill":false},{"pull":15,"reached":"S1","pct":79.69,"lived":122.6,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":16,"reached":"S1","pct":82.16,"lived":115.6,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":17,"reached":"S1","pct":72.03,"lived":127.8,"cause":"Two Vipers up (wave)","kill":false},{"pull":18,"reached":"S1","pct":80.52,"lived":118.9,"cause":"Two Vipers up (wave)","kill":false},{"pull":19,"reached":"S1","pct":67.41,"lived":137.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":20,"reached":"S1","pct":74.56,"lived":136.1,"cause":"Egg broke, then deaths","kill":false},{"pull":21,"reached":"S1","pct":80.64,"lived":122.1,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":22,"reached":"S2","pct":66.41,"lived":191.0,"cause":"Stage two: Malice","kill":false},{"pull":23,"reached":"S1","pct":75.81,"lived":136.2,"cause":"Egg broke, then deaths","kill":false},{"pull":24,"reached":"S1","pct":75.91,"lived":139.0,"cause":"Egg broke, then deaths","kill":false},{"pull":25,"reached":"S2","pct":70.78,"lived":199.2,"cause":"Stage two: Doomscale Warden","kill":false},{"pull":26,"reached":"S2","pct":75.79,"lived":181.9,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":27,"reached":"S1","pct":78.71,"lived":130.8,"cause":"Egg broke, then deaths","kill":false},{"pull":28,"reached":"S1","pct":80.04,"lived":124.8,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":29,"reached":"S1","pct":93.06,"lived":37.1,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":30,"reached":"S2","pct":66.73,"lived":217.1,"cause":"Stage two: Blight Vein","kill":false},{"pull":31,"reached":"S2","pct":72.1,"lived":209.6,"cause":"Stage two: two Vipers up","kill":false},{"pull":32,"reached":"S2","pct":67.87,"lived":217.4,"cause":"Stage two: Blight Vein","kill":false},{"pull":33,"reached":"S1","pct":91.26,"lived":44.2,"cause":"Egg broke, then deaths","kill":false}],"wipe_causes":{"Egg broke, then deaths":7,"Two Vipers up (carrier died)":8,"Stage two: Blight Vein":4,"Two Vipers up (left on the floor)":1,"Two Vipers up (wave)":9,"Stage two: Malice":1,"Stage two: Doomscale Warden":1,"Stage two: Necrotic Vapors":1,"Stage two: two Vipers up":1},"wipes":33,"vipers_wipes":18,"pre_deaths":80,"pre_groups":{"Spectral Coils":6,"Noxious Splash":6,"Toxin Cloud":1,"Caustic Waves":23,"Fester Burst":10,"Rage of the Shackled":6,"Wretch":2,"Rawlings":2,"Vipers":5,"Mephitic Thrash":1,"Necrotic Vapors":9,"Stone Venom":2,"Petrifying Sting":1,"Doomscale Warden":2,"Noxious Shell":1,"Tail (Gore Rattle)":2,"Deadly Venom":1},"funnel":[{"label":"Past the first Coils (44s)","n":30},{"label":"Past the relocation (77s)","n":30},{"label":"Past the second set’s wave (113s)","n":29},{"label":"Past the second Coils (138s)","n":8},{"label":"Heart window (145s)","n":8},{"label":"Stage two (174s)","n":8},{"label":"Past the tethers (+30s)","n":5},{"label":"Past the second Gestation (+60s)","n":0},{"label":"Past the big eggs’ hatch (264s)","n":0}],"rates":{"best":66.4,"s2":24.242424242424242,"soaked":78.48605577689243,"bad":21.51394422310757,"vipers":21.91235059760956,"slam":0.0,"waves":2.9182038275305513},"eggs":502,"eggs_ended":502,"eggs_soaked":394,"fates":{"wave":44,"collision":35,"pool":2,"died, egg hatched":27,"died":0,"hatched, cause not logged":0},"vipers":110,"waves":405,"s1_min":1387.8,"slam2_floor":0,"slam2_n":33,"slam2_med":3,"c1_n":311,"c1_wrong":222,"bub_hits":107,"bub_casts":99,"wretches":63,"wretch_enraged":63,"heart_n":8,"amp_med":11.2,"amp_best":14.5,"wrath_fails":0,"rawlings_enraged":100,"s1_pulls":33,"s2_pulls":8,"teth_plan":false,"teth_rounds":0,"teth_clean":0,"teth_xt":0,"side_plan":false,"side_cells":0,"side_wrong":0,"wardens":14,"ward_outlived":0,"malice":14,"malice_through":1,"small_eggs":0,"small_ok":0,"big_in":0,"players":{"Indris":{"pulls":33,"deaths":6,"dgroups":{"Rawlings":1,"Mephitic Thrash":1,"Caustic Waves":2,"Spectral Coils":1,"Tail (Gore Rattle)":1},"carried":28,"ended":28,"soaked":25,"bad":3,"waves":12,"s1_min":69.29,"c1_n":18,"c1_wrong":4,"bub_hits":0,"bub_casts":97,"heart_n":8,"heart_dmg":94796617,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"dps"},"Laradendusk":{"pulls":33,"deaths":0,"dgroups":{},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":33,"s1_min":70.58,"c1_n":0,"c1_wrong":0,"bub_hits":0,"bub_casts":99,"heart_n":8,"heart_dmg":45904169,"side_n":0,"side_wrong":0,"cls":"Monk","role":"tank"},"Backtospawn":{"pulls":33,"deaths":3,"dgroups":{"Fester Burst":1,"Caustic Waves":1,"Necrotic Vapors":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":23,"s1_min":69.99,"c1_n":31,"c1_wrong":6,"bub_hits":7,"bub_casts":98,"heart_n":8,"heart_dmg":86085648,"side_n":0,"side_wrong":0,"cls":"DeathKnight","role":"dps"},"Mattiseppo":{"pulls":33,"deaths":3,"dgroups":{"Fester Burst":1,"Caustic Waves":1,"Doomscale Warden":1},"carried":61,"ended":61,"soaked":53,"bad":8,"waves":18,"s1_min":69.91,"c1_n":2,"c1_wrong":2,"bub_hits":4,"bub_casts":99,"heart_n":8,"heart_dmg":102789929,"side_n":0,"side_wrong":0,"cls":"Rogue","role":"dps"},"Aelyssar":{"pulls":33,"deaths":2,"dgroups":{"Vipers":1,"Doomscale Warden":1},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":17,"s1_min":70.48,"c1_n":31,"c1_wrong":31,"bub_hits":1,"bub_casts":99,"heart_n":8,"heart_dmg":105272415,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"dps"},"Molyn":{"pulls":33,"deaths":10,"dgroups":{"Noxious Splash":1,"Rage of the Shackled":1,"Caustic Waves":5,"Necrotic Vapors":1,"Spectral Coils":1,"Fester Burst":1},"carried":9,"ended":9,"soaked":4,"bad":5,"waves":38,"s1_min":68.33,"c1_n":31,"c1_wrong":31,"bub_hits":5,"bub_casts":96,"heart_n":7,"heart_dmg":1413435,"side_n":0,"side_wrong":0,"cls":"Paladin","role":"healer"},"Morphinetime":{"pulls":33,"deaths":2,"dgroups":{"Spectral Coils":1,"Caustic Waves":1},"carried":4,"ended":4,"soaked":3,"bad":1,"waves":21,"s1_min":70.35,"c1_n":29,"c1_wrong":28,"bub_hits":5,"bub_casts":99,"heart_n":8,"heart_dmg":2792895,"side_n":0,"side_wrong":0,"cls":"Evoker","role":"healer"},"Aeonara":{"pulls":33,"deaths":0,"dgroups":{},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":23,"s1_min":70.53,"c1_n":30,"c1_wrong":6,"bub_hits":10,"bub_casts":99,"heart_n":0,"heart_dmg":0,"side_n":0,"side_wrong":0,"cls":"Priest","role":"healer"},"Niydra":{"pulls":33,"deaths":3,"dgroups":{"Caustic Waves":1,"Fester Burst":1,"Necrotic Vapors":1},"carried":32,"ended":32,"soaked":21,"bad":11,"waves":12,"s1_min":69.67,"c1_n":14,"c1_wrong":4,"bub_hits":5,"bub_casts":98,"heart_n":6,"heart_dmg":93034747,"side_n":0,"side_wrong":0,"cls":"Warlock","role":"dps"},"Atheniás":{"pulls":33,"deaths":2,"dgroups":{"Fester Burst":1,"Rage of the Shackled":1},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":27,"s1_min":70.41,"c1_n":30,"c1_wrong":29,"bub_hits":11,"bub_casts":99,"heart_n":8,"heart_dmg":91808953,"side_n":0,"side_wrong":0,"cls":"Shaman","role":"dps"},"Iylenvur":{"pulls":33,"deaths":6,"dgroups":{"Caustic Waves":2,"Vipers":2,"Rage of the Shackled":1,"Noxious Splash":1},"carried":57,"ended":57,"soaked":42,"bad":15,"waves":23,"s1_min":69.18,"c1_n":0,"c1_wrong":0,"bub_hits":7,"bub_casts":97,"heart_n":7,"heart_dmg":84063840,"side_n":0,"side_wrong":0,"cls":"Mage","role":"dps"},"Twilightnil":{"pulls":33,"deaths":10,"dgroups":{"Noxious Splash":1,"Fester Burst":2,"Rage of the Shackled":1,"Caustic Waves":4,"Vipers":1,"Necrotic Vapors":1},"carried":59,"ended":59,"soaked":46,"bad":13,"waves":26,"s1_min":68.0,"c1_n":1,"c1_wrong":1,"bub_hits":7,"bub_casts":98,"heart_n":8,"heart_dmg":15363099,"side_n":0,"side_wrong":0,"cls":"Druid","role":"dps"},"Preng":{"pulls":33,"deaths":7,"dgroups":{"Noxious Splash":1,"Fester Burst":2,"Rage of the Shackled":1,"Caustic Waves":1,"Necrotic Vapors":1,"Deadly Venom":1},"carried":60,"ended":60,"soaked":49,"bad":11,"waves":8,"s1_min":69.03,"c1_n":1,"c1_wrong":1,"bub_hits":4,"bub_casts":99,"heart_n":7,"heart_dmg":79593125,"side_n":0,"side_wrong":0,"cls":"Hunter","role":"dps"},"Huibalast":{"pulls":33,"deaths":5,"dgroups":{"Noxious Splash":1,"Fester Burst":1,"Vipers":1,"Noxious Shell":1,"Necrotic Vapors":1},"carried":59,"ended":59,"soaked":49,"bad":10,"waves":8,"s1_min":68.74,"c1_n":1,"c1_wrong":1,"bub_hits":14,"bub_casts":97,"heart_n":7,"heart_dmg":97368070,"side_n":0,"side_wrong":0,"cls":"Mage","role":"dps"},"Taranus":{"pulls":33,"deaths":2,"dgroups":{"Wretch":1,"Tail (Gore Rattle)":1},"carried":6,"ended":6,"soaked":4,"bad":2,"waves":5,"s1_min":69.74,"c1_n":27,"c1_wrong":18,"bub_hits":2,"bub_casts":98,"heart_n":7,"heart_dmg":91229499,"side_n":0,"side_wrong":0,"cls":"Shaman","role":"dps"},"Vesemirr":{"pulls":33,"deaths":3,"dgroups":{"Wretch":1,"Stone Venom":2},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":39,"s1_min":70.2,"c1_n":0,"c1_wrong":0,"bub_hits":2,"bub_casts":99,"heart_n":8,"heart_dmg":15531115,"side_n":0,"side_wrong":0,"cls":"Warrior","role":"tank"},"Шамшыммыч":{"pulls":33,"deaths":3,"dgroups":{"Petrifying Sting":1,"Necrotic Vapors":1,"Caustic Waves":1},"carried":2,"ended":2,"soaked":2,"bad":0,"waves":23,"s1_min":70.26,"c1_n":31,"c1_wrong":30,"bub_hits":5,"bub_casts":99,"heart_n":8,"heart_dmg":85076867,"side_n":0,"side_wrong":0,"cls":"Shaman","role":"dps"},"Alfi":{"pulls":33,"deaths":4,"dgroups":{"Caustic Waves":2,"Necrotic Vapors":1,"Spectral Coils":1},"carried":59,"ended":59,"soaked":44,"bad":15,"waves":16,"s1_min":67.78,"c1_n":2,"c1_wrong":1,"bub_hits":2,"bub_casts":93,"heart_n":5,"heart_dmg":38478020,"side_n":0,"side_wrong":0,"cls":"DemonHunter","role":"dps"},"Piiaan":{"pulls":33,"deaths":7,"dgroups":{"Spectral Coils":1,"Rage of the Shackled":1,"Caustic Waves":2,"Noxious Splash":1,"Rawlings":1,"Necrotic Vapors":1},"carried":60,"ended":60,"soaked":48,"bad":12,"waves":19,"s1_min":67.78,"c1_n":2,"c1_wrong":2,"bub_hits":4,"bub_casts":97,"heart_n":6,"heart_dmg":28584341,"side_n":0,"side_wrong":0,"cls":"Hunter","role":"dps"},"Valanarr":{"pulls":32,"deaths":2,"dgroups":{"Toxin Cloud":1,"Spectral Coils":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":14,"s1_min":67.59,"c1_n":30,"c1_wrong":27,"bub_hits":12,"bub_casts":95,"heart_n":0,"heart_dmg":0,"side_n":0,"side_wrong":0,"cls":"Druid","role":"healer"}}},{"code":"7FwadVTDtzLcZMbH","date":"2026-12-13","slug":"ulatek-mythic-prog-2026-12-13","label":"13 Dec","pulls":31,"minutes":93,"best":{"pull":17,"pct":66.17,"reached":"S2"},"kill":null,"at_least":{"AMP":10,"S2":8},"lived_med":126.6,"lived_top5":261.6,"pull_rows":[{"pull":1,"reached":"S1","pct":93.16,"lived":44.3,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":2,"reached":"S1","pct":73.21,"lived":127.5,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":3,"reached":"S2","pct":71.38,"lived":248.5,"cause":"Stage two: two Vipers up","kill":false},{"pull":4,"reached":"S1","pct":83.1,"lived":108.1,"cause":"Two Vipers up (not traced)","kill":false},{"pull":5,"reached":"S1","pct":75.35,"lived":126.5,"cause":"Two Vipers up (wave)","kill":false},{"pull":6,"reached":"S1","pct":82.83,"lived":121.6,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":7,"reached":"S1","pct":73.86,"lived":128.1,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":8,"reached":"S1","pct":82.12,"lived":120.1,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":9,"reached":"S2","pct":68.25,"lived":262.5,"cause":"Stage two: Rawlings","kill":false},{"pull":10,"reached":"S1","pct":82.43,"lived":126.6,"cause":"Two Vipers up (wave)","kill":false},{"pull":11,"reached":"AMP","pct":71.24,"lived":170.6,"cause":"Necrotic Vapors","kill":false},{"pull":12,"reached":"S1","pct":92.32,"lived":28.8,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":13,"reached":"S1","pct":81.88,"lived":122.3,"cause":"Two Vipers up (wave)","kill":false},{"pull":14,"reached":"S2","pct":66.35,"lived":202.7,"cause":"Stage two: two Vipers up","kill":false},{"pull":15,"reached":"S1","pct":79.45,"lived":129.0,"cause":"Putrid Membrane","kill":false},{"pull":16,"reached":"S1","pct":78.69,"lived":122.7,"cause":"Two Vipers up (wave)","kill":false},{"pull":17,"reached":"S2","pct":66.17,"lived":232.1,"cause":"Stage two: Noxious Shell","kill":false},{"pull":18,"reached":"S1","pct":79.87,"lived":119.9,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":19,"reached":"S1","pct":77.84,"lived":121.0,"cause":"Two Vipers up (wave)","kill":false},{"pull":20,"reached":"S1","pct":81.75,"lived":122.5,"cause":"Two Vipers up (wave)","kill":false},{"pull":21,"reached":"S2","pct":68.66,"lived":261.6,"cause":"Stage two: two Vipers up","kill":false},{"pull":22,"reached":"S1","pct":74.08,"lived":121.4,"cause":"Two Vipers up (wave)","kill":false},{"pull":23,"reached":"S1","pct":77.07,"lived":136.2,"cause":"Egg broke, then deaths","kill":false},{"pull":24,"reached":"S2","pct":67.53,"lived":240.8,"cause":"Stage two: two Vipers up","kill":false},{"pull":25,"reached":"S1","pct":80.39,"lived":124.9,"cause":"Two Vipers up (wave)","kill":false},{"pull":26,"reached":"S1","pct":93.89,"lived":29.8,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":27,"reached":"S1","pct":78.61,"lived":129.6,"cause":"Two Vipers up (wave)","kill":false},{"pull":28,"reached":"AMP","pct":73.78,"lived":173.7,"cause":"Deadly Venom","kill":false},{"pull":29,"reached":"S2","pct":73.36,"lived":181.2,"cause":"Stage two: Doomscale Warden","kill":false},{"pull":30,"reached":"S2","pct":70.79,"lived":273.2,"cause":"Stage two: two Vipers up","kill":false},{"pull":31,"reached":"S1","pct":74.52,"lived":119.5,"cause":"Two Vipers up (not traced)","kill":false}],"wipe_causes":{"Two Vipers up (left on the floor)":3,"Two Vipers up (carrier died)":5,"Stage two: two Vipers up":5,"Two Vipers up (not traced)":2,"Two Vipers up (wave)":9,"Stage two: Rawlings":1,"Necrotic Vapors":1,"Putrid Membrane":1,"Stage two: Noxious Shell":1,"Egg broke, then deaths":1,"Deadly Venom":1,"Stage two: Doomscale Warden":1},"wipes":31,"vipers_wipes":19,"pre_deaths":83,"pre_groups":{"Ula'tek":1,"Caustic Waves":27,"Noxious Shell":2,"Vipers":1,"Spectral Coils":3,"Fester Burst":21,"Blight Vein":15,"Tail (Gore Rattle)":2,"Mephitic Thrash":1,"Noxious Splash":2,"Virulent Spit":1,"Warden's Protection":1,"Putrid Membrane":1,"Necrotic Vapors":3,"Rage of the Shackled":1,"Falling Debris":1},"funnel":[{"label":"Past the first Coils (44s)","n":28},{"label":"Past the relocation (77s)","n":28},{"label":"Past the second set’s wave (113s)","n":27},{"label":"Past the second Coils (138s)","n":10},{"label":"Heart window (145s)","n":10},{"label":"Stage two (174s)","n":8},{"label":"Past the tethers (+30s)","n":6},{"label":"Past the second Gestation (+60s)","n":5},{"label":"Past the big eggs’ hatch (264s)","n":1}],"rates":{"best":66.2,"s2":25.806451612903224,"soaked":80.86021505376344,"bad":18.9247311827957,"vipers":20.43010752688172,"slam":0.0,"waves":2.715769825119723},"eggs":465,"eggs_ended":465,"eggs_soaked":376,"fates":{"wave":35,"collision":30,"pool":5,"died, egg hatched":17,"died":1,"hatched, cause not logged":1},"vipers":95,"waves":355,"s1_min":1307.2,"slam2_floor":0,"slam2_n":30,"slam2_med":5,"c1_n":294,"c1_wrong":165,"bub_hits":101,"bub_casts":94,"wretches":60,"wretch_enraged":58,"heart_n":10,"amp_med":11.9,"amp_best":15.1,"wrath_fails":0,"rawlings_enraged":56,"s1_pulls":31,"s2_pulls":8,"teth_plan":true,"teth_rounds":6,"teth_clean":3,"teth_xt":1,"side_plan":true,"side_cells":130,"side_wrong":2,"wardens":14,"ward_outlived":9,"malice":19,"malice_through":1,"small_eggs":26,"small_ok":17,"big_in":1,"players":{"Aeonara":{"pulls":31,"deaths":0,"dgroups":{},"carried":2,"ended":2,"soaked":2,"bad":0,"waves":6,"s1_min":66.5,"c1_n":28,"c1_wrong":1,"bub_hits":5,"bub_casts":94,"heart_n":0,"heart_dmg":0,"side_n":7,"side_wrong":0,"cls":"Priest","role":"healer"},"Alfi":{"pulls":31,"deaths":5,"dgroups":{"Blight Vein":3,"Virulent Spit":1,"Fester Burst":1},"carried":57,"ended":57,"soaked":44,"bad":13,"waves":11,"s1_min":66.07,"c1_n":3,"c1_wrong":3,"bub_hits":4,"bub_casts":94,"heart_n":9,"heart_dmg":69514580,"side_n":7,"side_wrong":0,"cls":"DemonHunter","role":"dps"},"Piiaan":{"pulls":31,"deaths":9,"dgroups":{"Caustic Waves":5,"Vipers":1,"Fester Burst":1,"Necrotic Vapors":1,"Falling Debris":1},"carried":55,"ended":55,"soaked":45,"bad":10,"waves":22,"s1_min":63.21,"c1_n":0,"c1_wrong":0,"bub_hits":5,"bub_casts":90,"heart_n":8,"heart_dmg":63535036,"side_n":6,"side_wrong":0,"cls":"Hunter","role":"dps"},"Laradendusk":{"pulls":31,"deaths":0,"dgroups":{},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":30,"s1_min":66.5,"c1_n":0,"c1_wrong":0,"bub_hits":0,"bub_casts":94,"heart_n":10,"heart_dmg":60474687,"side_n":7,"side_wrong":0,"cls":"Monk","role":"tank"},"Aelyssar":{"pulls":31,"deaths":1,"dgroups":{"Blight Vein":1},"carried":4,"ended":4,"soaked":3,"bad":1,"waves":10,"s1_min":66.5,"c1_n":29,"c1_wrong":5,"bub_hits":0,"bub_casts":94,"heart_n":10,"heart_dmg":150283842,"side_n":7,"side_wrong":0,"cls":"Paladin","role":"dps"},"Indris":{"pulls":31,"deaths":3,"dgroups":{"Blight Vein":1,"Caustic Waves":1,"Spectral Coils":1},"carried":57,"ended":57,"soaked":49,"bad":8,"waves":4,"s1_min":65.76,"c1_n":0,"c1_wrong":0,"bub_hits":1,"bub_casts":93,"heart_n":9,"heart_dmg":121339654,"side_n":6,"side_wrong":0,"cls":"Paladin","role":"dps"},"Twilightnil":{"pulls":31,"deaths":11,"dgroups":{"Noxious Shell":1,"Caustic Waves":2,"Fester Burst":3,"Blight Vein":1,"Noxious Splash":1,"Spectral Coils":1,"Necrotic Vapors":1,"Rage of the Shackled":1},"carried":51,"ended":51,"soaked":40,"bad":11,"waves":15,"s1_min":62.26,"c1_n":3,"c1_wrong":2,"bub_hits":8,"bub_casts":89,"heart_n":9,"heart_dmg":17728476,"side_n":4,"side_wrong":0,"cls":"Druid","role":"dps"},"Morphinetime":{"pulls":31,"deaths":7,"dgroups":{"Blight Vein":3,"Caustic Waves":3,"Mephitic Thrash":1},"carried":8,"ended":8,"soaked":8,"bad":0,"waves":26,"s1_min":65.21,"c1_n":25,"c1_wrong":25,"bub_hits":5,"bub_casts":93,"heart_n":8,"heart_dmg":1847090,"side_n":7,"side_wrong":0,"cls":"Evoker","role":"healer"},"Niydra":{"pulls":31,"deaths":4,"dgroups":{"Blight Vein":1,"Caustic Waves":1,"Fester Burst":2},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":12,"s1_min":65.72,"c1_n":29,"c1_wrong":6,"bub_hits":9,"bub_casts":94,"heart_n":9,"heart_dmg":129900571,"side_n":7,"side_wrong":0,"cls":"Warlock","role":"dps"},"Valanarr":{"pulls":31,"deaths":4,"dgroups":{"Ula'tek":1,"Fester Burst":1,"Blight Vein":1,"Caustic Waves":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":14,"s1_min":64.59,"c1_n":28,"c1_wrong":26,"bub_hits":6,"bub_casts":92,"heart_n":2,"heart_dmg":16688,"side_n":7,"side_wrong":0,"cls":"Druid","role":"healer"},"Huibalast":{"pulls":31,"deaths":7,"dgroups":{"Tail (Gore Rattle)":1,"Noxious Splash":1,"Caustic Waves":3,"Putrid Membrane":1,"Fester Burst":1},"carried":56,"ended":56,"soaked":40,"bad":15,"waves":27,"s1_min":64.29,"c1_n":2,"c1_wrong":0,"bub_hits":6,"bub_casts":91,"heart_n":8,"heart_dmg":120666852,"side_n":6,"side_wrong":2,"cls":"Mage","role":"dps"},"Vesemirr":{"pulls":31,"deaths":0,"dgroups":{},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":22,"s1_min":66.5,"c1_n":0,"c1_wrong":0,"bub_hits":3,"bub_casts":94,"heart_n":10,"heart_dmg":32138243,"side_n":7,"side_wrong":0,"cls":"Warrior","role":"tank"},"Backtospawn":{"pulls":31,"deaths":2,"dgroups":{"Spectral Coils":1,"Blight Vein":1},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":13,"s1_min":66.03,"c1_n":29,"c1_wrong":2,"bub_hits":3,"bub_casts":93,"heart_n":10,"heart_dmg":110412389,"side_n":6,"side_wrong":0,"cls":"DeathKnight","role":"dps"},"Preng":{"pulls":31,"deaths":6,"dgroups":{"Blight Vein":2,"Caustic Waves":1,"Fester Burst":3},"carried":54,"ended":54,"soaked":49,"bad":5,"waves":11,"s1_min":64.63,"c1_n":0,"c1_wrong":0,"bub_hits":5,"bub_casts":93,"heart_n":8,"heart_dmg":105433926,"side_n":7,"side_wrong":0,"cls":"Hunter","role":"dps"},"Atheniás":{"pulls":31,"deaths":6,"dgroups":{"Fester Burst":3,"Caustic Waves":3},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":39,"s1_min":64.27,"c1_n":29,"c1_wrong":24,"bub_hits":10,"bub_casts":91,"heart_n":10,"heart_dmg":113544273,"side_n":7,"side_wrong":0,"cls":"Shaman","role":"dps"},"Шамшыммыч":{"pulls":31,"deaths":2,"dgroups":{"Caustic Waves":1,"Noxious Shell":1},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":28,"s1_min":66.5,"c1_n":29,"c1_wrong":25,"bub_hits":10,"bub_casts":94,"heart_n":10,"heart_dmg":126538793,"side_n":7,"side_wrong":0,"cls":"Shaman","role":"dps"},"Mattiseppo":{"pulls":31,"deaths":3,"dgroups":{"Warden's Protection":1,"Fester Burst":1,"Necrotic Vapors":1},"carried":57,"ended":57,"soaked":49,"bad":8,"waves":9,"s1_min":66.07,"c1_n":1,"c1_wrong":0,"bub_hits":3,"bub_casts":94,"heart_n":10,"heart_dmg":122906248,"side_n":7,"side_wrong":0,"cls":"Rogue","role":"dps"},"Iylenvur":{"pulls":31,"deaths":3,"dgroups":{"Tail (Gore Rattle)":1,"Fester Burst":1,"Caustic Waves":1},"carried":57,"ended":57,"soaked":43,"bad":14,"waves":14,"s1_min":65.89,"c1_n":1,"c1_wrong":1,"bub_hits":5,"bub_casts":94,"heart_n":9,"heart_dmg":119192723,"side_n":7,"side_wrong":0,"cls":"Mage","role":"dps"},"Taranus":{"pulls":31,"deaths":10,"dgroups":{"Caustic Waves":5,"Fester Burst":4,"Blight Vein":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":16,"s1_min":64.23,"c1_n":29,"c1_wrong":19,"bub_hits":4,"bub_casts":93,"heart_n":8,"heart_dmg":68437998,"side_n":4,"side_wrong":0,"cls":"Shaman","role":"dps"},"Wuschle":{"pulls":31,"deaths":0,"dgroups":{},"carried":2,"ended":2,"soaked":0,"bad":2,"waves":26,"s1_min":66.45,"c1_n":29,"c1_wrong":26,"bub_hits":9,"bub_casts":94,"heart_n":0,"heart_dmg":0,"side_n":7,"side_wrong":0,"cls":"Priest","role":"healer"}}},{"code":"LgJzdqN1TMvfRFVY","date":"2026-12-17","slug":"ulatek-mythic-prog-2026-12-17","label":"17 Dec","pulls":31,"minutes":96,"best":{"pull":27,"pct":63.7,"reached":"S2"},"kill":null,"at_least":{"AMP":14,"S2":11},"lived_med":135.0,"lived_top5":252.1,"pull_rows":[{"pull":1,"reached":"S1","pct":72.25,"lived":126.6,"cause":"Two Vipers up (wave)","kill":false},{"pull":2,"reached":"S1","pct":78.11,"lived":130.9,"cause":"Egg broke, then deaths","kill":false},{"pull":3,"reached":"AMP","pct":72.95,"lived":149.5,"cause":"Rage of the Shackled","kill":false},{"pull":4,"reached":"S1","pct":74.52,"lived":134.3,"cause":"Egg broke, then deaths","kill":false},{"pull":5,"reached":"S1","pct":75.88,"lived":135.1,"cause":"Egg broke, then deaths","kill":false},{"pull":6,"reached":"S1","pct":74.27,"lived":122.0,"cause":"Two Vipers up (wave)","kill":false},{"pull":7,"reached":"S2","pct":65.93,"lived":252.1,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":8,"reached":"S2","pct":69.11,"lived":177.1,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":9,"reached":"S1","pct":93.3,"lived":28.0,"cause":"Egg broke, then deaths","kill":false},{"pull":10,"reached":"S2","pct":65.09,"lived":236.8,"cause":"Stage two: two Vipers up","kill":false},{"pull":11,"reached":"S1","pct":79.4,"lived":119.2,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":12,"reached":"S2","pct":64.49,"lived":229.2,"cause":"Stage two: Noxious Splash","kill":false},{"pull":13,"reached":"S2","pct":66.34,"lived":247.0,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":14,"reached":"S1","pct":75.78,"lived":126.8,"cause":"Two Vipers up (wave)","kill":false},{"pull":15,"reached":"S2","pct":68.48,"lived":214.9,"cause":"Stage two: Blight Vein","kill":false},{"pull":16,"reached":"S1","pct":76.38,"lived":135.0,"cause":"Egg broke, then deaths","kill":false},{"pull":17,"reached":"S2","pct":70.15,"lived":178.2,"cause":"Stage two: Doomscale Warden","kill":false},{"pull":18,"reached":"AMP","pct":68.87,"lived":159.1,"cause":"Falling Debris","kill":false},{"pull":19,"reached":"S1","pct":93.23,"lived":18.3,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":20,"reached":"S1","pct":71.09,"lived":120.7,"cause":"Two Vipers up (wave)","kill":false},{"pull":21,"reached":"S2","pct":68.9,"lived":253.0,"cause":"Stage two: Necrotic Vapors","kill":false},{"pull":22,"reached":"AMP","pct":75.07,"lived":150.0,"cause":"Falling Debris","kill":false},{"pull":23,"reached":"S1","pct":75.91,"lived":134.3,"cause":"Egg broke, then deaths","kill":false},{"pull":24,"reached":"S1","pct":77.19,"lived":123.1,"cause":"Two Vipers up (wave)","kill":false},{"pull":25,"reached":"S1","pct":93.53,"lived":16.9,"cause":"Two Vipers up (not traced)","kill":false},{"pull":26,"reached":"S1","pct":73.92,"lived":133.0,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":27,"reached":"S2","pct":63.7,"lived":232.9,"cause":"Stage two: Putrid Membrane","kill":false},{"pull":28,"reached":"S2","pct":64.63,"lived":274.4,"cause":"Stage two: Dread Roar","kill":false},{"pull":29,"reached":"S1","pct":80,"lived":125.0,"cause":"Two Vipers up (left on the floor)","kill":false},{"pull":30,"reached":"S1","pct":91.62,"lived":20.3,"cause":"Two Vipers up (carrier died)","kill":false},{"pull":31,"reached":"S2","pct":65.33,"lived":224.3,"cause":"Stage two: two Vipers up","kill":false}],"wipe_causes":{"Two Vipers up (wave)":5,"Egg broke, then deaths":6,"Rage of the Shackled":1,"Stage two: Necrotic Vapors":4,"Stage two: two Vipers up":2,"Two Vipers up (left on the floor)":3,"Stage two: Noxious Splash":1,"Stage two: Blight Vein":1,"Stage two: Doomscale Warden":1,"Falling Debris":2,"Two Vipers up (not traced)":1,"Two Vipers up (carrier died)":2,"Stage two: Putrid Membrane":1,"Stage two: Dread Roar":1},"wipes":31,"vipers_wipes":11,"pre_deaths":54,"pre_groups":{"Noxious Shell":1,"Fester Burst":4,"Caustic Waves":18,"Rage of the Shackled":4,"Grasping Fangs":1,"Blight Vein":9,"Necrotic Vapors":5,"Mephitic Thrash":1,"Virulent Spit":2,"Tail (Gore Rattle)":2,"Noxious Splash":1,"Spectral Coils":2,"Stone Venom":1,"Wretch":1,"Warden's Protection":1,"no killing blow":1},"funnel":[{"label":"Past the first Coils (44s)","n":27},{"label":"Past the relocation (77s)","n":27},{"label":"Past the second set’s wave (113s)","n":27},{"label":"Past the second Coils (138s)","n":14},{"label":"Heart window (145s)","n":14},{"label":"Stage two (174s)","n":11},{"label":"Past the tethers (+30s)","n":9},{"label":"Past the second Gestation (+60s)","n":5},{"label":"Past the big eggs’ hatch (264s)","n":1}],"rates":{"best":63.7,"s2":35.483870967741936,"soaked":84.88888888888889,"bad":13.777777777777779,"vipers":14.666666666666666,"slam":14.814814814814815,"waves":2.557621262657234},"eggs":450,"eggs_ended":450,"eggs_soaked":382,"fates":{"wave":24,"collision":11,"pool":3,"died, egg hatched":24,"died":6,"hatched, cause not logged":0},"vipers":66,"waves":342,"s1_min":1337.2,"slam2_floor":4,"slam2_n":27,"slam2_med":5,"c1_n":271,"c1_wrong":135,"bub_hits":76,"bub_casts":95,"wretches":58,"wretch_enraged":54,"heart_n":14,"amp_med":12.8,"amp_best":15.2,"wrath_fails":3,"rawlings_enraged":92,"s1_pulls":31,"s2_pulls":11,"teth_plan":true,"teth_rounds":7,"teth_clean":5,"teth_xt":3,"side_plan":true,"side_cells":172,"side_wrong":1,"wardens":18,"ward_outlived":5,"malice":20,"malice_through":0,"small_eggs":30,"small_ok":15,"big_in":0,"players":{"Huibalast":{"pulls":31,"deaths":9,"dgroups":{"Noxious Shell":1,"Necrotic Vapors":2,"Mephitic Thrash":1,"Caustic Waves":1,"Blight Vein":1,"Tail (Gore Rattle)":2,"Rage of the Shackled":1},"carried":55,"ended":55,"soaked":46,"bad":9,"waves":14,"s1_min":66.5,"c1_n":0,"c1_wrong":0,"bub_hits":5,"bub_casts":95,"heart_n":13,"heart_dmg":174902514,"side_n":9,"side_wrong":0,"cls":"Mage","role":"dps"},"Morphinetime":{"pulls":20,"deaths":1,"dgroups":{"Rage of the Shackled":1},"carried":3,"ended":3,"soaked":1,"bad":2,"waves":5,"s1_min":44.25,"c1_n":17,"c1_wrong":12,"bub_hits":10,"bub_casts":63,"heart_n":7,"heart_dmg":2219831,"side_n":4,"side_wrong":0,"cls":"Evoker","role":"healer"},"Vesemirr":{"pulls":31,"deaths":1,"dgroups":{"Stone Venom":1},"carried":1,"ended":1,"soaked":0,"bad":0,"waves":20,"s1_min":67.13,"c1_n":0,"c1_wrong":0,"bub_hits":2,"bub_casts":94,"heart_n":14,"heart_dmg":29211112,"side_n":9,"side_wrong":0,"cls":"Warrior","role":"tank"},"Backtospawn":{"pulls":31,"deaths":1,"dgroups":{"Caustic Waves":1},"carried":2,"ended":2,"soaked":1,"bad":1,"waves":15,"s1_min":67.09,"c1_n":26,"c1_wrong":1,"bub_hits":4,"bub_casts":95,"heart_n":14,"heart_dmg":201477324,"side_n":9,"side_wrong":0,"cls":"DeathKnight","role":"dps"},"Niydra":{"pulls":31,"deaths":2,"dgroups":{"Caustic Waves":1,"Blight Vein":1},"carried":55,"ended":55,"soaked":42,"bad":10,"waves":15,"s1_min":67.21,"c1_n":1,"c1_wrong":1,"bub_hits":1,"bub_casts":95,"heart_n":14,"heart_dmg":199126933,"side_n":9,"side_wrong":0,"cls":"Warlock","role":"dps"},"Indris":{"pulls":31,"deaths":3,"dgroups":{"Blight Vein":1,"Virulent Spit":1,"Caustic Waves":1},"carried":58,"ended":58,"soaked":52,"bad":6,"waves":10,"s1_min":66.98,"c1_n":0,"c1_wrong":0,"bub_hits":1,"bub_casts":95,"heart_n":14,"heart_dmg":171619657,"side_n":9,"side_wrong":0,"cls":"Paladin","role":"dps"},"Atheniás":{"pulls":31,"deaths":2,"dgroups":{"Caustic Waves":1,"Fester Burst":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":24,"s1_min":67.04,"c1_n":27,"c1_wrong":23,"bub_hits":3,"bub_casts":95,"heart_n":13,"heart_dmg":157395185,"side_n":9,"side_wrong":0,"cls":"Shaman","role":"dps"},"Piiaan":{"pulls":31,"deaths":5,"dgroups":{"Caustic Waves":3,"Necrotic Vapors":1,"no killing blow":1},"carried":49,"ended":49,"soaked":41,"bad":8,"waves":19,"s1_min":65.95,"c1_n":1,"c1_wrong":0,"bub_hits":10,"bub_casts":95,"heart_n":13,"heart_dmg":84721914,"side_n":8,"side_wrong":1,"cls":"Hunter","role":"dps"},"Iylenvur":{"pulls":31,"deaths":3,"dgroups":{"Fester Burst":1,"Caustic Waves":1,"Spectral Coils":1},"carried":55,"ended":55,"soaked":48,"bad":6,"waves":20,"s1_min":66.59,"c1_n":1,"c1_wrong":1,"bub_hits":5,"bub_casts":94,"heart_n":12,"heart_dmg":188990589,"side_n":8,"side_wrong":0,"cls":"Mage","role":"dps"},"Niorehh":{"pulls":31,"deaths":1,"dgroups":{"Blight Vein":1},"carried":1,"ended":1,"soaked":1,"bad":0,"waves":3,"s1_min":67.24,"c1_n":27,"c1_wrong":1,"bub_hits":0,"bub_casts":95,"heart_n":10,"heart_dmg":1113151,"side_n":9,"side_wrong":0,"cls":"Paladin","role":"healer"},"Taranus":{"pulls":31,"deaths":3,"dgroups":{"Caustic Waves":3},"carried":5,"ended":5,"soaked":4,"bad":1,"waves":24,"s1_min":66.83,"c1_n":24,"c1_wrong":4,"bub_hits":4,"bub_casts":94,"heart_n":13,"heart_dmg":137245345,"side_n":9,"side_wrong":0,"cls":"Shaman","role":"dps"},"Alfi":{"pulls":31,"deaths":5,"dgroups":{"Blight Vein":1,"Caustic Waves":1,"Noxious Splash":1,"Wretch":1,"Warden's Protection":1},"carried":51,"ended":51,"soaked":46,"bad":5,"waves":19,"s1_min":66.33,"c1_n":2,"c1_wrong":2,"bub_hits":1,"bub_casts":94,"heart_n":13,"heart_dmg":91193731,"side_n":8,"side_wrong":0,"cls":"DemonHunter","role":"dps"},"Mattiseppo":{"pulls":31,"deaths":1,"dgroups":{"Blight Vein":1},"carried":57,"ended":57,"soaked":51,"bad":6,"waves":15,"s1_min":67.24,"c1_n":0,"c1_wrong":0,"bub_hits":1,"bub_casts":95,"heart_n":14,"heart_dmg":231351310,"side_n":9,"side_wrong":0,"cls":"Rogue","role":"dps"},"Шамшыммыч":{"pulls":31,"deaths":6,"dgroups":{"Rage of the Shackled":1,"Necrotic Vapors":2,"Spectral Coils":1,"Caustic Waves":1,"Fester Burst":1},"carried":2,"ended":2,"soaked":0,"bad":2,"waves":26,"s1_min":66.02,"c1_n":27,"c1_wrong":26,"bub_hits":5,"bub_casts":94,"heart_n":11,"heart_dmg":119644597,"side_n":9,"side_wrong":0,"cls":"Shaman","role":"dps"},"Twilightnil":{"pulls":31,"deaths":3,"dgroups":{"Rage of the Shackled":1,"Caustic Waves":2},"carried":53,"ended":53,"soaked":49,"bad":4,"waves":11,"s1_min":66.62,"c1_n":1,"c1_wrong":0,"bub_hits":5,"bub_casts":95,"heart_n":14,"heart_dmg":35536889,"side_n":7,"side_wrong":0,"cls":"Druid","role":"dps"},"Aeonara":{"pulls":31,"deaths":0,"dgroups":{},"carried":1,"ended":1,"soaked":0,"bad":1,"waves":2,"s1_min":67.17,"c1_n":27,"c1_wrong":3,"bub_hits":3,"bub_casts":94,"heart_n":0,"heart_dmg":0,"side_n":9,"side_wrong":0,"cls":"Priest","role":"healer"},"Valanarr":{"pulls":31,"deaths":3,"dgroups":{"Virulent Spit":1,"Fester Burst":1,"Blight Vein":1},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":15,"s1_min":67.09,"c1_n":27,"c1_wrong":24,"bub_hits":3,"bub_casts":95,"heart_n":1,"heart_dmg":8149,"side_n":9,"side_wrong":0,"cls":"Druid","role":"healer"},"Laradendusk":{"pulls":31,"deaths":0,"dgroups":{},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":50,"s1_min":67.24,"c1_n":0,"c1_wrong":0,"bub_hits":0,"bub_casts":95,"heart_n":14,"heart_dmg":78046534,"side_n":9,"side_wrong":0,"cls":"Monk","role":"tank"},"Aelyssar":{"pulls":31,"deaths":3,"dgroups":{"Grasping Fangs":1,"Caustic Waves":1,"Blight Vein":1},"carried":1,"ended":1,"soaked":0,"bad":1,"waves":7,"s1_min":66.98,"c1_n":27,"c1_wrong":2,"bub_hits":1,"bub_casts":95,"heart_n":14,"heart_dmg":142764118,"side_n":8,"side_wrong":0,"cls":"Paladin","role":"dps"},"Emberforge":{"pulls":31,"deaths":2,"dgroups":{"Blight Vein":1,"Caustic Waves":1},"carried":1,"ended":1,"soaked":0,"bad":0,"waves":16,"s1_min":66.97,"c1_n":27,"c1_wrong":27,"bub_hits":9,"bub_casts":95,"heart_n":14,"heart_dmg":107978840,"side_n":8,"side_wrong":0,"cls":"Mage","role":"dps"},"Wuschle":{"pulls":11,"deaths":0,"dgroups":{},"carried":0,"ended":0,"soaked":0,"bad":0,"waves":12,"s1_min":22.71,"c1_n":9,"c1_wrong":8,"bub_hits":3,"bub_casts":32,"heart_n":0,"heart_dmg":0,"side_n":4,"side_wrong":0,"cls":"Priest","role":"healer"}}}],"few_s2":4}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+const N=D.nights,FEW=D.few_s2;
+/* Shared drawing helpers for every report page but nekzali and rouse_spawns.
+ * page.with_shared() puts this where a template's main <script> says
+ * __SHARED_JS__. A page that needs a different txt() may declare its own
+ * after it (coiled_altar does: left-aligned by default). */
+const NS='http://www.w3.org/2000/svg';
+function mk(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function txt(p,x,y,s,o={}){const e=mk(p,'text',Object.assign({x,y,fill:o.fill||'var(--muted)','font-size':o.size||11,
+  'font-family':'IBM Plex Mono, monospace','text-anchor':o.anchor||'middle'},o.attr||{}));e.textContent=s;return e;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the tooltip: follows the pointer, flips left or up at the window's edge. Mouse
+   events, not pointer ones: a tap on a phone sends them too, and the tip stays up */
+const tip=document.getElementById('tip');
+function hook(el,html){
+  el.addEventListener('mousemove',ev=>{tip.innerHTML=html;tip.style.opacity=1;
+    const w=tip.offsetWidth;let x=ev.clientX+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;
+    const hh=tip.offsetHeight;let y=ev.clientY+14;if(y+hh>innerHeight-8)y=Math.max(8,ev.clientY-hh-14);
+    tip.style.left=x+'px';tip.style.top=y+'px';});
+  el.addEventListener('mouseleave',()=>tip.style.opacity=0);
+}
+const f1=x=>x==null?'–':(+x).toFixed(1);
+const f2=x=>x==null?'–':(+x).toFixed(2);
+const pc=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const PH={S1:'var(--s1)',AMP:'var(--s5)',S2:'var(--crit)'};
+const PHN={S1:'Stage one',AMP:'Heart window',S2:'Stage two'};
+const nightHead=()=>N.map(n=>`<th><a href="/reports/${n.slug}">${esc(n.label)}</a></th>`).join('');
+
+/* ---------- every pull ---------- */
+(function(){
+  const s=document.getElementById('c-pulls'),W=900,L=64,R=10,rowH=70,gap=14,T=6;
+  const mx=Math.max(...N.flatMap(n=>n.pull_rows.map(p=>p.lived)));
+  const most=Math.max(...N.map(n=>n.pull_rows.length));
+  const bw=(W-L-R)/most;
+  N.forEach((n,i)=>{const y0=T+i*(rowH+gap),Y=v=>y0+rowH-rowH*v/mx;
+    txt(s,L-10,y0+rowH/2,n.label,{anchor:'end',size:11,fill:'var(--ink-2)'});
+    txt(s,L-10,y0+rowH/2+13,`${n.pulls} pulls`,{anchor:'end',size:9});
+    mk(s,'line',{x1:L,x2:W-R,y1:y0+rowH,y2:y0+rowH,stroke:'var(--rule)'});
+    [60,120,180,240].filter(t=>t<mx).forEach(t=>mk(s,'line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:'var(--grid)','stroke-dasharray':'2 3'}));
+    n.pull_rows.forEach((p,j)=>{const r=mk(s,'rect',{x:L+j*bw+1,y:Y(p.lived),width:Math.max(1,bw-2),height:y0+rowH-Y(p.lived),fill:PH[p.reached],opacity:.9,
+        ...(p.kill?{stroke:'var(--accent)','stroke-width':2.5}:{})});
+      if(p.kill)txt(s,L+j*bw+bw/2,Y(p.lived)-4,'kill',{size:9.5,fill:'var(--accent)',attr:{'font-weight':700}});
+      hook(r,`<b>${esc(n.label)}, pull ${p.pull}</b><br>${PHN[p.reached]}, boss at ${f1(p.pct)}%<br>${Math.floor(p.lived/60)}:${String(Math.round(p.lived%60)).padStart(2,'0')}${p.kill?', the kill':` before the wipe<br>${esc(p.cause||'–')}`}`);});
+  });
+  const H=T+N.length*(rowH+gap);
+  txt(s,L,H+2,'grid lines every minute',{anchor:'start',size:9});
+  s.setAttribute('viewBox',`0 0 ${W} ${H+8}`);
+  document.getElementById('lg-pulls').innerHTML=Object.entries(PHN).map(([k,l])=>`<span><i style="background:${PH[k]}"></i>${l}</span>`).join('');
+})();
+
+/* ---------- the funnel ---------- */
+(function(){
+  const labs=N[0].funnel.map(f=>f.label);
+  const C=['var(--s1)','var(--s4)','var(--s3)','var(--crit)','var(--s5)','var(--s2)'];
+  const s=document.getElementById('c-fun'),W=900,L=44,R=30,T=10,H=220,B=58;
+  const X=i=>L+(W-L-R)*i/(labs.length-1),Y=v=>T+H*(1-v);
+  [0,.25,.5,.75,1].forEach(v=>{mk(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});txt(s,L-6,Y(v)+4,Math.round(v*100)+'%',{anchor:'end',size:9.5});});
+  // wrap each label to lines of about 14 characters, so nine checkpoints fit side by side
+  const wrap=l=>l.split(' ').reduce((L,w)=>{const t=L[L.length-1];if(t&&(t+' '+w).length<=14)L[L.length-1]=t+' '+w;else L.push(w);return L;},[]);
+  labs.forEach((l,i)=>wrap(l).forEach((w,k)=>txt(s,X(i),T+H+14+k*11,w,{size:9.5})));
+  // the latest night in the accent, drawn last and thicker; the older ones faded
+  const last=N.length-1,col=k=>k===last?'var(--accent)':C[k%C.length];
+  N.forEach((n,k)=>{const pts=n.funnel.map((f,i)=>[X(i),Y(f.n/n.pulls)]);const g=mk(s,'g',{opacity:k===last?1:.5});
+    mk(g,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col(k),'stroke-width':k===last?3.5:2});
+    pts.forEach((p,i)=>{const c=mk(g,'circle',{cx:p[0],cy:p[1],r:k===last?4.5:3.5,fill:col(k)});
+      hook(c,`<b>${esc(n.label)}</b><br>${esc(labs[i])}<br>${n.funnel[i].n} of ${n.pulls} pulls (${pc(n.funnel[i].n,n.pulls)})`);});});
+  s.setAttribute('viewBox',`0 0 ${W} ${T+H+B}`);
+  document.getElementById('lg-fun').innerHTML=N.map((n,k)=>`<span${k===last?'':' style="opacity:.6"'}><i style="background:${col(k)}"></i>${esc(n.label)}</span>`).join('');
+  document.querySelector('#t-fun thead').innerHTML=`<tr><th>Checkpoint</th>${nightHead()}</tr>`;
+  document.querySelector('#t-fun tbody').innerHTML=labs.map((l,i)=>`<tr><td>${esc(l)}</td>`+N.map(n=>{const f=n.funnel[i],prev=i?n.funnel[i-1].n:n.pulls;
+    const lost=prev-f.n;return `<td title="${lost} of ${prev} lost here">${pc(f.n,n.pulls)} <span class="sm">${f.n}${lost?' −'+lost:''}</span></td>`;}).join('')+'</tr>').join('');
+})();
+
+/* ---------- night by night ---------- */
+(function(){
+  // [label, value(n) for display, number(n) for the arrow, better: +1 higher / -1 lower / 0 none, sample(n) (optional)]
+  const G=(t)=>({group:t});
+  const MM=x=>x==null?'–':x>=1e6?(x/1e6).toFixed(1)+'M':Math.round(x/1e3)+'k';
+  const of=(a,b)=>b?`${pc(a,b)} <span class="sm">${a} of ${b}</span>`:'–';
+  const per=(a,b,k,note)=>b?`${f1(k*a/b)} <span class="sm">${note}</span>`:'–';
+  const fate=(n,k)=>n.fates[k]||0;
+  const rows=[
+    G('The pulls'),
+    ['Pulls',n=>n.pulls,n=>n.pulls,0],
+    ['Minutes on the boss',n=>n.minutes,n=>n.minutes,0],
+    ['Best pull',n=>n.kill?`<b style="color:var(--accent)">kill</b> <span class="sm">#${n.kill}</span>`:`${f1(n.best.pct)}% <span class="sm">#${n.best.pull}</span>`,n=>n.kill?-1:n.best.pct,-1],
+    ['Reached the heart window',n=>of(n.at_least.AMP,n.pulls),n=>n.at_least.AMP/n.pulls,1],
+    ['Reached stage two',n=>of(n.at_least.S2,n.pulls),n=>n.at_least.S2/n.pulls,1],
+    ['Median time before the wipe',n=>`${Math.round(n.lived_med)}s`,n=>n.lived_med,1],
+    ['Five longest pulls, median',n=>`${Math.round(n.lived_top5)}s`,n=>n.lived_top5,1],
+    ['Deaths before the wipe, per pull',n=>f1(n.pre_deaths/n.pulls),n=>n.pre_deaths/n.pulls,-1],
+    G('Stage one: the eggs'),
+    ['Wipes to two Vipers up',n=>of(n.vipers_wipes,n.wipes),n=>n.vipers_wipes/n.wipes,-1],
+    ['Eggs broken in a soak',n=>of(n.eggs_soaked,n.eggs_ended),n=>n.rates.soaked,1],
+    ['Hatched by the carrier, per 100 eggs',n=>per(n.rates.bad*n.eggs/100,n.eggs,100,`of ${n.eggs} carried`),n=>n.rates.bad,-1],
+    ['… by a wave',n=>per(fate(n,'wave'),n.eggs,100,`${fate(n,'wave')}`),n=>fate(n,'wave')/n.eggs,-1],
+    ['… by carriers touching',n=>per(fate(n,'collision'),n.eggs,100,`${fate(n,'collision')}`),n=>fate(n,'collision')/n.eggs,-1],
+    ['… in the venom pool',n=>per(fate(n,'pool'),n.eggs,100,`${fate(n,'pool')}`),n=>fate(n,'pool')/n.eggs,-1],
+    ['… with the carrier dead',n=>per(fate(n,'died, egg hatched'),n.eggs,100,`${fate(n,'died, egg hatched')}`),n=>fate(n,'died, egg hatched')/n.eggs,-1],
+    ['Vipers per 100 eggs',n=>per(n.vipers,n.eggs,100,`${n.vipers} Vipers`),n=>n.rates.vipers,-1],
+    ['Wave hits per 10 min alive',n=>per(n.waves,n.s1_min,10,`${n.waves} hits`),n=>n.rates.waves,-1],
+    G('Stage one: Coils, Wretch, heart'),
+    ['Second slam fully soaked',n=>of(n.slam2_floor,n.slam2_n),n=>n.rates.slam,1],
+    ['Second slam, median soakers',n=>n.slam2_med==null?'–':`${f1(n.slam2_med)} <span class="sm">8 is the floor</span>`,n=>n.slam2_med,1],
+    ['First Coils: non-carriers in the carriers’ slam',n=>of(n.c1_wrong,n.c1_n),n=>n.c1_n?n.c1_wrong/n.c1_n:null,-1],
+    ['Bubble misses per Fester Burst',n=>n.bub_casts?`${f2(n.bub_hits/n.bub_casts)} <span class="sm">${n.bub_hits} over ${n.bub_casts}</span>`:'–',n=>n.bub_casts?n.bub_hits/n.bub_casts:null,-1],
+    ['Wretches enraged',n=>of(n.wretch_enraged,n.wretches),n=>n.wretches?n.wretch_enraged/n.wretches:null,-1],
+    ['Rawlings enraged, per pull',n=>f2(n.rawlings_enraged/n.pulls),n=>n.rawlings_enraged/n.pulls,-1],
+    ['Mother’s Wrath missed, per pull',n=>f2(n.wrath_fails/n.pulls),n=>n.wrath_fails/n.pulls,-1],
+    ['Heart windows played',n=>n.heart_n,n=>n.heart_n,0],
+    ['Boss health taken in the window, median',n=>n.amp_med==null?'–':`${f1(n.amp_med)}% <span class="sm">best ${f1(n.amp_best)}%</span>`,n=>n.amp_med,1],
+    G('Stage two'),
+    ['Pulls in stage two',n=>n.s2_pulls,n=>n.s2_pulls,0],
+    ['Tether rounds clean',n=>n.teth_plan?of(n.teth_clean,n.teth_rounds):'–',n=>n.teth_plan&&n.teth_rounds?n.teth_clean/n.teth_rounds:null,1,n=>n.teth_rounds],
+    ['Extra Blight Vein ticks per round',n=>n.teth_plan&&n.teth_rounds?`${f2(n.teth_xt/n.teth_rounds)} <span class="sm">${n.teth_xt} over ${n.teth_rounds}</span>`:'–',n=>n.teth_plan&&n.teth_rounds?n.teth_xt/n.teth_rounds:null,-1,n=>n.teth_rounds],
+    ['On the wrong side, 15s in',n=>n.side_plan?of(n.side_wrong,n.side_cells):'–',n=>n.side_plan&&n.side_cells?n.side_wrong/n.side_cells:null,-1,n=>n.s2_pulls],
+    ['Wardens that outlived their second Gestation',n=>of(n.ward_outlived,n.wardens),n=>n.wardens?n.ward_outlived/n.wardens:null,-1,n=>n.s2_pulls],
+    ['Malice let through',n=>of(n.malice_through,n.malice),n=>n.malice?n.malice_through/n.malice:null,-1,n=>n.s2_pulls],
+    ['Small eggs to the cauldron',n=>of(n.small_ok,n.small_eggs),n=>n.small_eggs?n.small_ok/n.small_eggs:null,1,n=>n.s2_pulls],
+    ['Big eggs in, per stage-two pull',n=>n.s2_pulls?`${f2(n.big_in/n.s2_pulls)} <span class="sm">${n.big_in}</span>`:'–',n=>n.s2_pulls?n.big_in/n.s2_pulls:null,1,n=>n.s2_pulls],
+  ];
+  document.querySelector('#t-cmp thead').innerHTML=`<tr><th class="l"></th>${nightHead()}</tr>`;
+  document.querySelector('#t-cmp tbody').innerHTML=rows.map(r=>{
+    if(r.group)return `<tr class="grp"><td class="l" colspan="${N.length+1}">${esc(r.group)}</td></tr>`;
+    const [lab,show,num,dir,sample]=r;
+    const thin=n=>sample&&sample(n)<FEW;
+    return `<tr><td class="l">${esc(lab)}</td>`+N.map((n,i)=>{
+      let arrow='';
+      if(i&&dir&&!thin(n)&&!thin(N[i-1])){const a=num(N[i-1]),b=num(n);
+        if(a!=null&&b!=null&&Math.abs(b-a)>1e-9){const good=(b-a)*dir>0;arrow=`<span class="d ${good?'pos':'neg'}">${b>a?'▲':'▼'}</span>`;}}
+      // the arrow sits beside the value, before any note under it
+      let h=String(show(n));if(!h.includes('<'))h=`<span>${h}</span>`;const k=h.indexOf('<span class="sm"');
+      const t=thin(n)&&h!=='<span>–</span>';
+      return `<td${t?` class="thin" title="only ${sample(n)}: too few to compare"`:''}>${k<0?h+arrow:h.slice(0,k)+arrow+h.slice(k)}</td>`;}).join('')+'</tr>';}).join('');
+})();
+
+/* ---------- what ended the pulls ---------- */
+(function(){
+  const tot={};N.forEach(n=>Object.entries(n.wipe_causes).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const main=order.slice(0,6);const rest=order.slice(6);
+  const C=['var(--crit)','var(--s4)','var(--s1)','var(--s5)','var(--s3)','var(--s2)'];
+  const col=k=>main.includes(k)?C[main.indexOf(k)]:'var(--inter)';
+  const bucket=n=>{const o={};main.forEach(k=>o[k]=n.wipe_causes[k]||0);o.Other=rest.reduce((s,k)=>s+(n.wipe_causes[k]||0),0);return o;};
+  const s=document.getElementById('c-wc'),W=900,L=64,R=10,rh=26,T=4;
+  N.forEach((n,i)=>{const y=T+i*(rh+8);let x=L;const b=bucket(n);
+    txt(s,L-10,y+rh/2+4,n.label,{anchor:'end',size:11,fill:'var(--ink-2)'});
+    Object.entries(b).forEach(([k,v])=>{if(!v)return;const w=(W-L-R)*v/n.wipes;
+      const r=mk(s,'rect',{x,y,width:Math.max(1,w-1),height:rh,fill:k==='Other'?'var(--inter)':col(k),opacity:.9});
+      hook(r,`<b>${esc(n.label)}</b><br>${esc(k)}: ${v} of ${n.wipes} wipes (${pc(v,n.wipes)})`+(k==='Other'?'<br>'+rest.filter(c=>n.wipe_causes[c]).map(c=>`${esc(c)} ${n.wipe_causes[c]}`).join('<br>'):''));
+      if(w>34)txt(s,x+w/2,y+rh/2+4,pc(v,n.wipes),{size:10,fill:'#fff'});x+=w;});
+  });
+  s.setAttribute('viewBox',`0 0 ${W} ${T+N.length*(rh+8)}`);
+  document.getElementById('lg-wc').innerHTML=main.map(k=>`<span><i style="background:${col(k)}"></i>${esc(k)}</span>`).join('')+(rest.length?'<span><i style="background:var(--inter)"></i>Other</span>':'');
+  document.querySelector('#t-wc thead').innerHTML=`<tr><th>Cause</th>${nightHead()}</tr>`;
+  document.querySelector('#t-wc tbody').innerHTML=order.map(k=>`<tr><td>${esc(k)}</td>`+N.map(n=>{const v=n.wipe_causes[k]||0;
+    return `<td${v?'':' class="muted"'}>${v?`${v} <span class="sm">${pc(v,n.wipes)}</span>`:'·'}</td>`;}).join('')+'</tr>').join('')
+    +`<tr><td><b>Wipes</b></td>${N.map(n=>`<td><b>${n.wipes}</b></td>`).join('')}</tr>`;
+})();
+
+/* ---------- heat helpers ---------- */
+const heat=(v,max,good)=>{if(v==null||!max)return '';const a=Math.min(1,v/max);
+  return ` style="background:color-mix(in srgb, ${good?'var(--s3)':'var(--crit)'} ${Math.round(a*55)}%, transparent)"`;};
+
+/* ---------- deaths before the wipe ---------- */
+(function(){
+  const tot={};N.forEach(n=>Object.entries(n.pre_groups).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const rate=(n,k)=>10*(n.pre_groups[k]||0)/n.pulls;
+  const mx=Math.max(...order.flatMap(k=>N.map(n=>rate(n,k))));
+  document.querySelector('#t-pre thead').innerHTML=`<tr><th>Killed by</th>${nightHead()}</tr>`;
+  document.querySelector('#t-pre tbody').innerHTML=order.map(k=>`<tr><td>${esc(k)}</td>`+N.map(n=>{const c=n.pre_groups[k]||0;
+    return c?`<td${heat(rate(n,k),mx)}>${f1(rate(n,k))} <span class="sm">${c}</span></td>`:'<td class="muted">·</td>';}).join('')+'</tr>').join('')
+    +`<tr><td><b>All, per 10 pulls</b></td>${N.map(n=>`<td><b>${f1(10*n.pre_deaths/n.pulls)}</b> <span class="sm">${n.pre_deaths}</span></td>`).join('')}</tr>`;
+})();
+
+/* ---------- players ---------- */
+(function(){
+  const M1=x=>x==null?'–':(x/1e6).toFixed(1)+'M';
+  const METRICS=[
+    {key:'deaths',lab:'Deaths before the wipe',note:'Per ten pulls the player was in. Lower is better.',bad:true,
+      v:p=>p.pulls?10*p.deaths/p.pulls:null,show:v=>f1(v),tip:p=>`${p.deaths} in ${p.pulls} pulls`+(p.deaths?': '+Object.entries(p.dgroups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v}× ${k}`).join(', '):'')},
+    {key:'soak',lab:'Eggs broken in a soak',note:'Of the eggs they carried that ended before the pull did, the share broken in a Coils soak. Nights with fewer than five are left blank. Higher is better.',bad:false,
+      v:p=>p.ended>=5?p.soaked/p.ended:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.soaked} soaked of ${p.ended} (${p.carried} carried)`},
+    {key:'bad',lab:'Eggs hatched by the carrier',note:'Of the eggs they carried that ended before the pull did, the share that hatched: a wave, carriers touching, the venom pool, or the carrier died. Nights with fewer than five are left blank. Lower is better.',bad:true,
+      v:p=>p.ended>=5?p.bad/p.ended:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.bad} hatched of ${p.ended} (${p.carried} carried)`},
+    {key:'waves',lab:'Wave hits',note:'Caustic Waves hits per ten minutes alive in stage one, before the wipe. Nights with under five minutes alive are left blank. Lower is better.',bad:true,
+      v:p=>p.s1_min>=5?10*p.waves/p.s1_min:null,show:v=>f1(v),tip:p=>`${p.waves} hits in ${f1(p.s1_min)} min alive`},
+    {key:'c1',lab:'First Coils, wrong slam',note:'As a non-carrier on the first Coils, in the first slam (the carriers’), of the Coils they were alive for. Tanks are left out. Nights with fewer than five are left blank. Lower is better.',bad:true,
+      v:p=>p.c1_n>=5?p.c1_wrong/p.c1_n:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.c1_wrong} of ${p.c1_n}`},
+    {key:'bub',lab:'Bubbles missed',note:'Fester Burst hits (outside the bubble) per ten casts they were alive for, stage one, before the wipe. The tail tank is left out. Nights with fewer than ten casts are left blank. Lower is better.',bad:true,
+      v:p=>p.bub_casts>=10?10*p.bub_hits/p.bub_casts:null,show:v=>f1(v),tip:p=>`${p.bub_hits} hits over ${p.bub_casts} casts alive`},
+    {key:'heart',lab:'Heart damage per window',note:'Damage into the Venomous Heart per heart window they were in. Nights with fewer than three windows are left blank. Higher is better.',bad:false,
+      v:p=>p.heart_n>=3?p.heart_dmg/p.heart_n:null,show:M1,tip:p=>`${M1(p.heart_dmg)} over ${p.heart_n} windows`},
+    {key:'side',lab:'Wrong side, stage two',note:'On the other side from their group’s, fifteen seconds into stage two, of the pulls they were placed in. Only nights with a sides plan (from 13 Dec). Nights with fewer than three are left blank. Lower is better.',bad:true,
+      v:p=>p.side_n>=3?p.side_wrong/p.side_n:null,show:v=>Math.round(100*v)+'%',tip:p=>`${p.side_wrong} of ${p.side_n}`},
+  ];
+  const names=[...new Set(N.flatMap(n=>Object.keys(n.players)))];
+  const ccol=k=>{for(let i=N.length-1;i>=0;i--){const p=N[i].players[k];if(p&&p.cls)return `var(--cls-${p.cls})`;}return 'var(--muted)';};
+  let cur=METRICS[0];
+  function draw(){
+    document.getElementById('pl-note').textContent=cur.note;
+    const vals=k=>N.map(n=>n.players[k]?cur.v(n.players[k]):null);
+    const has=names.filter(k=>vals(k).some(v=>v!=null));
+    const mean=k=>{const L=vals(k).filter(v=>v!=null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:0;};
+    has.sort((a,b)=>mean(b)-mean(a));
+    const all=has.flatMap(vals).filter(v=>v!=null);const mx=Math.max(...all),mn=Math.min(...all);
+    document.querySelector('#t-pl thead').innerHTML=`<tr><th>Player</th>${nightHead()}<th>Trend</th></tr>`;
+    document.querySelector('#t-pl tbody').innerHTML=has.map(k=>{const V=vals(k);const L=V.filter(v=>v!=null);
+      let tr='';if(L.length>=2){const d=L[L.length-1]-L[0];if(Math.abs(d)>1e-9){const good=cur.bad?d<0:d>0;tr=`<span class="${good?'pos':'neg'}">${d>0?'▲':'▼'}</span>`;}}
+      return `<tr><td><span style="color:${ccol(k)}">${esc(k)}</span></td>`+N.map((n,i)=>{const p=n.players[k],v=V[i];if(v==null)return `<td${p?` title="${esc(cur.tip(p))}"`:''}></td>`;
+        const sh=cur.bad?heat(v,mx):heat(mx>mn?(v-mn)/(mx-mn):0,1,true);
+        return `<td${sh} title="${esc(cur.tip(p))}">${cur.show(v)}</td>`;}).join('')+`<td>${tr}</td></tr>`;}).join('');
+    // night average: the mean of that night's cells above, so it reads as the average player that night
+    const AV=N.map((n,i)=>{const L=has.map(k=>vals(k)[i]).filter(v=>v!=null);return L.length?{v:L.reduce((a,b)=>a+b,0)/L.length,n:L.length}:null;});
+    const AL=AV.filter(Boolean).map(a=>a.v);
+    let atr='';if(AL.length>=2){const d=AL[AL.length-1]-AL[0];if(Math.abs(d)>1e-9){const good=cur.bad?d<0:d>0;atr=`<span class="${good?'pos':'neg'}">${d>0?'▲':'▼'}</span>`;}}
+    document.querySelector('#t-pl tfoot').innerHTML=`<tr class="avg"><td><b>Night average</b></td>`+AV.map(a=>a==null?'<td></td>':
+      `<td title="mean of the ${a.n} players with a value that night"><b>${cur.show(a.v)}</b></td>`).join('')+`<td>${atr}</td></tr>`;
+    document.querySelectorAll('#pl-pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur.key));
+  }
+  document.getElementById('pl-pick').innerHTML=METRICS.map(m=>`<button data-k="${m.key}">${esc(m.lab)}</button>`).join('');
+  document.querySelectorAll('#pl-pick button').forEach(b=>b.addEventListener('click',()=>{cur=METRICS.find(m=>m.key===b.dataset.k);draw();}));
+  draw();
+})();
+})();
+</script>
+
+</body>
+</html>
