@@ -1,0 +1,13 @@
+{
+  "_note": "Piian's Mid-Pressure, Ula'tek Mythic, 17 Dec. Carried over from 13 Dec (no new raid-frame screenshot): both Coils are carriers / non-carriers, carriers take the first slam (west on the second Coils), everyone else the second. Roster: Emberforge in for Preng (group 4 slot), Niorehh in for Wuschle (group 1 slot). Mid-night healer swap after a disconnect: Wuschle in for Morphinetime from pull 21, in Morphinetime's group 3 slot (group 3 lists both; each pull only counts who was in it). Groups are kept for the record only. Laradendusk tanks the tail (flex). Stage Two tethers (first Grasping Fangs only): 2/4 snap all night, as at the end of 13 Dec. Stage Two sides: groups 1 and 3 left (west), 2 and 4 right (east).",
+  "groups": {
+    "1": ["Vesemirr", "Aelyssar", "Niydra", "Piiaan", "Niorehh"],
+    "2": ["Laradendusk", "Atheniás", "Huibalast", "Indris", "Valanarr"],
+    "3": ["Alfi", "Mattiseppo", "Twilightnil", "Шамшыммыч", "Morphinetime", "Wuschle"],
+    "4": ["Backtospawn", "Iylenvur", "Emberforge", "Taranus", "Aeonara"]
+  },
+  "flex": ["Laradendusk"],
+  "coils2": "carriers",
+  "tethers": [{"pulls": "1-31", "split": [2, 4]}],
+  "s2_sides": {"left": [1, 3], "right": [2, 4]}
+}
