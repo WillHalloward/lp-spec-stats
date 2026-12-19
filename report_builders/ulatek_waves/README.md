@@ -24,7 +24,9 @@ new prog night is published.
   38–69s; Ula'tek's relocation side (Submerge = east) sets 113–157s. Within a
   variant each slot's spots and directions never change (`patterns()` counts
   pulls that break it; a pull that ended mid-cast logging one tail of a pair
-  still fits). 144s repeats 116s and 157s repeats 126s, so they share a map.
+  still fits). The page shows three sets: up to 70s, 113–132s, and the burn
+  (144s and 157s, after Rage of the Shackled at 139s, with Falling Debris). The
+  burn waves repeat the 116s and 126s facings of that side but get their own maps.
 - **Aim:** the tails at 59, 69, 116, 126, 144 and 157s face exactly where
   Ula'tek stands (start spot before 77s, her new side after); the big tail
   faces the centre; 38s and 132s face neither (`aims()`).

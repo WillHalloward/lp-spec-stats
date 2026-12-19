@@ -30,7 +30,11 @@ TEAM = "Piian's Mid-Pressure"
 
 OPEN_LABEL = {"SW+W": "SW + W", "E+NE": "E + NE"}
 SIDE_LABEL = {"L": "West", "R": "East"}
-HALVES = [("first", "opener", sorted(FIRST_HALF)), ("second", "side", [s for s in SLOTS if s not in FIRST_HALF])]
+BURN = 139  # Rage of the Shackled: the burn on the Venomous Heart starts, rocks fall
+# (set, what picks it, its slots, the patterns() group it reads)
+SETS = [("first", "opener", sorted(FIRST_HALF), "first"),
+        ("second", "side", [s for s in SLOTS if s not in FIRST_HALF and s < BURN], "second"),
+        ("burn", "side", [s for s in SLOTS if s >= BURN], "second")]
 
 
 def vlabel(key: str, v: str) -> str:
@@ -83,7 +87,7 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
 
     # ---- the sequence tables: one row per slot, one column per variant ----
     seq_tables, weak = {}, []
-    for half, key, slots in HALVES:
+    for set_, key, slots, half in SETS:
         vs = order[half]
         head = "<tr><th>Time</th>" + "".join(f"<th>{vlabel(key, v)}</th>" for v in vs) + "<th>Tails aim at</th></tr>"
         rows = []
@@ -97,17 +101,17 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
                 cells += ("<td>" + "<br>".join(_wave(c) for c in P[half][v]["seq"].get(sl, []))
                           + f"<br><span class=\"sm\" title=\"{on_} of {len(hh)} hits\">{_pct(on_, len(hh))} of hits on a line</span></td>")
             rows.append(f"<tr><td>{sl}s</td>{cells}<td>{aim_of(sl)}</td></tr>")
-        seq_tables[half] = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody>"
+        seq_tables[set_] = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody>"
 
     # ---- hits and eggs per slot and variant, over the casts the raid was up for ----
     rate_tables, egg_at = {}, {}
-    for half, key, slots in HALVES:
+    for set_, key, slots, half in SETS:
         vs = order[half]
         head = "<tr><th>Time</th>" + "".join(
             f"<th>{vlabel(key, v)}: pulls</th><th>{vlabel(key, v)}: hits per pull</th><th>{vlabel(key, v)}: eggs hatched</th>"
             for v in vs) + "</tr>"
         rows, tot = [], defaultdict(lambda: [0, 0, 0])
-        egg_at[half] = Counter()
+        egg_at[set_] = Counter()
         for sl in slots:
             cells = ""
             for v in vs:
@@ -116,12 +120,12 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
                 eggs = sum(1 for h in hh if h.get("egg"))
                 t = tot[v]
                 t[0] += len(up); t[1] += len(hh); t[2] += eggs
-                egg_at[half][sl] += eggs
+                egg_at[set_][sl] += eggs
                 cells += f"<td>{len(up)}</td><td>{_rate(len(hh), len(up))}</td><td>{eggs or '·'}</td>"
             rows.append(f"<tr><td>{sl}s</td>{cells}</tr>")
         foot = "<tr><td><b>All</b></td>" + "".join(
             f"<td><b>{tot[v][0]}</b></td><td><b>{_rate(tot[v][1], tot[v][0])}</b></td><td><b>{tot[v][2]}</b></td>" for v in vs) + "</tr>"
-        rate_tables[half] = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody><tfoot>{foot}</tfoot>"
+        rate_tables[set_] = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody><tfoot>{foot}</tfoot>"
 
     # ---- do the opening and the side go together? ----
     pair = Counter((p["opener"], p["side"]) for _, p in pulls if p["opener"])
@@ -161,9 +165,9 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
                     f"<td>{len(hh) or '·'}</td><td>{sum(1 for h in hh if h.get('egg')) or '·'}</td></tr>")
     pull_table = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody>"
 
-    # ---- the maps: per half, per variant, per panel of slots ----
+    # ---- the maps: per set, per variant, per panel of slots ----
     maps = []
-    for half, key, slots in HALVES:
+    for set_, key, slots, half in SETS:
         groups = panels(P, half, slots)
         vrows = []
         for v in order[half]:
@@ -176,7 +180,7 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
                 ps.append({"slots": g, "lanes": ln, "hits": hs})
             vrows.append({"v": v, "label": vlabel(key, v), "pulls": P[half][v]["pulls"], "panels": ps,
                           "boss": nights[-1]["boss"].get(v) if key == "side" else nights[-1]["boss"].get("start")})
-        maps.append({"half": half, "rows": vrows})
+        maps.append({"set": set_, "rows": vrows})
 
     ula = Counter(h["src"] for *_, h in hits if h["slot"] in (56, 113))
     first, second = order["first"], order["second"]
@@ -197,14 +201,15 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
         "s1": SIDE_LABEL[second[0]].lower(), "s2": SIDE_LABEL[second[1]].lower(),
         "s1_n": P["second"][second[0]]["pulls"], "s2_n": P["second"][second[1]]["pulls"],
         "big_ula": ula["Ula’tek"], "big_tail": ula["big tail"],
-        "eggs": sum(egg_at["first"].values()) + sum(egg_at["second"].values()),
-        "eggs_second": sum(egg_at["second"].values()), "eggs_113": egg_at["second"][113],
+        "eggs": sum(sum(e.values()) for e in egg_at.values()),
+        "eggs_second": sum(egg_at["second"].values()), "eggs_burn": sum(egg_at["burn"].values()),
+        "eggs_113": egg_at["second"][113],
+        "burn_pulls": sum(1 for _, p in pulls if p["cut"] > BURN), "burn": BURN,
         "eggs_nightpages": sum(n["egg_waves"] for n in nights),
         "eggs_matched": sum(n["egg_matched"] for n in nights),
         "codes": " &middot; ".join(n["code"] for n in nights),
     }
-    tables = {"seq_first": seq_tables["first"], "seq_second": seq_tables["second"],
-              "rate_first": rate_tables["first"], "rate_second": rate_tables["second"],
+    tables = {**{f"seq_{k}": v for k, v in seq_tables.items()}, **{f"rate_{k}": v for k, v in rate_tables.items()},
               "pair": pair_table, "nights_t": night_table, "pulls_t": pull_table}
     return tok, tables, {"maps": maps}
 

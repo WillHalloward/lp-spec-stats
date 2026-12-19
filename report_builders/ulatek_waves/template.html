@@ -31,26 +31,29 @@ details.list>summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-s
 <div class="tiles">
   <div class="tile"><span class="lab">Wave patterns</span><span class="n">4<small> 2 openings &times; 2 sides</small></span><span class="muted">the same on every night</span></div>
   <div class="tile"><span class="lab">Pulls that broke their pattern</span><span class="n">{{broke}}</span><span class="muted">of {{pulls}}: every wave from the same tail, in the same direction</span></div>
-  <div class="tile"><span class="lab">The second half is known at</span><span class="n">77s<small> relocation</small></span><span class="muted">36s before its first wave lands</span></div>
+  <div class="tile"><span class="lab">The second set is known at</span><span class="n">77s<small> relocation</small></span><span class="muted">36s before its first wave lands; the burn waves too</span></div>
   <div class="tile"><span class="lab">Tail waves aimed at Ula&rsquo;tek</span><span class="n">{{aim_ula}}<small> of {{tail_slots}} moments</small></span><span class="muted">straight at where she stands, every pull</span></div>
 </div>
 
 <section>
   <div class="head"><h2>Two choices set every wave</h2>
-  <p class="lede">The <b>opening pair</b> of tails at 38s sets the waves up to 70s: {{o1}} ({{o1_n}} pulls) or {{o2}} ({{o2_n}}). <b>The side Ula&rsquo;tek moves to at 77s</b> sets every wave from 113s to the heart: {{s1}} ({{s1_n}}) or {{s2}} ({{s2_n}}).</p>
+  <p class="lede">The <b>opening pair</b> of tails at 38s sets the waves up to 70s: {{o1}} ({{o1_n}} pulls) or {{o2}} ({{o2_n}}). <b>The side Ula&rsquo;tek moves to at 77s</b> sets the second set, 113&ndash;132s: {{s1}} ({{s1_n}}) or {{s2}} ({{s2_n}}). It also sets the two waves of the burn on the heart, at 144s and 157s.</p>
   <dl class="defs"><dt>E &rarr; W</dt><dd>a tail rising on the east spot, its wave travelling west</dd><dt>big</dt><dd>the tail half of the big 6-second cast; <b>Ula&rsquo;tek</b> is her half, from where she stands</dd><dt>on a line</dt><dd>of the hits in the seconds after that cast, the share within {{lane}} yards of one of its waves&rsquo; lines</dd><dt>Tails aim at</dt><dd>what the tails face as they cast, when it is the same on every pull</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul>
     <li>Every wave cast logs where its caster stood and which way it faced. Tail waves come from Gore Rattle tails rising on eight fixed spots about 55 yards out; the big casts at 56s and 113s are one tail plus Ula&rsquo;tek herself.</li>
     <li>The direction is the caster&rsquo;s facing. It is checked, not assumed: every caster then points into the platform, and on most waves the hits sit on those lines.</li>
     <li>A pull fits its pattern when every wave it lived to see came from the same spot, in the same direction, as the rest of its group. A pull that ended mid-cast and logged only one tail of a pair still fits.</li>
+    <li>The burn starts with Rage of the Shackled at {{burn}}s: the Venomous Heart is exposed and rocks fall (Falling Debris). Its two waves come from the same spots, in the same directions, as the 116s and 126s waves of that side. {{burn_pulls}} pulls lived to see it.</li>
     <li>Ula&rsquo;tek&rsquo;s side is read from Submerge, which the log writes only when she goes east; a pull that ended before 80s has no side.</li>
     <li>Under half the hits sit on a line for: {{weak}}. Those tails face Ula&rsquo;tek like the others, but the log doesn&rsquo;t show what shape those waves take, so read their lines as where the tail faced, not where the wave went.</li>
     <li>The log puts every wave hit on Ula&rsquo;tek, not on the tail that cast it, so a hit is matched to a wave by where it landed.</li>
   </ul></details></div>
   <h3>Up to 70s: the opening pair</h3>
   <div class="tblwrap"><table class="seq">{{seq_first}}</table></div>
-  <h3>From 113s: where Ula&rsquo;tek went</h3>
+  <h3>113&ndash;132s: where Ula&rsquo;tek went</h3>
   <div class="tblwrap"><table class="seq">{{seq_second}}</table></div>
+  <h3>The burn, from {{burn}}s: where Ula&rsquo;tek went</h3>
+  <div class="tblwrap"><table class="seq">{{seq_burn}}</table></div>
 </section>
 
 <section>
@@ -61,20 +64,22 @@ details.list>summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-s
     <li>A hit is on a line when it is within {{lane}} yards of the line of a wave cast in the 9 seconds before it (90% of the opening pair&rsquo;s hits are within 7). Waves land 4&ndash;7 seconds after the cast. A hit on no line is shown under the latest cast before it.</li>
     <li>{{on_lane}} of {{hits}} hits before the wipe sit on a line. {{no_cast}} come with no wave cast in the 9 seconds before, nearly all at 10&ndash;20s.</li>
     <li>At 56s and 113s both halves of the big cast hit: {{big_ula}} hits on Ula&rsquo;tek&rsquo;s line, {{big_tail}} on the big tail&rsquo;s.</li>
-    <li>Where a later moment casts the very same waves as an earlier one (144s repeats 116s, 157s repeats 126s), they share a map.</li>
+    <li>The burn&rsquo;s hits are wave hits (Caustic Waves damage), not Falling Debris, which is logged apart. Players dodging rocks may stand in odd places for them.</li>
   </ul></details></div>
   <div id="maps"></div>
 </section>
 
 <section>
   <div class="head"><h2>Hits by wave</h2>
-  <p class="lede">Either pattern hits about as often. The eggs are where the waves cost: <b>{{eggs_second}} of {{eggs}}</b> eggs a wave hatched were in the second half, <b>{{eggs_113}}</b> of them on the big cast at 113s.</p>
+  <p class="lede">Either pattern hits about as often. The eggs are where the waves cost: <b>{{eggs_second}} of {{eggs}}</b> eggs a wave hatched were in the second set, <b>{{eggs_113}}</b> of them on the big cast at 113s; {{eggs_burn}} in the burn.</p>
   <dl class="defs"><dt>Pulls</dt><dd>pulls whose wipe hadn&rsquo;t started when that wave was cast</dd><dt>Hits per pull</dt><dd>players hit in the seconds after that cast, on a line or not, alive, before the wipe</dd><dt>Eggs hatched</dt><dd>a carrier&rsquo;s egg that came off on that wave&rsquo;s hit</dd></dl>
   <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The night pages put {{eggs_nightpages}} eggs down to a wave. {{eggs_matched}} are matched here to the carrier&rsquo;s positioned wave hit; {{eggs}} of those fall in the table (the rest came with no wave cast in the 9 seconds before).</li><li>A player hit by both waves of a pair counts twice.</li></ul></details></div>
   <h3>Up to 70s, by opening pair</h3>
   <div class="tblwrap"><table class="rt">{{rate_first}}</table></div>
-  <h3>From 113s, by where Ula&rsquo;tek went</h3>
+  <h3>113&ndash;132s, by where Ula&rsquo;tek went</h3>
   <div class="tblwrap"><table class="rt">{{rate_second}}</table></div>
+  <h3>The burn, from {{burn}}s, by where Ula&rsquo;tek went</h3>
+  <div class="tblwrap"><table class="rt">{{rate_burn}}</table></div>
 </section>
 
 <section>
@@ -103,10 +108,11 @@ const COL={'tail':'var(--s1)','big tail':'var(--s4)','Ula’tek':'var(--s5)'};
 const oct=r=>Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return (r*Math.cos(a)).toFixed(2)+','+(-r*Math.sin(a)).toFixed(2);}).join(' ');
 const root=document.getElementById('maps');
 let uid=0;
+const HEAD={first:'Up to 70s: the opening pair',second:'113–132s: where Ula’tek went',burn:'The burn, from 139s: where Ula’tek went'};
 D.maps.forEach(half=>{
-  root.insertAdjacentHTML('beforeend',`<h3>${half.half==='first'?'Up to 70s: the opening pair':'From 113s: where Ula’tek went'}</h3>`);
+  root.insertAdjacentHTML('beforeend',`<h3>${HEAD[half.set]}</h3>`);
   half.rows.forEach(row=>{
-    root.insertAdjacentHTML('beforeend',`<div class="vrow">${half.half==='first'?'Opening '+esc(row.label):'Ula’tek went '+esc(row.label.toLowerCase())}<span>${row.pulls} pulls</span></div>`);
+    root.insertAdjacentHTML('beforeend',`<div class="vrow">${half.set==='first'?'Opening '+esc(row.label):'Ula’tek went '+esc(row.label.toLowerCase())}<span>${row.pulls} pulls</span></div>`);
     const grid=document.createElement('div');grid.className='maps';root.appendChild(grid);
     row.panels.forEach(pn=>{
       const box=document.createElement('div');box.className='map';
