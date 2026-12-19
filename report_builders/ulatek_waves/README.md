@@ -30,16 +30,29 @@ new prog night is published.
 - **Aim:** the tails at 59, 69, 116, 126, 144 and 157s face exactly where
   Ula'tek stands (start spot before 77s, her new side after); the big tail
   faces the centre; 38s and 132s face neither (`aims()`).
-- **Shape:** most waves are straight lanes: 90% of the opening pair's hits are
-  within 7 yd of the line. On 69s (both openings), 126s and 157s (east) under
-  half the hits are on a line, so the page shows those lines unshaded: where
-  the tail faced, not where the wave went. Every wave hit is logged with
-  Ula'tek as its source, so the tail can't be read off the hit.
+- **Shape (19 Dec, from a player's POV and the log):** a tail sends 3 waves at
+  once out of 5 possible lanes, towards the tail spots across from it (`FAR`:
+  the opposite spot and the two either side, 22.5° apart from the tail). It
+  faces the one nearest Ula'tek. Lines to those spots fit the hits better than
+  the same lines turned 8–11°, and no tail's hits ever land on more than 3 of
+  its 5 lanes, but which 3 fire is not in the log. Ula'tek's half of the big
+  cast is a wall (`WALL` yd either side of her facing, read from her hits that
+  land before any tail wave can) swept one way or the other with a gap at each
+  end; the direction isn't logged. Every wave hit is logged with Ula'tek as its
+  source, so the tail can't be read off the hit.
+- **Recordings tried, 19 Dec:** the raid's POV videos were matched to the log
+  (camera fitted from on-screen nameplates against logged positions, green
+  wave fronts tracked along each lane, with turned lanes as a control). It
+  found real waves above the control rate but saw only ~13% of lanes the log
+  proves carried a wave (they cross the raid's spell effects), so it could not
+  say which 3 fired. Not part of the builder.
 
 ## Rules
 
-- A hit (alive, before the wipe, stage one) is "on a line" within `LANE` yd
-  of the line of a wave cast in the 9s before it; otherwise it is filed under
+- A hit (alive, before the wipe, stage one) is "on a lane" within `LANE` yd
+  of a lane of a wave cast in the 9s before it (inside the wall for
+  Ula'tek's); a hit that fits a tail lane and the wall is the tail's.
+  Otherwise it is filed under
   the latest cast before it. 27 hits have no cast before them (10–20s).
 - A wave-hatched egg is the night page's `fate == "wave"` carry matched to the
   carrier's attributed hit within `FATE_TOL`.

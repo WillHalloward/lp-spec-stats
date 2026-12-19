@@ -199,10 +199,14 @@ Both carrier errors are real and roughly equal.
     on 8 spots ~55 yd out. The opening pair at 38s (SW+W or E+NE) sets every
     wave to 70s; Ula'tek's relocation side sets every wave from 113s. No pull
     broke its pattern. The tails at 59/69/116/126/144/157s face Ula'tek's
-    spot exactly; the big tail faces the centre. Most waves are straight
-    lanes (90% of hits within 7 yd); 69s (and 126s/157s east) hits mostly
-    miss the line, shape unknown. Wave hits are logged from Ula'tek, not the
-    tail. Page and details: `../ulatek_waves/`.
+    spot exactly; the big tail faces the centre. **A tail sends 3 waves out
+    of 5 possible lanes** [POV + log], towards the tail spots across from it
+    (22.5° apart); its facing is the one nearest Ula'tek. Which 3 is not in
+    the log (POV-video matching tried, too blind under the raid to tell).
+    **Ula'tek's half of the big cast is a wall** ~17 yd either side of her
+    facing, swept one way or the other (she leans to show which; not logged).
+    Wave hits are logged from Ula'tek, not the tail. Page and details:
+    `../ulatek_waves/`.
 - **Spectral Coils** (cast 1308927 by Gore Rattle, slams 1299010, damage
   1287265): two slams per cast. Each hits the raid for up to 733,398,
   reduced by how many players are within 10 yd; it needs 40% of the raid

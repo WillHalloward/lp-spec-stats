@@ -20,7 +20,7 @@ from report_builders.page import with_shared
 from report_builders.twin_fangs.build import SITE, standalone
 from report_builders.ulatek_progress.build import recipes
 
-from .analyze import FIRST_HALF, LANE, SLOTS, aims, lanes, night, patterns
+from .analyze import FIRST_HALF, LANE, SLOTS, WALL, aims, lanes, night, patterns
 
 HERE = Path(__file__).parent
 REPO = HERE.parents[1]
@@ -99,7 +99,7 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
                 if hh and on_ < len(hh) / 2:
                     weak.append((sl, vlabel(key, v), on_, len(hh)))
                 cells += ("<td>" + "<br>".join(_wave(c) for c in P[half][v]["seq"].get(sl, []))
-                          + f"<br><span class=\"sm\" title=\"{on_} of {len(hh)} hits\">{_pct(on_, len(hh))} of hits on a line</span></td>")
+                          + f"<br><span class=\"sm\" title=\"{on_} of {len(hh)} hits\">{_pct(on_, len(hh))} of hits on a lane</span></td>")
             rows.append(f"<tr><td>{sl}s</td>{cells}<td>{aim_of(sl)}</td></tr>")
         seq_tables[set_] = f"<thead>{head}</thead><tbody>{''.join(rows)}</tbody>"
 
@@ -173,10 +173,17 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
         for v in order[half]:
             ps = []
             for g in groups:
-                hs = [[h["x"], h["y"], n["label"], p["pull"], h["p"], h["t"], h["src"], 1 if h.get("egg") else 0, 1 if h["on"] else 0]
+                hs = [[h["x"], h["y"], n["label"], p["pull"], h["p"], h["t"], h["src"], 1 if h.get("egg") else 0,
+                       1 if h["on"] else 0, h.get("from"), h.get("lane")]
                       for n, p, h in hits if p[key] == v and h["slot"] in g]
-                # a band only where most of the panel's hits sit on its lines
-                ln = [dict(l, band=sum(h[8] for h in hs) >= len(hs) / 2) for l in L[v].get(str(g[0]), [])]
+                ln = []
+                for l in L[v].get(str(g[0]), []):
+                    l = dict(l)
+                    if "fan" in l:  # each of the five possible waves, with the hits it took
+                        l["fan"] = [dict(f, hits=sum(1 for h in hs if h[9] == l["spot"] and h[10] == f["to"])) for f in l["fan"]]
+                    else:
+                        l["hits"] = sum(1 for h in hs if h[6] == l["src"])
+                    ln.append(l)
                 ps.append({"slots": g, "lanes": ln, "hits": hs})
             vrows.append({"v": v, "label": vlabel(key, v), "pulls": P[half][v]["pulls"], "panels": ps,
                           "boss": nights[-1]["boss"].get(v) if key == "side" else nights[-1]["boss"].get("start")})
@@ -195,7 +202,9 @@ def build(nights: list[dict]) -> tuple[dict, dict, dict]:
         "no_cast": sum(1 for *_, h in hits if h["slot"] is None),
         "aim_ula": sum(1 for sl in SLOTS if AIM.get(sl, {}).get("tail") == "Ula’tek"),
         "tail_slots": sum(1 for sl in SLOTS if sl not in (56, 113)),
-        "weak": "; ".join(f"{sl}s {lab} ({on_} of {n_})" for sl, lab, on_, n_ in weak),
+        "weak_li": ("<li>Under half the hits sit on a lane for: " + "; ".join(f"{sl}s {lab} ({on_} of {n_})" for sl, lab, on_, n_ in weak)
+                    + ". The log doesn&rsquo;t show what those waves did.</li>\n") if weak else "",
+        "wall": round(WALL),
         "o1": vlabel("opener", o1), "o2": vlabel("opener", o2),
         "o1_n": P["first"][o1]["pulls"], "o2_n": P["first"][o2]["pulls"],
         "s1": SIDE_LABEL[second[0]].lower(), "s2": SIDE_LABEL[second[1]].lower(),

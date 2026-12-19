@@ -39,7 +39,14 @@ HIT_WINDOW = 9.0  # a hit belongs to a wave cast up to this long before it (they
 # A hit is on a wave's line when it lies within LANE yards of it (the opening
 # pair's hits: 90% within 7 yd). Every hit is still filed under the latest
 # wave cast before it, so the rates count it either way.
-LANE = 8.0
+LANE = 6.0
+# A tail sends its waves towards the tail spots across the platform: the far one
+# and the two either side of it (22.5 degrees apart as seen from the tail). Players
+# say three of these five fire each time; the log can't show which.
+FAR = (2, 3, 4, 5, 6)
+RING = 55.5  # yards from the centre to a tail spot
+# Ula'tek's own wave is a wall swept across in front of her, with a gap at each side.
+WALL = 17.0  # her early hits (before any tail wave lands): 90% within this of her facing
 AIM_TOL = 3.0  # degrees: a tail "faces Ula'tek" when every cast of its slot is this close
 NAMES = ["E", "NE", "N", "NW", "W", "SW", "S", "SE"]
 
@@ -58,12 +65,45 @@ def slot_of(sec: float) -> int | None:
     return s if abs(s - sec) <= SLOT_TOL else None
 
 
-def _off(c: dict, x: float, y: float) -> float:
-    """Yards between the point and the cast's line (a ray from the caster)."""
-    ux, uy = math.cos(c["dir"]), math.sin(c["dir"])
-    dx, dy = x - c["x"], y - c["y"]
-    along = dx * ux + dy * uy
-    return abs(-dx * uy + dy * ux) if along > 0 else math.hypot(dx, dy)
+def _ray(x0: float, y0: float, d: float, x: float, y: float) -> tuple[float, float]:
+    """(along, across) yards of the point from a ray at (x0, y0) heading d."""
+    dx, dy = x - x0, y - y0
+    return dx * math.cos(d) + dy * math.sin(d), -dx * math.sin(d) + dy * math.cos(d)
+
+
+def spot_xy(name: str) -> tuple[float, float]:
+    a = NAMES.index(name) * math.pi / 4
+    return RING * math.cos(a), RING * math.sin(a)
+
+
+def fan(c: dict) -> list[tuple[str, float]]:
+    """A tail cast's five possible waves: (target spot, heading)."""
+    i = NAMES.index(c["spot"])
+    out = []
+    for k in FAR:
+        tx, ty = spot_xy(NAMES[(i + k) % 8])
+        out.append((NAMES[(i + k) % 8], math.atan2(ty - c["y"], tx - c["x"])))
+    return out
+
+
+def _lanes_of(c: dict) -> list[tuple[str | None, float, float]]:
+    """(lane name, heading, half-width) of every wave a cast may send."""
+    if c["src"] == "tail":
+        return [(t, d, LANE) for t, d in fan(c)]
+    if c["src"] == "Ula’tek":
+        return [(None, c["dir"], WALL)]
+    return [(None, c["dir"], LANE)]
+
+
+def _off(c: dict, x: float, y: float) -> tuple[float, str | None]:
+    """How far outside the nearest of the cast's waves the point lies (0 inside),
+    and that wave's lane name."""
+    best = (1e9, None)
+    for name, d, w in _lanes_of(c):
+        along, across = _ray(c["x"], c["y"], d, x, y)
+        o = max(0.0, abs(across) - w) if along > 0 else 1e9
+        best = min(best, (o, name), key=lambda b: b[0])
+    return best
 
 
 def night(code: str, date: str, slug: str, label: str) -> dict:
@@ -97,13 +137,16 @@ def night(code: str, date: str, slug: str, label: str) -> dict:
             lanes_off += 1
             hits_of[fid].append({"t": round(sec, 1), "p": p, "x": x, "y": y, "slot": None, "src": None, "on": False})
             continue
-        best = min(cand, key=lambda c: _off(c, x, y))
-        on = _off(best, x, y) <= LANE
-        if not on:  # off every line: filed under the latest cast before it
+        rank = {"tail": 0, "big tail": 1, "Ula’tek": 2}  # a hit that fits a tail lane and the wall is the tail's
+        best = min(cand, key=lambda c: (_off(c, x, y)[0], rank[c["src"]]))
+        o, lane = _off(best, x, y)
+        on = o == 0
+        if not on:  # off every wave: filed under the latest cast before it
             lanes_off += 1
-            best = max(cand, key=lambda c: c["t"])
-        hits_of[fid].append({"t": round(sec, 1), "p": p, "x": x, "y": y,
-                             "slot": best["slot"], "src": best["src"] if on else None, "on": on})
+            best, lane = max(cand, key=lambda c: c["t"]), None
+        hits_of[fid].append({"t": round(sec, 1), "p": p, "x": x, "y": y, "slot": best["slot"],
+                             "src": best["src"] if on else None, "from": best["spot"] if on else None,
+                             "lane": lane, "on": on})
 
     # eggs a wave broke: the carrier's wave hit at the moment the Shell came off
     egg_hit = set()
@@ -182,10 +225,13 @@ def lanes(nights: list[dict]) -> dict:
     for (v, sl, src, sp), cs in acc.items():
         dx = statistics.median(math.cos(c["dir"]) for c in cs)
         dy = statistics.median(math.sin(c["dir"]) for c in cs)
-        out[v].setdefault(str(sl), []).append({
-            "src": src, "spot": sp, "x": round(statistics.median(c["x"] for c in cs), 1),
-            "y": round(statistics.median(c["y"] for c in cs), 1), "dir": round(math.atan2(dy, dx), 3),
-            "to": compass(math.atan2(dy, dx)), "n": len(cs)})
+        mid = {"src": src, "spot": sp, "x": round(statistics.median(c["x"] for c in cs), 1),
+               "y": round(statistics.median(c["y"] for c in cs), 1), "dir": round(math.atan2(dy, dx), 3),
+               "to": compass(math.atan2(dy, dx)), "n": len(cs)}
+        if src == "tail":
+            mid["fan"] = [{"to": t, "dir": round(d, 3)} for t, d in fan(mid)]
+        mid["w"] = WALL if src == "Ula’tek" else LANE
+        out[v].setdefault(str(sl), []).append(mid)
     return out
 
 
