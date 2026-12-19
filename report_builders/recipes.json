@@ -506,5 +506,12 @@
       "--slug",
       "ulatek-mythic-progress"
     ]
+  },
+  "ulatek-mythic-waves": {
+    "builder": "ulatek_waves",
+    "args": [
+      "--slug",
+      "ulatek-mythic-waves"
+    ]
   }
 }

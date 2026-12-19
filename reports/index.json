@@ -24,6 +24,18 @@
     "team": "Piian's Mid-Pressure"
   },
   {
+    "slug": "ulatek-mythic-waves",
+    "title": "Ula'tek Mythic — Piian's Mid-Pressure — the waves of stage one",
+    "date": "2026-12-17",
+    "kind": "analysis",
+    "summary": "Piian's Mid-Pressure, 4 Mythic nights on Ula'tek (8 Dec to 17 Dec, 133 pulls): every Caustic Waves cast in stage one, the four patterns they follow (the opening pair of tails, then the side Ula'tek moves to), a map of each wave with the hits it did, and hits and eggs hatched per wave.",
+    "source": "https://www.warcraftlogs.com/reports/LgJzdqN1TMvfRFVY",
+    "boss": "Ula'tek",
+    "difficulty": "Mythic",
+    "label": "The waves of stage one",
+    "team": "Piian's Mid-Pressure"
+  },
+  {
     "slug": "ulatek-mythic-prog-2026-12-13",
     "title": "Ula'tek Mythic — Piian's Mid-Pressure — stage one under the microscope",
     "date": "2026-12-13",

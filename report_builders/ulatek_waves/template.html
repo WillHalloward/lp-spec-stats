@@ -1,0 +1,145 @@
+<title>Ula'tek Mythic Waves</title>
+__SHARED_CSS__
+.seq td{vertical-align:top;line-height:1.5;font-variant-numeric:tabular-nums}
+.seq td:first-child,.seq td:last-child{color:var(--ink-2);white-space:nowrap}
+.seq b{color:var(--ink)}
+.rt td,.rt th{text-align:center;font-variant-numeric:tabular-nums}
+.rt td:first-child,.rt th:first-child{text-align:left}
+.rt th{white-space:normal;vertical-align:bottom}
+.rt tfoot td{border-top:2px solid var(--muted)}
+.vrow{margin:14px 0 4px;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--ink-2)}
+.vrow span{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;margin-left:8px}
+.maps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.map{background:var(--surface);border:1px solid var(--rule);padding:6px 6px 4px}
+.map svg{width:100%;height:auto;display:block}
+.map .cap{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-2);display:flex;justify-content:space-between;padding:0 2px 4px}
+.map .cap span{color:var(--muted)}
+@media (max-width:720px){.maps{grid-template-columns:repeat(2,1fr)}}
+details.list>summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-2);padding:6px 0}
+</style>
+<div class="wrap">
+<header>
+  <div class="lab">{{nights}} nights &middot; {{pulls}} pulls &middot; {{difficulty}}</div>
+  <h1>{{boss}} {{difficulty}}:<br>the waves of stage one</h1>
+  <div class="rule"></div>
+  <p>Every Caustic Waves cast in stage one, {{first_label}} to {{last_label}}. Every pull got one of four fixed wave patterns. Two things pick it, and both can be seen in time to call it.</p>
+  <div class="meta">
+    <span>{{zone}} &middot; {{difficulty}}</span><span>{{team}}</span><span>{{pulls}} pulls</span>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="lab">Wave patterns</span><span class="n">4<small> 2 openings &times; 2 sides</small></span><span class="muted">the same on every night</span></div>
+  <div class="tile"><span class="lab">Pulls that broke their pattern</span><span class="n">{{broke}}</span><span class="muted">of {{pulls}}: every wave from the same tail, in the same direction</span></div>
+  <div class="tile"><span class="lab">The second half is known at</span><span class="n">77s<small> relocation</small></span><span class="muted">36s before its first wave lands</span></div>
+  <div class="tile"><span class="lab">Tail waves aimed at Ula&rsquo;tek</span><span class="n">{{aim_ula}}<small> of {{tail_slots}} moments</small></span><span class="muted">straight at where she stands, every pull</span></div>
+</div>
+
+<section>
+  <div class="head"><h2>Two choices set every wave</h2>
+  <p class="lede">The <b>opening pair</b> of tails at 38s sets the waves up to 70s: {{o1}} ({{o1_n}} pulls) or {{o2}} ({{o2_n}}). <b>The side Ula&rsquo;tek moves to at 77s</b> sets every wave from 113s to the heart: {{s1}} ({{s1_n}}) or {{s2}} ({{s2_n}}).</p>
+  <dl class="defs"><dt>E &rarr; W</dt><dd>a tail rising on the east spot, its wave travelling west</dd><dt>big</dt><dd>the tail half of the big 6-second cast; <b>Ula&rsquo;tek</b> is her half, from where she stands</dd><dt>on a line</dt><dd>of the hits in the seconds after that cast, the share within {{lane}} yards of one of its waves&rsquo; lines</dd><dt>Tails aim at</dt><dd>what the tails face as they cast, when it is the same on every pull</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>Every wave cast logs where its caster stood and which way it faced. Tail waves come from Gore Rattle tails rising on eight fixed spots about 55 yards out; the big casts at 56s and 113s are one tail plus Ula&rsquo;tek herself.</li>
+    <li>The direction is the caster&rsquo;s facing. It is checked, not assumed: every caster then points into the platform, and on most waves the hits sit on those lines.</li>
+    <li>A pull fits its pattern when every wave it lived to see came from the same spot, in the same direction, as the rest of its group. A pull that ended mid-cast and logged only one tail of a pair still fits.</li>
+    <li>Ula&rsquo;tek&rsquo;s side is read from Submerge, which the log writes only when she goes east; a pull that ended before 80s has no side.</li>
+    <li>Under half the hits sit on a line for: {{weak}}. Those tails face Ula&rsquo;tek like the others, but the log doesn&rsquo;t show what shape those waves take, so read their lines as where the tail faced, not where the wave went.</li>
+    <li>The log puts every wave hit on Ula&rsquo;tek, not on the tail that cast it, so a hit is matched to a wave by where it landed.</li>
+  </ul></details></div>
+  <h3>Up to 70s: the opening pair</h3>
+  <div class="tblwrap"><table class="seq">{{seq_first}}</table></div>
+  <h3>From 113s: where Ula&rsquo;tek went</h3>
+  <div class="tblwrap"><table class="seq">{{seq_second}}</table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Where each wave goes</h2>
+  <p class="lede">Each map is one moment, seen from above with north at the top. The lines are that moment&rsquo;s waves, the dots every hit in the seconds after, on every night.</p>
+  <dl class="defs"><dt>Lane</dt><dd>a wave&rsquo;s line across the platform, shaded {{lane}} yards either side: blue a tail, amber the big tail, pink Ula&rsquo;tek. A dashed line with no shading is a wave whose hits mostly miss its line</dd><dt>Red dot</dt><dd>a player hit on a wave&rsquo;s line, before the wipe; ringed in amber when it hatched the egg they carried</dd><dt>Hollow dot</dt><dd>a hit in those seconds that sits on no line</dd><dt>Grey dots</dt><dd>the eight spots tails rise on</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul>
+    <li>A hit is on a line when it is within {{lane}} yards of the line of a wave cast in the 9 seconds before it (90% of the opening pair&rsquo;s hits are within 7). Waves land 4&ndash;7 seconds after the cast. A hit on no line is shown under the latest cast before it.</li>
+    <li>{{on_lane}} of {{hits}} hits before the wipe sit on a line. {{no_cast}} come with no wave cast in the 9 seconds before, nearly all at 10&ndash;20s.</li>
+    <li>At 56s and 113s both halves of the big cast hit: {{big_ula}} hits on Ula&rsquo;tek&rsquo;s line, {{big_tail}} on the big tail&rsquo;s.</li>
+    <li>Where a later moment casts the very same waves as an earlier one (144s repeats 116s, 157s repeats 126s), they share a map.</li>
+  </ul></details></div>
+  <div id="maps"></div>
+</section>
+
+<section>
+  <div class="head"><h2>Hits by wave</h2>
+  <p class="lede">Either pattern hits about as often. The eggs are where the waves cost: <b>{{eggs_second}} of {{eggs}}</b> eggs a wave hatched were in the second half, <b>{{eggs_113}}</b> of them on the big cast at 113s.</p>
+  <dl class="defs"><dt>Pulls</dt><dd>pulls whose wipe hadn&rsquo;t started when that wave was cast</dd><dt>Hits per pull</dt><dd>players hit in the seconds after that cast, on a line or not, alive, before the wipe</dd><dt>Eggs hatched</dt><dd>a carrier&rsquo;s egg that came off on that wave&rsquo;s hit</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>The night pages put {{eggs_nightpages}} eggs down to a wave. {{eggs_matched}} are matched here to the carrier&rsquo;s positioned wave hit; {{eggs}} of those fall in the table (the rest came with no wave cast in the 9 seconds before).</li><li>A player hit by both waves of a pair counts twice.</li></ul></details></div>
+  <h3>Up to 70s, by opening pair</h3>
+  <div class="tblwrap"><table class="rt">{{rate_first}}</table></div>
+  <h3>From 113s, by where Ula&rsquo;tek went</h3>
+  <div class="tblwrap"><table class="rt">{{rate_second}}</table></div>
+</section>
+
+<section>
+  <div class="head"><h2>The opening and the side</h2>
+  <p class="lede">The two choices lean together but don&rsquo;t decide each other: the opening can&rsquo;t be used to call the side.</p>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Shares are of the pulls that lasted past 80s with that opening. The lean is the same on every night, so it may be real; nothing here says what drives it.</li></ul></details></div>
+  <div class="tblwrap"><table class="rt">{{pair}}</table></div>
+  <h3>Night by night</h3>
+  <div class="tblwrap"><table class="rt">{{nights_t}}</table></div>
+  <details class="list"><summary>Every pull: its pattern, its wave hits</summary>
+    <div class="tblwrap"><table class="rt">{{pulls_t}}</table></div>
+  </details>
+</section>
+
+<footer>Built from the Warcraft Logs v2 API &middot; {{codes}}.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+__SHARED_JS__
+const A=36,V=A/Math.cos(Math.PI/8),R=55.5;
+const NAMES=['E','NE','N','NW','W','SW','S','SE'];
+const COL={'tail':'var(--s1)','big tail':'var(--s4)','Ula’tek':'var(--s5)'};
+const oct=r=>Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return (r*Math.cos(a)).toFixed(2)+','+(-r*Math.sin(a)).toFixed(2);}).join(' ');
+const root=document.getElementById('maps');
+let uid=0;
+D.maps.forEach(half=>{
+  root.insertAdjacentHTML('beforeend',`<h3>${half.half==='first'?'Up to 70s: the opening pair':'From 113s: where Ula’tek went'}</h3>`);
+  half.rows.forEach(row=>{
+    root.insertAdjacentHTML('beforeend',`<div class="vrow">${half.half==='first'?'Opening '+esc(row.label):'Ula’tek went '+esc(row.label.toLowerCase())}<span>${row.pulls} pulls</span></div>`);
+    const grid=document.createElement('div');grid.className='maps';root.appendChild(grid);
+    row.panels.forEach(pn=>{
+      const box=document.createElement('div');box.className='map';
+      box.innerHTML=`<div class="cap">${pn.slots.map(s=>s+'s').join(', ')}<span>${pn.hits.filter(h=>h[8]).length}/${pn.hits.length} on a line</span></div>`;
+      grid.appendChild(box);
+      const s=mk(box,'svg',{viewBox:'-62 -62 124 124',role:'img','aria-label':`Waves at ${pn.slots.join(' and ')}s`});
+      const id='clip'+(uid++);const cp=mk(mk(s,'defs',{}),'clipPath',{id});mk(cp,'rect',{x:-62,y:-62,width:124,height:124});
+      mk(s,'rect',{x:-62,y:-62,width:124,height:124,fill:'color-mix(in srgb,var(--s3) 10%,var(--ground))'});
+      mk(s,'polygon',{points:oct(V),fill:'var(--surface-2)',stroke:'var(--rule)','stroke-width':0.6});
+      [['N',0,-A-3.5],['E',A+3.8,1.2],['S',0,A+5.5],['W',-A-3.8,1.2]].forEach(([t,x,y])=>txt(s,x,y,t,{size:4,fill:'var(--muted)'}));
+      // Ula'tek where she stands at this point
+      if(row.boss){mk(s,'circle',{cx:row.boss[0],cy:-row.boss[1],r:5,fill:'color-mix(in srgb,var(--s5) 30%,transparent)',stroke:'var(--s5)','stroke-width':0.6});}
+      // the eight tail spots
+      NAMES.forEach((n,i)=>{const a=i*Math.PI/4;mk(s,'circle',{cx:R*Math.cos(a),cy:-R*Math.sin(a),r:1.3,fill:'var(--muted)',opacity:.6});});
+      const g=mk(s,'g',{'clip-path':`url(#${id})`});
+      // lanes: the line, with a band LANE yards either side where the hits bear it out
+      pn.lanes.forEach(l=>{const L=125,c=COL[l.src],ux=Math.cos(l.dir),uy=Math.sin(l.dir),W=8;
+        const P=(a,o)=>[l.x+a*ux-o*uy,-(l.y+a*uy+o*ux)];
+        if(l.band){const q=[P(0,-W),P(L,-W),P(L,W),P(0,W)];
+          mk(g,'path',{d:'M'+q.map(p=>p.join(',')).join('L')+'z',fill:`color-mix(in srgb,${c} 22%,transparent)`});}
+        const e=P(L,0);
+        mk(g,'line',{x1:l.x,y1:-l.y,x2:e[0],y2:e[1],stroke:c,'stroke-width':l.band?0.7:1,'stroke-dasharray':'2 1.5',opacity:.9});
+        const m=P(30,0),d=-l.dir,h=4;
+        mk(g,'path',{d:`M${m[0]+h*Math.cos(d)},${m[1]+h*Math.sin(d)}L${m[0]+h*Math.cos(d+2.5)},${m[1]+h*Math.sin(d+2.5)}L${m[0]+h*Math.cos(d-2.5)},${m[1]+h*Math.sin(d-2.5)}z`,fill:c});
+        const sx=l.src==='Ula’tek'?null:mk(s,'circle',{cx:l.x,cy:-l.y,r:2.6,fill:c,stroke:'var(--surface)','stroke-width':0.5});
+        if(sx)hook(sx,`<b>${esc(l.src==='big tail'?'Big cast, tail':'Tail')} on ${l.spot}</b><br>wave travels ${l.to}`);});
+      // hits
+      pn.hits.forEach(h=>{const [x,y,night,pull,p,t,src,egg,on]=h;if(Math.abs(x)>61||Math.abs(y)>61)return;
+        const d=on?mk(s,'circle',{cx:x,cy:-y,r:egg?1.5:0.95,fill:'var(--crit)',opacity:egg?1:.6,...(egg?{stroke:'var(--s4)','stroke-width':0.7}:{})})
+                  :mk(s,'circle',{cx:x,cy:-y,r:egg?1.5:1,fill:'none',stroke:egg?'var(--s4)':'var(--ink-2)','stroke-width':0.4,opacity:.8});
+        hook(d,`<b>${esc(p)}</b><br>${esc(night)}, pull ${pull}, ${t.toFixed(1)}s<br>${!on?'on no wave’s line':src==='Ula’tek'?'Ula’tek’s wave':src==='big tail'?'the big tail’s wave':'a tail wave'}${egg?'<br>hatched the egg they carried':''}`);});
+    });
+  });
+});
+})();
+</script>

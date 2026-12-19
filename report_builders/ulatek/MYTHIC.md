@@ -194,6 +194,15 @@ Both carrier errors are real and roughly equal.
   −89%**, both Mythic. Swimming under the waves no longer dodges them (3 Sep).
   **89 deaths, and 31 of them among the first three deaths of a pull**: the
   most common early death.
+  - **The waves follow fixed patterns [log, 19 Dec, 133 pulls].** Each cast
+    logs the caster's x/y and facing; direction = −facing/100 rad. Tails rise
+    on 8 spots ~55 yd out. The opening pair at 38s (SW+W or E+NE) sets every
+    wave to 70s; Ula'tek's relocation side sets every wave from 113s. No pull
+    broke its pattern. The tails at 59/69/116/126/144/157s face Ula'tek's
+    spot exactly; the big tail faces the centre. Most waves are straight
+    lanes (90% of hits within 7 yd); 69s (and 126s/157s east) hits mostly
+    miss the line, shape unknown. Wave hits are logged from Ula'tek, not the
+    tail. Page and details: `../ulatek_waves/`.
 - **Spectral Coils** (cast 1308927 by Gore Rattle, slams 1299010, damage
   1287265): two slams per cast. Each hits the raid for up to 733,398,
   reduced by how many players are within 10 yd; it needs 40% of the raid
