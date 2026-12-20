@@ -367,17 +367,22 @@ def tables(a: Analysis, d: dict) -> dict:
     # first Coils: non-carriers caught in slam 1
     c1 = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"] and v["verdict"] == "wrong")
     c1n = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"])
+    # everyone scored as a non-carrier on the first Coils, a clean record included
     T["soak1_wrong"] = {"cols": ["Player", "In slam 1 (the carriers')", "Of pulls", "Share of pulls"],
-                        "rows": [[_who(a, p), n, c1n[p], _pct(n, c1n[p]) if c1n[p] >= 5 else {"v": _pct(n, c1n[p]), "few": f"only {c1n[p]} pulls"}] for p, n in c1.most_common()],
-                        "bars": {3: "lower"}}
+                        "rows": [[_who(a, p), c1[p] or "·", c1n[p],
+                                  _pct(c1[p], c1n[p]) if c1n[p] >= 5
+                                  else {"v": _pct(c1[p], c1n[p]), "few": f"only {c1n[p]} pull{'s' if c1n[p] != 1 else ''}"}]
+                                 for p in order if c1n[p]],
+                        "bars": {3: "lower"}, "median": True}
 
     # ---------- the Wretch ----------
     bh = d["bubbles"]["hits"]
     bc = Counter(h["player"] for h in bh)
     bd = Counter(h["player"] for h in bh if h["died"])
     T["bubble_players"] = {"cols": ["Player", "Outside the bubble", "Died within 3s", "Per minute alive"],
-                           "rows": [[_who(a, p), n, bd[p] or "·", _rate(n, mins.get(p, 0))] for p, n in bc.most_common()],
-                           "bars": {3: "lower"}}
+                           "rows": [[_who(a, p), bc[p] or "·", bd[p] or "·", _rate(bc[p], mins.get(p, 0))]
+                                    for p in order if p not in a.flex],
+                           "bars": {3: "lower"}, "median": True}
     T["bubble_casts"] = {"cols": ["Pull", "Fester Burst at", "Outside", "Who"],
                          "rows": [[c["pull"], f"{c['t']:.0f}s", len(c["missed"]) or "·", ", ".join(c["missed"])]
                                   for c in d["bubbles"]["casts"] if c["missed"]], "wrapcols": [3]}
@@ -433,7 +438,12 @@ def tables(a: Analysis, d: dict) -> dict:
 
     # ---------- the rest ----------
     tb = d["extras"]["toxic_burn"]
-    T["toxic_burn"] = {"cols": ["Player", "Toxic Burn stacks taken"], "rows": [[_who(a, p), n] for p, n in sorted(tb.items(), key=lambda kv: -kv[1])]}
+    # tanks block the stream: their stacks are the job, so they get no rate
+    T["toxic_burn"] = {"cols": ["Player", "Toxic Burn stacks", "Per minute alive"],
+                       "rows": [[_who(a, p), tb.get(p) or "·",
+                                 "–" if a.role.get(p) == "tank" else _rate(tb.get(p, 0), mins.get(p, 0))]
+                                for p in order if p not in a.flex or tb.get(p)],
+                       "bars": {2: "lower"}, "median": True}
     T["wrath"] = {"cols": ["Pull", "At", "Players hit"], "rows": [[w["pull"], f"{w['t']}s", w["hit"]] for w in d["extras"]["wrath_fails"]]}
     re_ = d["extras"]["rawlings_enraged"]
     T["rawlings"] = {"cols": ["Pull", "Rawlings that enraged", "Acidic Expulsions cast"],

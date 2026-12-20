@@ -601,7 +601,8 @@ class Analysis(Heroic):
         burn = Counter()
         for e in self.all("toxicburn", "Debuffs", ability=S.TOXIC_BURN):
             p = self.player_of(e.get("targetID"))
-            if p and e["type"] in ("applydebuff", "applydebuffstack") and self.t(e) <= S.STAGE_ONE_END:
+            if (p and e["type"] in ("applydebuff", "applydebuffstack") and self.t(e) <= S.STAGE_ONE_END
+                    and self.t(e) < self.cut(e["fight"])):
                 burn[p] += 1
         wrath = defaultdict(set)
         for e in self.all("wrathfail", "DamageTaken", ability=S.MOTHERS_WRATH_FAIL):
