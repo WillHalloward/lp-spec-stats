@@ -475,8 +475,11 @@ class Analysis(Heroic):
                     continue
                 h = Counter(e["unmitigatedAmount"] for e in hits).most_common(1)[0][0]
                 eff = round((1 - h / S.COILS_MAX) / S.COILS_STEP)
+                # the debuff going on; a removal (a death strips it, or the last slam's
+                # wearing off) near the slam is not a soak
                 who = {self.player_of(e.get("targetID")) for e in constr
-                       if e["fight"] == fid and abs(self.t(e) - sec) <= S.SLAM_TOL} - {None}
+                       if e["fight"] == fid and abs(self.t(e) - sec) <= S.SLAM_TOL
+                       and e.get("type") in ("applydebuff", "refreshdebuff", "applydebuffstack")} - {None}
                 got[k] = who
                 # damage above what eight soakers let through, scaled by what each player
                 # actually took (absorbs included), so their own mitigation counts

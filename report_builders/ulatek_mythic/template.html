@@ -201,10 +201,10 @@ tr.sec td[colspan]{font-weight:400}
 <section>
   <div class="head"><h2>Soakers per slam</h2>
   <p class="lede">The second slam of the first Coils was fully soaked <b>{{slam2_floor}} of {{slam2_n}}</b> times. The eight egg carriers fill the first slam on their own, yet players with no egg stood in it too, a median of <b>{{slam1_extra_med}}</b> a pull. Had they moved, the second slam would have been fully soaked {{slam2_would}} times (<a href="#who-soaked">who</a>).</p>
-  <dl class="defs"><dt>Squares</dt><dd>eight per slam, one filled per soaker: all eight filled is fully soaked. Hover for the hit</dd><dt>&#x271D;</dt><dd>faded: the slam came after the wipe had started</dd><dt>&ndash;</dt><dd>the pull never reached that slam</dd></dl>
-  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every slam hits the whole raid for 733,397 less 5% per soaker, down to 440,038 at eight, so the hit size gives the soaker count exactly. More than eight reads as eight.</li></ul></details></div>
+  <dl class="defs"><dt>Squares</dt><dd>eight per slam, one filled per soaker: all eight filled is fully soaked. Hover for the hit</dd><dt>8 +2</dt><dd>fully soaked, with two more in it than needed</dd><dt>&#x271D;</dt><dd>faded: the slam came after the wipe had started</dd><dt>&ndash;</dt><dd>the pull never reached that slam</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Every slam hits the whole raid for 733,397 less 5% per soaker, down to 440,038 at eight, so the hit size gives the soaker count exactly. The hit stops falling at eight, so the soakers past eight are counted from Soul Constrictor, the debuff each soaker gets. Only players get it, so a pet in the circle can make a slam look one short there: under eight the hit is the count.</li></ul></details></div>
   <div class="tblwrap"><table id="c-slams" class="dots"></table></div>
-  <details class="lgwrap"><summary>As a table</summary><dl class="defs"><dt>Cell</dt><dd>soakers &middot; the hit. 8+ is fully soaked</dd><dt>Extra damage</dt><dd>the raid&rsquo;s damage taken above full soaks that pull, before the wipe (see What the short soaks cost)</dd></dl><div class="tblwrap"><table data-t="slams"></table></div></details>
+  <details class="lgwrap"><summary>As a table</summary><dl class="defs"><dt>Cell</dt><dd>soakers &middot; the hit. 8 is fully soaked; 8 +2 is two more in it than needed</dd><dt>Extra damage</dt><dd>the raid&rsquo;s damage taken above full soaks that pull, before the wipe (see What the short soaks cost)</dd></dl><div class="tblwrap"><table data-t="slams"></table></div></details>
 </section>
 <section>
   <div class="head"><h2>What the short soaks cost</h2>
@@ -449,8 +449,10 @@ document.querySelectorAll('table[data-t]').forEach(tb=>{
   if(!S||!S.length){tb.closest('.tblwrap').hidden=true;return;}
   const cols=['Pull','Slam 1 (~40s)','Slam 2 (~44s)','Slam 3 (~134s, west)','Slam 4 (~138s, east)','Relocated'];
   const cell=x=>{if(!x)return '<td class="d muted">&ndash;</td>';
-    const [n,hit,ok]=x, sq=Array.from({length:8},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('');
-    return `<td class="d${n<8?' short':''}${ok?'':' w'}" title="${n<8?n:'8+'} soakers, hit for ${hit.toLocaleString('en')}${ok?'':', after the wipe had started'}">${sq}<span>${n<8?n:'8+'}${ok?'':' &#x271D;'}</span></td>`;};
+    const [n,hit,ok,over]=x, sq=Array.from({length:8},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('');
+    const lab=n<8?`${n}`:over?`8 +${over}`:'8';
+    const tip=n<8?`${n} soakers`:over?`${8+over} soakers, ${over} more than needed`:'8 soakers';
+    return `<td class="d${n<8?' short':''}${ok?'':' w'}" title="${tip}, hit for ${hit.toLocaleString('en')}${ok?'':', after the wipe had started'}">${sq}<span>${lab}${ok?'':' &#x271D;'}</span></td>`;};
   tb.innerHTML='<thead><tr>'+cols.map((c,i)=>`<th class="${i===0?'l':''}">${c}</th>`).join('')+'</tr></thead><tbody>'+
     S.map(r=>`<tr><td class="l">${r.pull}</td>${r.s.map(cell).join('')}<td>${r.side}</td></tr>`).join('')+'</tbody>';
 })();

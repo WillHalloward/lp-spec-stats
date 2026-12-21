@@ -43,6 +43,18 @@ def _med(xs):
     return xs[len(xs) // 2] if xs else None
 
 
+def _over(slam: dict) -> int:
+    """Soakers past eight. The hit stops falling at eight, so they're counted from Soul Constrictor."""
+    return max(0, len(slam["in"]) - 8) if slam["soakers"] >= 8 else 0
+
+
+def _soakers(slam: dict) -> str:
+    """Soakers in a slam: the count under eight, '8' when full, '8 +2' with two more than needed."""
+    if slam["soakers"] < 8:
+        return str(slam["soakers"])
+    return f"8 +{_over(slam)}" if _over(slam) else "8"
+
+
 def _who(a: Analysis, p: str) -> dict:
     """A player cell: name, class colour, role."""
     a_ = a.actors[a.players[p]["id"]]
@@ -332,14 +344,14 @@ def tables(a: Analysis, d: dict) -> dict:
         x = {s["slam"]: s for s in sl if s["pull"] == n}
         if not x:
             continue
-        cell = lambda k: (f"{x[k]['soakers'] if x[k]['soakers'] < 8 else '8+'} · {_big(x[k]['hit'])}"
+        cell = lambda k: (f"{_soakers(x[k])} · {_big(x[k]['hit'])}"
                           + ("" if x[k]["before_wipe"] else " ✝")) if k in x else "–"
         xtra = sum(e["extra"] for e in d["soaks"]["extra"] if e["pull"] == n)
         rows.append([n, *[cell(k) for k in (1, 2, 3, 4)], _big(xtra) if xtra >= 500 else "·",
                      "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left"])
     # raw numbers for the dot grid: soakers (8 = eight or more), hit, before the wipe
     T["slams_dots"] = [{"pull": n, "side": "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left",
-                        "s": [[min(s["soakers"], 8), s["hit"], int(bool(s["before_wipe"]))] if s else None
+                        "s": [[min(s["soakers"], 8), s["hit"], int(bool(s["before_wipe"])), _over(s)] if s else None
                               for s in ({x["slam"]: x for x in sl if x["pull"] == n}.get(k) for k in (1, 2, 3, 4))]}
                        for n in plist if any(x["pull"] == n for x in sl)]
     T["slams"] = {"cols": ["Pull", "Slam 1 (~40s)", "Slam 2 (~44s)", "Slam 3 (~134s, west)", "Slam 4 (~138s, east)", "Extra damage", "Relocated"],
