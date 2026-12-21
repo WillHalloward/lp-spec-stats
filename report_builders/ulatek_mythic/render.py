@@ -334,13 +334,15 @@ def tables(a: Analysis, d: dict) -> dict:
             continue
         cell = lambda k: (f"{x[k]['soakers'] if x[k]['soakers'] < 8 else '8+'} · {_big(x[k]['hit'])}"
                           + ("" if x[k]["before_wipe"] else " ✝")) if k in x else "–"
-        rows.append([n, *[cell(k) for k in (1, 2, 3, 4)], "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left"])
+        xtra = sum(e["extra"] for e in d["soaks"]["extra"] if e["pull"] == n)
+        rows.append([n, *[cell(k) for k in (1, 2, 3, 4)], _big(xtra) if xtra >= 500 else "·",
+                     "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left"])
     # raw numbers for the dot grid: soakers (8 = eight or more), hit, before the wipe
     T["slams_dots"] = [{"pull": n, "side": "right" if next(q for q in pulls if q["pull"] == n)["side"] == "R" else "left",
                         "s": [[min(s["soakers"], 8), s["hit"], int(bool(s["before_wipe"]))] if s else None
                               for s in ({x["slam"]: x for x in sl if x["pull"] == n}.get(k) for k in (1, 2, 3, 4))]}
                        for n in plist if any(x["pull"] == n for x in sl)]
-    T["slams"] = {"cols": ["Pull", "Slam 1 (~40s)", "Slam 2 (~44s)", "Slam 3 (~134s, west)", "Slam 4 (~138s, east)", "Relocated"],
+    T["slams"] = {"cols": ["Pull", "Slam 1 (~40s)", "Slam 2 (~44s)", "Slam 3 (~134s, west)", "Slam 4 (~138s, east)", "Extra damage", "Relocated"],
                   "rows": rows}
     ver = [v for v in d["soaks"]["verdicts"] if v["before_wipe"]]
     rows = []
