@@ -364,6 +364,22 @@ def tables(a: Analysis, d: dict) -> dict:
     else:
         cols = ["Player", "Coils 1: right", "wrong", "missed", "Coils 2: right", "wrong", "missed"]
     T["soak_players"] = {"cols": cols, "rows": rows}
+    # what the short soaks cost: damage above the eight-soaker floor, per player and slam
+    ex = d["soaks"]["extra"]
+    xp = defaultdict(Counter)
+    for x in ex:
+        xp[x["player"]][x["slam"]] += x["extra"]
+    cost = lambda v: _big(v) if v >= 500 else "·"
+    xs = Counter()
+    for x in ex:
+        xs[x["slam"]] += x["extra"]
+    # a slam the night always filled (the carriers' slams, usually) gets no column
+    ks = [k for k in (1, 2, 3, 4) if xs[k] >= 500]
+    rows = [[_who(a, p), *[cost(xp[p][k]) for k in ks], cost(sum(xp[p].values()))] for p in order if p in xp]
+    rows.append([{"p": "All", "cls": "", "role": ""}, *[cost(xs[k]) for k in ks], cost(sum(xs.values()))])
+    slam_lab = {1: "Slam 1 (~40s)", 2: "Slam 2 (~44s)", 3: "Slam 3 (~134s)", 4: "Slam 4 (~138s)"}
+    T["soak_cost"] = {"cols": ["Player", *[slam_lab[k] for k in ks], "Extra damage taken"],
+                      "rows": rows, "total": True}
     # first Coils: non-carriers caught in slam 1
     c1 = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"] and v["verdict"] == "wrong")
     c1n = Counter(v["player"] for v in ver if v["coils"] == 1 and not v["carrier"])
@@ -819,6 +835,12 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
         "slam1_extra_med": _med(list(Counter(v["pull"] for v in v1 if v["verdict"] == "wrong").values())
                                      + [0] * len({v["pull"] for v in v1} - {v["pull"] for v in v1 if v["verdict"] == "wrong"})),
         "slam2_med": _med([s["soakers"] for s in s2]),
+        **(lambda ex, sl: {
+            "soak_extra": _big(sum(x["extra"] for x in ex)),
+            "soak_extra_pull": _big(sum(x["extra"] for x in ex) / max(len({s["pull"] for s in sl if s["before_wipe"]}), 1)),
+            "soak_extra_share": _pct(sum(x["extra"] for x in ex), sum(x["taken"] for x in ex)),
+            "soak_extra_slam2": _pct(sum(x["extra"] for x in ex if x["slam"] == 2), sum(x["extra"] for x in ex)),
+        })(d["soaks"]["extra"], d["soaks"]["slams"]),
         "soak_plan": (
             "The plan: on the first Coils the egg carriers take the first slam and everyone else the second; "
             + ("on the second Coils groups 1 and 3 take the soak further from Ula&rsquo;tek, groups 2 and 4 the closer one, "

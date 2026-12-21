@@ -207,6 +207,13 @@ tr.sec td[colspan]{font-weight:400}
   <details class="lgwrap"><summary>As a table</summary><dl class="defs"><dt>Cell</dt><dd>soakers &middot; the hit. 8+ is fully soaked</dd></dl><div class="tblwrap"><table data-t="slams"></table></div></details>
 </section>
 <section>
+  <div class="head"><h2>What the short soaks cost</h2>
+  <p class="lede">Slams short of eight soakers hit the raid for <b>{{soak_extra}}</b> more damage than full soaks would have, {{soak_extra_pull}} a pull; <b>{{soak_extra_slam2}}</b> of it from the second slam.</p>
+  <dl class="defs"><dt>Slam 1 &hellip; Slam 4</dt><dd>damage taken above what that slam does at eight soakers</dd><dt>Extra damage taken</dt><dd>all the slams together. A slam that was always fully soaked has no column</dd></dl>
+  <details class="how"><summary>How it&rsquo;s counted</summary><ul><li>Each hit&rsquo;s extra is the damage the player took (absorbs included) &times; (hit &minus; 440,038) / hit, so their own mitigation and shields count.</li><li>Only the slam&rsquo;s raid-wide hit. Before the wipe only; a slam with fewer than 12 alive isn&rsquo;t counted.</li><li>That&rsquo;s {{soak_extra_share}} of all the slam damage taken before the wipe.</li></ul></details></div>
+  <div class="tblwrap"><table data-t="soak_cost"></table></div>
+</section>
+<section>
   <div class="head"><h2 id="who-soaked">Who soaked what</h2>
   <p class="lede">First Coils: non-carriers in the carriers&rsquo; slam <b>{{c1_wrong}}</b> times of {{c1_n}}. Second Coils ({{c2_pulls}} pulls): <b>{{c2_right}}</b> right, {{c2_wrong}} wrong, {{c2_missed}} in neither.</p>
   <dl class="defs"><dt>Wrong</dt><dd>in the other soak</dd><dt>Missed</dt><dd>in neither</dd></dl>

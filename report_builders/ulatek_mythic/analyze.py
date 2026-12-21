@@ -459,7 +459,8 @@ class Analysis(Heroic):
     def soaks(self) -> dict:
         constr = self.all("constrictor", "Debuffs", ability=S.SOUL_CONSTRICTOR)
         coils = self.all("coils", "DamageTaken", ability=S.COILS_DMG, resources=True)
-        slams, verdicts = [], []
+        slams, verdicts, extra = [], [], []
+        floor = round(S.COILS_MAX * (1 - S.COILS_STEP * S.COILS_FLOOR_SOAKERS))  # 440,038
         carrying = lambda fid, p, sec: any(c["fid"] == fid and c["player"] == p and c["on"] <= sec + 0.1 and c["off"] >= sec - 0.3
                                            for c in self.carries)
         for fid in self.ids:
@@ -477,6 +478,15 @@ class Analysis(Heroic):
                 who = {self.player_of(e.get("targetID")) for e in constr
                        if e["fight"] == fid and abs(self.t(e) - sec) <= S.SLAM_TOL} - {None}
                 got[k] = who
+                # damage above what eight soakers let through, scaled by what each player
+                # actually took (absorbs included), so their own mitigation counts
+                if self.wipe[fid] is None or sec < self.wipe[fid]:
+                    for e in hits:
+                        p, u = self.player_of(e.get("targetID")), e["unmitigatedAmount"]
+                        if p and u > floor:
+                            taken = e.get("amount", 0) + e.get("absorbed", 0) - e.get("overkill", 0)
+                            extra.append({"pull": n, "slam": k, "player": p, "taken": taken,
+                                          "extra": taken * (u - floor) / u})
                 slams.append({"pull": n, "fight": fid, "slam": k, "t": round(sec, 1), "hit": h, "soakers": eff,
                               "in": sorted(who), "alive": self.n_alive(fid, sec),
                               "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid]})
@@ -509,7 +519,7 @@ class Analysis(Heroic):
                     verdicts.append({"pull": n, "coils": coils_no, "player": p, "carrier": car, "verdict": v,
                                      "rule": rule, "side": self.side[fid] if coils_no == 2 else None,
                                      "before_wipe": not after})
-        return {"slams": slams, "verdicts": verdicts}
+        return {"slams": slams, "verdicts": verdicts, "extra": extra}
 
     # ---- the Wretch ----
 
