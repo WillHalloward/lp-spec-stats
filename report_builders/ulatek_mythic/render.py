@@ -438,12 +438,12 @@ def tables(a: Analysis, d: dict) -> dict:
 
     # ---------- the rest ----------
     tb = d["extras"]["toxic_burn"]
-    # tanks block the stream: their stacks are the job, so they get no rate
+    # the tanks, who block the stream (their stacks are the job: no rate), and anyone else who took a stack
     T["toxic_burn"] = {"cols": ["Player", "Toxic Burn stacks", "Per minute alive"],
                        "rows": [[_who(a, p), tb.get(p) or "·",
                                  "–" if a.role.get(p) == "tank" else _rate(tb.get(p, 0), mins.get(p, 0))]
-                                for p in order if p not in a.flex or tb.get(p)],
-                       "bars": {2: "lower"}, "median": True}
+                                for p in order if a.role.get(p) == "tank" or tb.get(p)],
+                       "bars": {2: "lower"}}
     T["wrath"] = {"cols": ["Pull", "At", "Players hit"], "rows": [[w["pull"], f"{w['t']}s", w["hit"]] for w in d["extras"]["wrath_fails"]]}
     re_ = d["extras"]["rawlings_enraged"]
     T["rawlings"] = {"cols": ["Pull", "Rawlings that enraged", "Acidic Expulsions cast"],
