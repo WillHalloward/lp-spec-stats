@@ -287,9 +287,9 @@ _RANGED_DPS_SPECS = {
     ("Shaman", "Elemental"),
     ("Druid", "Balance"),
     ("Priest", "Shadow"),
-    ("Hunter", "Beastmastery"),
+    ("Hunter", "BeastMastery"),  # WCL's spelling
     ("Hunter", "Marksmanship"),
-    ("Hunter", "Survival"),
+    ("DH", "Devourer"),
     ("Evoker", "Devastation"),
     ("Evoker", "Augmentation"),
 }
