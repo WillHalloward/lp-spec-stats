@@ -271,7 +271,7 @@ def tokens(a, built: dict, *, date_long: str, night_title: str) -> dict:
         for fid in a.ids:
             if fid in pulls_with:
                 continue
-            no_consum += sum(1 for d in a.deaths(fid) if a.player_of(d.get("targetID")) == p)
+            no_consum += sum(1 for d in a.downs(fid) if d["player"] == p)
 
     # the boss throws waves on two patterns, before and after the split phase
     wv = {

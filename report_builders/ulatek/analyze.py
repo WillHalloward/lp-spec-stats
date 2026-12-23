@@ -1011,7 +1011,7 @@ class Analysis:
                     "wave_hits_tank_p1": wp["tank_p1"],
                     "wave_hits_tank_p2": wp["tank_p2"],
                     "vipers": wp["vipers"],
-                    "deaths": len(self.deaths(fid)),
+                    "deaths": len(self.downs(fid)),
                 }
             )
 
