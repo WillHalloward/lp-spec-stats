@@ -39,8 +39,11 @@ def _pct(a, b) -> str:
 
 
 def _med(xs):
-    xs = sorted(x for x in xs if x is not None)
-    return xs[len(xs) // 2] if xs else None
+    xs = [x for x in xs if x is not None]
+    if not xs:
+        return None
+    m = round(statistics.median(xs), 1)
+    return int(m) if m == int(m) and all(isinstance(x, int) for x in xs) else m
 
 
 def _over(slam: dict) -> int:

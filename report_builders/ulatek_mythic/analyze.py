@@ -427,7 +427,7 @@ class Analysis(Heroic):
             sets.append({"pull": key[0], "set": key[1], "eggs": len(L), "opened": len(O),
                          "first": round(O[0] - L[0], 1) if O else None,
                          "last": round(O[-1] - L[0], 1) if len(O) == len(L) else None,
-                         "median": round(O[len(O) // 2] - L[0], 1) if O else None})
+                         "median": round(statistics.median(O) - L[0], 1) if O else None})
         return {"players": {p: {k: round(v) for k, v in d.items()} for p, d in dmg.items()}, "sets": sets}
 
     # ---- waves ----
