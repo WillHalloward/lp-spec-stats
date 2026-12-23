@@ -6,8 +6,10 @@ import pytest
 
 import wcl_synthesis
 from report_builders.coiled_altar.analyze import _count_blasts
+from report_builders.coiled_altar_mythic.analyze import Analysis as CoiledMythic
 from report_builders.sentinels.analyze import Analysis as Sentinels
 from report_builders.sszorak.analyze import Analysis as Sszorak
+from report_builders.twin_fangs.analyze import Analysis as TwinFangs
 from report_builders.ulatek.analyze import Analysis as Ulatek
 from report_builders.ulatek_mythic import spells as mythic
 from report_builders.ulatek_mythic.analyze import Analysis as UlatekMythic
@@ -112,3 +114,29 @@ def test_ghost_blasts_are_counted_once_each():
 def test_gap_fill_roles(cls, spec, role):
     pd = {"dps": [{"name": "Ann", "type": cls, "specs": [{"spec": spec, "count": 1}]}]}
     assert wcl_synthesis._synthesize_signups_from_player_details(pd)[0]["role"] == role
+
+
+SOUL = 228537  # Shattered Souls, logged as a cast by a demon hunter who just died
+
+
+@pytest.mark.parametrize("cls", [Sentinels, Ulatek])
+def test_a_soul_dropped_at_death_is_not_a_rez(cls):
+    casts = [ev(11.004, sourceID=1, type="cast", abilityGameID=SOUL), cast(40, 2)]
+    a = build(cls, {"deaths": [death(10, 1), death(20, 2)], "pcasts": casts})
+    assert a.down_spans(7) == {"P1": [(11_000, float("inf"))], "P2": [(21_000, 41_000)]}
+
+
+def test_a_soul_dropped_at_death_is_not_a_rez_on_the_other_builders():
+    soul = ev(11.004, sourceID=1, type="cast", abilityGameID=SOUL)
+    a = object.__new__(Sszorak)
+    a._memo, a.roles, a.name = {}, {"P1": "dps"}, lambda actor: f"P{actor}"
+    a._deaths, a._pcasts = {7: [death(10, 1)]}, {7: [soul]}
+    assert a.down_at(7, 60_000) == {"P1"}
+    assert not build(UlatekMythic, {"deaths": [death(10, 1)], "pcasts": [soul]}).alive(7, "P1", 60)
+    for cls in (TwinFangs, CoiledMythic):
+        a = object.__new__(cls)
+        a.F, a.ids, a.deaths = {7: {}}, [7], {7: [{"player": "P1", "ts": 11_000}]}
+        a.name, a.is_player = (lambda actor: f"P{actor}"), (lambda actor: True)
+        a.ev = lambda *x, **k: [soul]
+        a.stream = lambda *x: [soul]
+        assert not a.alive(7, "P1", 60_000), cls
