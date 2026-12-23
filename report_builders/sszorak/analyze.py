@@ -326,6 +326,29 @@ class Analysis:
             out.append({"t": e["timestamp"], "player": n, "cast": i, "since": (e["timestamp"] - casts[i]) / 1000 if i >= 0 else None})
         return out
 
+    def down_spans(self, fid: int) -> dict[str, list[tuple[float, float]]]:
+        """player -> [(down, back)] in log ms. A res shows up as the player casting
+        again; with no cast after a death they stay down."""
+        key = ("down_spans", fid)
+        if key not in self._memo:
+            casts = defaultdict(list)
+            for e in self._pcasts[fid]:
+                casts[self.name(e.get("sourceID"))].append(e["timestamp"])
+            out = defaultdict(list)
+            for d in sorted(self._deaths[fid], key=lambda x: x["timestamp"]):
+                n, t = self.name(d["targetID"]), d["timestamp"]
+                if n not in self.roles:
+                    continue
+                L = out[n]
+                if L and L[-1][1] > t:  # rezzed and dead again without a cast between
+                    L[-1] = (L[-1][0], t)
+                L.append((t, min((c for c in casts[n] if c > t + 1000), default=float("inf"))))
+            self._memo[key] = out
+        return self._memo[key]
+
+    def down_at(self, fid: int, ts: float) -> set[str]:
+        return {n for n, L in self.down_spans(fid).items() if any(a < ts < b for a, b in L)}
+
     def fury_pops(self, fid: int) -> list[dict]:
         """Each Serpent's Fury pop and how many stood in it."""
         drops = sorted(
@@ -336,13 +359,12 @@ class Analysis:
             for e in self.debuff_events(fid, S.VIRULENCE_DEBUFFS)
         )
         out = []
-        deaths = sorted((d["timestamp"], self.name(d["targetID"])) for d in self._deaths[fid])
         for t in drops:
             soak = {n for ts, n in vir if 0 <= ts - t <= 1_500}
             if not soak:  # the mark moving on with the player's death, or the pull ending
                 continue
             # the plan: every dps and both tanks stand in; healers only cover a dead one
-            dead = {n for ts, n in deaths if ts < t}
+            dead = self.down_at(fid, t)
             assigned = {n for n, r in self.roles.items() if r != "healer"}
             heal = sorted(n for n in soak if self.roles.get(n) == "healer")
             n_dead = len(assigned & dead)
@@ -631,7 +653,7 @@ def intermissions(a: "Analysis", fid: int) -> list[dict]:
         pops = [p for p in a.cyst_pops(fid) if s <= p["t"] < e]
         gaps = [(pops[i + 1]["t"] - pops[i]["t"]) / 1000 for i in range(len(pops) - 1)]
         died = [d for d in dts if s <= d["t"] < e + 3_000 and not d["after_call"]]
-        alive_in = len(a.roles) - sum(1 for d in dts if d["t"] < s)
+        alive_in = len(a.roles) - len(a.down_at(fid, s))
         finished = e < a.F[fid]["endTime"] - 1_000
         out.append(
             {
@@ -738,12 +760,13 @@ def players(a: "Analysis") -> list[dict]:
     for fid in a.ids:
         cut = min(x for x in (a.called_at(fid), a.enrage_at(fid), a.F[fid]["endTime"]) if x)
         dts = a.deaths(fid)
-        died = {d["player"]: d["t"] for d in reversed(dts)}  # first death per player
+        spans = a.down_spans(fid)
         tcasts = [c for c in a.casts(fid, S.TEMPEST_CAST) if c < cut]
         for n in a.players:
-            end = min(died.get(n, 1e18), cut)
-            st[n]["tempests"] += sum(1 for c in tcasts if c < end)
-            st[n]["alive_s"] += max(0, (end - a.F[fid]["startTime"]) / 1000)
+            mine = spans.get(n, [])
+            st[n]["tempests"] += sum(1 for c in tcasts if not any(x < c < y for x, y in mine))
+            dead = sum(max(0, min(y, cut) - x) for x, y in mine)
+            st[n]["alive_s"] += max(0, (cut - a.F[fid]["startTime"] - dead) / 1000)
         for h in a.tornado_hits(fid):
             if h["t"] < cut and h["player"] in st:
                 st[h["player"]]["tornado"] += 1

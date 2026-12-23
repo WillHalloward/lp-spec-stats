@@ -829,6 +829,7 @@ class Analysis:
             ]
             blasts = _clusters(blast_ev, BLAST_GAP)
             downs = self.downs(fid)
+            spans = self.down_spans(fid)
             roster = len(self.players) or 1
             stasis_starts = [a for a, _ in self.stasis(fid)]
             for i, c in enumerate(casts):
@@ -841,7 +842,7 @@ class Analysis:
                 alive = killed = None
                 if mine_b:
                     b0, b1 = mine_b[0][0]["timestamp"], mine_b[-1][-1]["timestamp"]
-                    alive = roster - len({d["player"] for d in downs if d["t"] < b0 - 200})
+                    alive = roster - sum(any(a < b0 - 200 < b for a, b in L) for L in spans.values())
                     killed = sum(
                         1 for d in downs if b0 - 200 <= d["t"] <= b1 + 1500 and d["ability"] == spells.NOXIOUS
                     )
@@ -880,7 +881,7 @@ class Analysis:
         sets = []
         for fid in self.ids:
             n = self.pull_no[fid]
-            downs = self.downs(fid)
+            spans = self.down_spans(fid)
             starts = [a for a, _ in self.stasis(fid)]
             casts = sorted(
                 e["timestamp"]
@@ -907,7 +908,7 @@ class Analysis:
                     continue  # the pull ended before this set could blow
                 nxt = [a for a in starts if a > c]
                 pre = bool(nxt) and nxt[0] - c <= 15_000
-                gone = {d["player"] for d in downs if d["t"] < c}
+                gone = {p for p, L in spans.items() if any(a < c < b for a, b in L)}
                 for p in self.players:
                     if p not in gone:
                         per[p]["sets"] += 1
@@ -1053,12 +1054,11 @@ class Analysis:
             for i, (a, b) in enumerate(self.phases(fid), 1):
                 phase_secs[i] += (b - a) / 1000
             downs = self.downs(fid)
-            died = {}
-            for d in downs:
-                died.setdefault(d["player"], d["t"])
+            spans = self.down_spans(fid)
             for p in self.players:
-                end = died.get(p, self.fight[fid]["endTime"])
-                per[p]["alive"] += sum(max(0, min(b, end) - a) for a, b in self.phases(fid)) / 1000
+                for a, b in self.phases(fid):
+                    dead = sum(max(0, min(b, y) - max(a, x)) for x, y in spans.get(p, []))
+                    per[p]["alive"] += (b - a - dead) / 1000
             raw = defaultdict(list)
             for e in self.taken(fid):
                 if e.get("abilityGameID") in ids:
@@ -1077,7 +1077,7 @@ class Analysis:
                     v["dmg"] += sum(_amount(e) for e in g)
                     if ph:
                         per_phase[ph] += 1
-                    if p in died and 0 <= died[p] - t <= 5000:
+                    if any(0 <= x - t <= 5000 for x, _ in spans.get(p, [])):
                         v["then_died"] += 1
                     count += 1
             for d in downs:
@@ -1384,20 +1384,23 @@ class Analysis:
                 continue
             if e.get("type") == "applybuff":
                 spans.append([p, e["timestamp"], None])
-                out.append({"player": p, "t": e["timestamp"], "spirit": True, "ability": None})
+                out.append({"player": p, "t": e["timestamp"], "spirit": True, "until": None, "ability": None})
             elif e.get("type") == "removebuff":
                 for span in spans:
                     if span[0] == p and span[2] is None:
                         span[2] = e["timestamp"]
+                        next(o for o in out if o["player"] == p and o["t"] == span[1])["until"] = span[2]
         for d in self.deaths(fid):
             p = self.player_of(d.get("targetID"))
-            if any(
-                sp == p and start <= d["timestamp"] <= (end or start) + SPIRIT_GRACE
+            same = [
+                start
                 for sp, start, end in spans
-            ):
+                if sp == p and start <= d["timestamp"] <= (end or start) + SPIRIT_GRACE
+            ]
+            if same:
                 # the same incident; keep the killing blow the death names
                 for o in out:
-                    if o["player"] == p and o["spirit"] and o["ability"] is None:
+                    if o["player"] == p and o["spirit"] and o["t"] == same[-1] and o["ability"] is None:
                         o["ability"] = self.ability.get(d.get("killingAbilityGameID"))
                 continue
             out.append(
@@ -1410,14 +1413,36 @@ class Analysis:
             )
         return sorted(out, key=lambda x: x["t"])
 
+    def down_spans(self, fid: int) -> dict[str, list[tuple[float, float]]]:
+        """player -> [(down, back)] in log ms. A battle res shows up as the player
+        casting again; with no cast after going down they stay down. A priest in
+        Spirit of Redemption still casts, so theirs count from its end."""
+        casts = defaultdict(list)
+        for e in self.casts(fid):
+            p = self.player_of(e.get("sourceID"))
+            if p and e.get("sourceID") == self.players[p]["id"]:  # not their pet
+                casts[p].append(e["timestamp"])
+        out = defaultdict(list)
+        for d in self.downs(fid):
+            gone = d["t"]
+            if d["spirit"]:
+                gone = d["until"] or self.fight[fid]["endTime"]
+            back = min((t for t in casts[d["player"]] if t > gone + 1000), default=float("inf"))
+            L = out[d["player"]]
+            if L and L[-1][1] > d["t"]:  # rezzed and down again without a cast between
+                L[-1] = (L[-1][0], d["t"])
+            L.append((d["t"], back))
+        return out
+
     def solo_downs(self, fid: int) -> list[dict]:
         """The ones that were not the raid falling over."""
         ds = self.downs(fid)
+        spans = self.down_spans(fid)
         roster = len(self.players) or 1
         out = []
-        for i, d in enumerate(ds):
+        for d in ds:
             together = sum(1 for o in ds if abs(o["t"] - d["t"]) <= SOLO_CLUSTER)
-            gone = len({o["player"] for o in ds[:i]})
+            gone = sum(any(a < d["t"] < b for a, b in L) for p, L in spans.items() if p != d["player"])
             if together < SOLO_MASS and (roster - gone) / roster >= SOLO_ALIVE:
                 out.append(d)
         return out

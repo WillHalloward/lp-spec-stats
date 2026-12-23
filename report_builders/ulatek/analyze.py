@@ -277,14 +277,36 @@ class Analysis:
             out.append({"player": p, "t": d["timestamp"], "spirit": False})
         return sorted(out, key=lambda x: x["t"])
 
+    def down_spans(self, fid: int) -> dict[str, list[tuple[float, float]]]:
+        """player -> [(down, back)] in log ms. A battle res shows up as the player
+        casting again; with no cast after going down they stay down. A priest in
+        Spirit of Redemption still casts, so theirs count from its end."""
+        casts = defaultdict(list)
+        for e in self.casts(fid):
+            p = self.player_of(e.get("sourceID"))
+            if p and e.get("sourceID") == self.players[p]["id"]:  # not their pet
+                casts[p].append(e["timestamp"])
+        out = defaultdict(list)
+        for d in self.downs(fid):
+            gone = d["t"]
+            if d["spirit"]:
+                gone = d["until"] or self.fight[fid]["endTime"]
+            back = min((t for t in casts[d["player"]] if t > gone + 1000), default=float("inf"))
+            L = out[d["player"]]
+            if L and L[-1][1] > d["t"]:  # rezzed and down again without a cast between
+                L[-1] = (L[-1][0], d["t"])
+            L.append((d["t"], back))
+        return out
+
     def solo_downs(self, fid: int) -> list[dict]:
         """The ones that were not the raid falling over."""
         ds = self.downs(fid)
-        roster = len(self.players) or 1
+        spans = self.down_spans(fid)
+        roster = sum(self.in_pull(fid, p) for p in self.players) or 1
         out = []
-        for i, d in enumerate(ds):
+        for d in ds:
             together = sum(1 for o in ds if abs(o["t"] - d["t"]) <= SOLO_CLUSTER)
-            gone = len({o["player"] for o in ds[:i]})
+            gone = sum(any(a < d["t"] < b for a, b in L) for p, L in spans.items() if p != d["player"])
             if together < SOLO_MASS and (roster - gone) / roster >= SOLO_ALIVE:
                 out.append(d)
         return out
