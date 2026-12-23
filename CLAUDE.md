@@ -74,6 +74,9 @@ renders ~20 chart cards across five sections.
 - `serve.py` — FastAPI routes. The `StaticFiles` mount at `/` is last so
   named routes (`/api/*`, `/admin`, `/legacy`, `/health`) win.
 - `admin.py` + `admin.html` — token-gated overrides UI/API.
+- `raiders.py` — a page per raider, on the admin page only. It reads the numbers
+  out of the published report pages; `admin.may_see_raiders` is the one access
+  check. Never import it from, or link to it on, anything public.
 - `db.py` — schema + queries. Schema is idempotent (`CREATE TABLE IF NOT EXISTS`
   + `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`). `ensure_schema()` runs on web
   startup and at the top of `archive.py`.

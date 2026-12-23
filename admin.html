@@ -74,6 +74,17 @@
     .edit-panel .checkbox-row { flex-direction: row; align-items: center; gap: 8px; text-transform: none; }
     .edit-panel .actions { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
     .empty { padding: 32px; text-align: center; color: var(--text-muted); }
+    table.raiders { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 10px; }
+    table.raiders th, table.raiders td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border-soft);
+      font-variant-numeric: tabular-nums; }
+    table.raiders th { color: var(--text-muted); font-weight: 500; vertical-align: bottom; }
+    table.raiders .l { text-align: left; }
+    table.raiders .good { color: var(--ok); }
+    table.raiders .bad { color: var(--danger); }
+    table.raiders .few { color: var(--text-muted); }
+    table.raiders .mid { display: inline-block; min-width: 44px; color: var(--text-muted); font-size: 11px; }
+    #list h3 { margin: 28px 0 4px; font-weight: 600; }
+    #list details { color: var(--text-muted); font-size: 13px; }
     .auth-prompt { max-width: 360px; margin: 80px auto; padding: 24px;
       background: var(--surface); border: 1px solid var(--border-soft); border-radius: 8px;
       text-align: center; }
@@ -109,7 +120,7 @@
       const text = await res.text();
       throw new Error(`API ${res.status}: ${text}`);
     }
-    return res.json();
+    return options.html ? res.text() : res.json();
   }
 
   // Titles and names come from Discord and Warcraft Logs: never trust their markup.
@@ -321,6 +332,16 @@
     `;
   }
 
+  // ============ Raiders tab ============
+  // The server sends finished HTML, only with the right token. Nothing is kept here.
+  async function drawRaiders(list, name) {
+    list.innerHTML = await api(name ? `/raiders/page?name=${encodeURIComponent(name)}` : "/raiders", { html: true });
+    filterRaiders();
+  }
+  function filterRaiders() {
+    document.querySelectorAll("tr[data-name]").forEach(tr => { tr.hidden = !tr.dataset.name.includes(search.toLowerCase()); });
+  }
+
   // ============ Main render ============
   async function main() {
     const app = document.getElementById("app");
@@ -334,6 +355,7 @@
       <div class="tabs">
         <button class="tab ${currentTab === "events" ? "active" : ""}" data-tab="events">Events</button>
         <button class="tab ${currentTab === "wcl" ? "active" : ""}" data-tab="wcl">WCL reports</button>
+        <button class="tab ${currentTab === "raiders" ? "active" : ""}" data-tab="raiders">Raiders</button>
       </div>
       <div class="toolbar">
         <input type="text" id="search" placeholder="Search by title, leader, code, raid_id…" value="${search}">
@@ -360,7 +382,8 @@
     });
     document.getElementById("search").addEventListener("input", e => {
       search = e.target.value;
-      drawList();
+      if (currentTab === "raiders" && document.querySelector("tr[data-name]")) filterRaiders();
+      else drawList();
     });
     document.getElementById("list").addEventListener("click", onListClick);
 
@@ -374,6 +397,8 @@
       if (currentTab === "events") {
         const rows = await loadEvents();
         list.innerHTML = renderEvents(rows);
+      } else if (currentTab === "raiders") {
+        await drawRaiders(list);
       } else {
         const rows = await loadReports();
         list.innerHTML = renderReports(rows);
@@ -384,6 +409,13 @@
   }
 
   function onListClick(e) {
+    const raider = e.target.closest("a[data-raider]");
+    if (raider) {
+      e.preventDefault();
+      const list = document.getElementById("list");
+      drawRaiders(list, raider.dataset.raider).catch(err => { list.textContent = err.message; });
+      return;
+    }
     const btn = e.target.closest("button[data-act]");
     if (!btn) return;
     const act = btn.dataset.act;
