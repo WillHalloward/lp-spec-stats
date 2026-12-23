@@ -112,6 +112,9 @@
     return res.json();
   }
 
+  // Titles and names come from Discord and Warcraft Logs: never trust their markup.
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
   function toast(msg, kind = "ok") {
     const el = document.createElement("div");
     el.className = `toast ${kind}`;
@@ -184,7 +187,7 @@
   function renderEventRow(r) {
     const hasOverride = !!(r.difficulty || r.series_suffix || r.excluded || (r.wcl_codes && r.wcl_codes.length));
     const diff = r.difficulty
-      ? `<span class="pill diff-${r.difficulty} over">${r.difficulty}</span>`
+      ? `<span class="pill diff-${esc(r.difficulty)} over">${esc(r.difficulty)}</span>`
       : `<span class="pill" style="opacity:0.6">auto</span>`;
     const excl = r.excluded
       ? `<span class="pill" style="color:var(--danger);border-color:rgba(239,68,68,0.5)">yes</span>`
@@ -193,14 +196,14 @@
     if (hasOverride) classes.push("has-override");
     if (r.excluded) classes.push("excluded");
     return `
-      <div class="${classes.join(" ")}" data-event="${r.raid_id}">
+      <div class="${classes.join(" ")}" data-event="${esc(r.raid_id)}">
         <div class="mono">${fmtDate(r.unixtime)}</div>
-        <div class="title-cell" title="${r.title || ""}">${r.title || "(no title)"}</div>
-        <div>${r.leader_name || "?"}</div>
+        <div class="title-cell" title="${esc(r.title || "")}">${esc(r.title || "(no title)")}</div>
+        <div>${esc(r.leader_name || "?")}</div>
         <div>${diff}</div>
         <div>${excl}</div>
         <div style="text-align:right">
-          <button class="btn" data-act="edit" data-event="${r.raid_id}">Edit</button>
+          <button class="btn" data-act="edit" data-event="${esc(r.raid_id)}">Edit</button>
         </div>
       </div>
     `;
@@ -218,23 +221,23 @@
         </label>
         <label>
           Series suffix override
-          <input type="text" data-field="series_suffix" value="${r.series_suffix || ""}" placeholder="e.g. Heroic, Mythic, M+">
+          <input type="text" data-field="series_suffix" value="${esc(r.series_suffix || "")}" placeholder="e.g. Heroic, Mythic, M+">
         </label>
         <label>
           WCL codes to force-link to this event (comma-separated)
-          <input type="text" data-field="wcl_codes" value="${codes}" placeholder="abc123, def456">
+          <input type="text" data-field="wcl_codes" value="${esc(codes)}" placeholder="abc123, def456">
         </label>
         <label class="checkbox-row">
           <input type="checkbox" data-field="excluded" ${r.excluded ? "checked" : ""}> Hide this event from all charts
         </label>
         <label style="grid-column: 1 / -1">
           Notes
-          <textarea data-field="notes" placeholder="Why this override exists">${r.notes || ""}</textarea>
+          <textarea data-field="notes" placeholder="Why this override exists">${esc(r.notes || "")}</textarea>
         </label>
         <div class="actions">
-          <button class="btn danger" data-act="clear" data-event="${r.raid_id}">Clear override</button>
-          <button class="btn" data-act="cancel" data-event="${r.raid_id}">Cancel</button>
-          <button class="btn primary" data-act="save" data-event="${r.raid_id}">Save</button>
+          <button class="btn danger" data-act="clear" data-event="${esc(r.raid_id)}">Clear override</button>
+          <button class="btn" data-act="cancel" data-event="${esc(r.raid_id)}">Cancel</button>
+          <button class="btn primary" data-act="save" data-event="${esc(r.raid_id)}">Save</button>
         </div>
       </div>
     `;
@@ -270,9 +273,9 @@
   function renderReportRow(r) {
     const hasOverride = !!(r.excluded || r.forced_raid_id);
     const linked = r.forced_raid_id
-      ? `<span class="pill over mono">${r.forced_raid_id}</span>`
+      ? `<span class="pill over mono">${esc(r.forced_raid_id)}</span>`
       : r.auto_raid_id
-        ? `<span class="pill mono" style="opacity:0.7">${r.auto_raid_id}</span>`
+        ? `<span class="pill mono" style="opacity:0.7">${esc(r.auto_raid_id)}</span>`
         : `<span class="pill" style="opacity:0.4">none</span>`;
     const excl = r.excluded
       ? `<span class="pill" style="color:var(--danger);border-color:rgba(239,68,68,0.5)">yes</span>`
@@ -281,15 +284,15 @@
     if (hasOverride) classes.push("has-override");
     if (r.excluded) classes.push("excluded");
     return `
-      <div class="${classes.join(" ")}" data-report="${r.code}">
+      <div class="${classes.join(" ")}" data-report="${esc(r.code)}">
         <div class="mono">${fmtDateMs(r.start_time_ms)}</div>
-        <div class="mono"><a href="https://www.warcraftlogs.com/reports/${r.code}" target="_blank" rel="noopener">${r.code}</a></div>
-        <div class="title-cell" title="${r.title || ""}">${r.title || "(no title)"}</div>
-        <div>${r.owner_name || "?"}</div>
+        <div class="mono"><a href="https://www.warcraftlogs.com/reports/${esc(r.code)}" target="_blank" rel="noopener">${esc(r.code)}</a></div>
+        <div class="title-cell" title="${esc(r.title || "")}">${esc(r.title || "(no title)")}</div>
+        <div>${esc(r.owner_name || "?")}</div>
         <div>${linked}</div>
         <div>${excl}</div>
         <div style="text-align:right">
-          <button class="btn" data-act="edit-report" data-report="${r.code}">Edit</button>
+          <button class="btn" data-act="edit-report" data-report="${esc(r.code)}">Edit</button>
         </div>
       </div>
     `;
@@ -300,19 +303,19 @@
       <div class="edit-panel">
         <label>
           Force link to raid_id
-          <input type="text" data-field="forced_raid_id" value="${r.forced_raid_id || ""}" placeholder="raid-helper event id">
+          <input type="text" data-field="forced_raid_id" value="${esc(r.forced_raid_id || "")}" placeholder="raid-helper event id">
         </label>
         <label class="checkbox-row">
           <input type="checkbox" data-field="excluded" ${r.excluded ? "checked" : ""}> Exclude from all charts
         </label>
         <label style="grid-column: 1 / -1">
           Notes
-          <textarea data-field="notes" placeholder="Why this override exists">${r.notes || ""}</textarea>
+          <textarea data-field="notes" placeholder="Why this override exists">${esc(r.notes || "")}</textarea>
         </label>
         <div class="actions">
-          <button class="btn danger" data-act="clear-report" data-report="${r.code}">Clear override</button>
-          <button class="btn" data-act="cancel-report" data-report="${r.code}">Cancel</button>
-          <button class="btn primary" data-act="save-report" data-report="${r.code}">Save</button>
+          <button class="btn danger" data-act="clear-report" data-report="${esc(r.code)}">Clear override</button>
+          <button class="btn" data-act="cancel-report" data-report="${esc(r.code)}">Cancel</button>
+          <button class="btn primary" data-act="save-report" data-report="${esc(r.code)}">Save</button>
         </div>
       </div>
     `;
@@ -376,7 +379,7 @@
         list.innerHTML = renderReports(rows);
       }
     } catch (e) {
-      list.innerHTML = `<div class="empty" style="color:var(--danger)">${e.message}</div>`;
+      list.innerHTML = `<div class="empty" style="color:var(--danger)">${esc(e.message)}</div>`;
     }
   }
 

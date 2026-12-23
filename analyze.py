@@ -6,6 +6,7 @@ file (infographic.html) with Plotly charts.
 """
 
 import glob
+from html import escape
 import json
 import os
 import re
@@ -357,7 +358,7 @@ def chart_spec_distribution(events):
                 text=xs,
                 textposition="outside",
                 textfont=dict(family="JetBrains Mono, monospace", color=THEME["text"]),
-                hovertemplate=f"<b>{cls}</b> · %{{y}}<br>%{{x}} signups<extra></extra>",
+                hovertemplate=f"<b>{escape(cls)}</b> · %{{y}}<br>%{{x}} signups<extra></extra>",
             )
         )
         trace_meta.append({"cls": cls, "roles": roles})
@@ -384,13 +385,13 @@ def chart_spec_distribution(events):
         f'<button class="cf-chip role-chip" data-role="{r}">{r}</button>' for r in ROLE_ORDER
     )
     class_chips = "".join(
-        f'<button class="cf-chip class-chip" data-class="{cls}" '
+        f'<button class="cf-chip class-chip" data-class="{escape(cls)}" '
         f'style="--chip-color:{CLASS_COLORS.get(cls, "#888")}">'
-        f'<span class="cf-swatch"></span>{cls}</button>'
+        f'<span class="cf-swatch"></span>{escape(cls)}</button>'
         for cls in class_first_seen
     )
 
-    trace_meta_json = json.dumps(trace_meta)
+    trace_meta_json = json.dumps(trace_meta).replace("<", "\\u003c")  # "</script>" would end the script
     js = (
         "(function(){"
         f"const traceMeta = {trace_meta_json};"
@@ -789,7 +790,7 @@ def chart_series_breakdown(events):
             f"<tr>"
             f'<td><div class="leader-cell">'
             f'<span class="leader-dot" style="background:{category_color.get(category, THEME["gold"])}"></span>'
-            f'<span class="leader-name">{leader}</span>'
+            f'<span class="leader-name">{escape(leader)}</span>'
             f"</div></td>"
             f'<td><span class="chip">{category}</span></td>'
             f'<td class="num">{n_events}</td>'

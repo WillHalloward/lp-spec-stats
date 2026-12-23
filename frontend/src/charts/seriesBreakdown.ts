@@ -4,7 +4,7 @@ import { filteredSignups } from "../state";
 import { isoWeek } from "../normalize";
 import { THEME } from "../theme";
 import { DIFFICULTY_COLORS } from "../theme";
-import { sparkline } from "../format";
+import { esc, sparkline } from "../format";
 
 const CATEGORY_COLOR: Record<string, string> = {
   Raid: THEME.gold,
@@ -77,10 +77,10 @@ export function renderSeriesBreakdown(events: Event[], state: FilterState): HTML
         ${rows.map((r, i) => {
           const leader = r.label.includes(" — ") ? r.label.split(" — ")[0] : r.label;
           const color = CATEGORY_COLOR[r.category] ?? THEME.gold;
-          const safeLabel = r.label.replace(/"/g, "&quot;");
+          const safeLabel = esc(r.label);
           return `<tr data-series="${safeLabel}" class="series-row clickable${i >= SHOWN ? " series-extra" : ""}" title="Click for details">
-            <td><div class="leader-cell"><span class="leader-dot" style="background:${color}"></span><span class="leader-name">${leader}</span></div></td>
-            <td><span class="series-chip">${r.suffix}</span></td>
+            <td><div class="leader-cell"><span class="leader-dot" style="background:${color}"></span><span class="leader-name">${esc(leader)}</span></div></td>
+            <td><span class="series-chip">${esc(r.suffix)}</span></td>
             <td class="num">${r.events}</td>
             <td class="num">${r.signups}</td>
             <td class="num strong">${r.avg.toFixed(1)}</td>

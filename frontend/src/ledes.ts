@@ -3,10 +3,10 @@
 // pages' rule (CLAUDE.md, "the text above a chart"); the card's grey subtitle
 // stays as the how-to-read line.
 import type { Event } from "./types";
+import { esc } from "./format";
 import { filteredSignups, eventMatches, type FilterState } from "./state";
 import { isoWeek } from "./normalize";
 
-const esc = (t: string) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 

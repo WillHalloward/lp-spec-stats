@@ -34,3 +34,10 @@ export function sparkline(values: number[], opts: { width?: number; height?: num
 export function fmtNum(n: number): string {
   return n.toLocaleString("en-US");
 }
+
+
+/** Text for innerHTML. Names and titles come from Discord and Warcraft Logs, so
+ *  anyone can put markup in them. */
+export function esc(t: string): string {
+  return String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+}
