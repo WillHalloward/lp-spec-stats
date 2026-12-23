@@ -259,8 +259,12 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
             print(f"  {char_name} feed failed: {exc}", flush=True)
 
     with conn.cursor() as cur:
-        cur.execute("SELECT code, start_time_ms FROM wcl_reports")
-        existing = {r["code"]: r["start_time_ms"] for r in cur.fetchall()}
+        cur.execute("SELECT code, start_time_ms, fights IS NULL AS no_fights FROM wcl_reports")
+        rows = cur.fetchall()
+    existing = {r["code"]: r["start_time_ms"] for r in rows}
+    # Stored while Warcraft Logs failed on the fights: without a retry the raid
+    # would be missing from boss progression for good.
+    no_fights = {r["code"] for r in rows if r["no_fights"]}
 
     now_ms = int(time.time() * 1000)
     refresh_cutoff_ms = now_ms - REFRESH_WINDOW_SEC * 1000
@@ -271,12 +275,12 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
         existing_start = existing.get(code)
         if existing_start is None:
             new_codes.append(code)
-        elif existing_start >= refresh_cutoff_ms:
+        elif existing_start >= refresh_cutoff_ms or code in no_fights:
             # Recent / potentially still-live raid — refresh so we get late-arriving fights.
             refresh_codes.append(code)
     print(
         f"  {len(candidates)} unique codes seen, "
-        f"{len(new_codes)} new + {len(refresh_codes)} refresh (last 24h)",
+        f"{len(new_codes)} new + {len(refresh_codes)} refresh (last 24h or no fights yet)",
         flush=True,
     )
 
@@ -287,7 +291,13 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
         list_meta = candidates[code]
         gid = GUILD_ID if sources.get(code) == "guild" else None
         is_refresh = code in existing
-        if _enrich_one(conn, client, code, list_meta, guild_id=gid):
+        try:
+            stored = _enrich_one(conn, client, code, list_meta, guild_id=gid)
+        except Exception as exc:  # one report that won't store must not block the rest
+            conn.rollback()
+            print(f"    {code} store: {exc}", flush=True)
+            stored = False
+        if stored:
             if is_refresh:
                 refreshed += 1
                 print(f"    ~ {code}  refresh  ({sources.get(code, '?')})", flush=True)

@@ -230,7 +230,12 @@ def upsert_event(conn: psycopg.Connection, event_data: dict, *, is_refresh: bool
                 unixtime = EXCLUDED.unixtime,
                 leader_id = EXCLUDED.leader_id,
                 title = EXCLUDED.title,
-                data = EXCLUDED.data,
+                -- An answer with no signups is a hiccup or a wiped event, not a raid
+                -- nobody signed up for: keep the ones already archived.
+                data = CASE WHEN COALESCE(EXCLUDED.data->'signups', '[]') IN ('[]', 'null')
+                                 AND events.data->'signups' IS NOT NULL
+                            THEN EXCLUDED.data || jsonb_build_object('signups', events.data->'signups')
+                            ELSE EXCLUDED.data END,
                 last_refreshed_at = NOW()
             """,
             (raid_id, unixtime, leader_id, title, json.dumps(event_data)),

@@ -49,7 +49,10 @@ class WclClient:
                 timeout=30,
             )
             if resp.status_code == 429:
-                wait = int(resp.headers.get("Retry-After", "30"))
+                try:
+                    wait = float(resp.headers.get("Retry-After", ""))
+                except ValueError:  # missing, or an HTTP date
+                    wait = 30
                 print(f"  WCL rate-limited, sleeping {wait}s", flush=True)
                 time.sleep(wait)
                 continue

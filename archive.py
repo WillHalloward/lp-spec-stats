@@ -108,6 +108,7 @@ def _run_raid_helper_archive(cfg: dict, conn) -> None:
             print(f"  {action}: {raid_id}  {ev.get('displayTitle', '')[:80]}", flush=True)
             time.sleep(cfg["request_delay_sec"])
         except Exception as exc:
+            conn.rollback()  # or every later save fails on the aborted transaction
             print(f"  failed: {raid_id}: {exc}", flush=True)
             failed += 1
 
@@ -123,6 +124,7 @@ def main() -> None:
     try:
         _run_raid_helper_archive(cfg, conn)
     except Exception as exc:
+        conn.rollback()
         print(f"Raid-helper archive failed: {exc}", flush=True)
 
     print("\n=== WCL enrichment ===", flush=True)
