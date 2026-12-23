@@ -674,12 +674,13 @@ def fury_clock(a: "Analysis", fid: int) -> dict:
     pops, clipped = a.fury_pops(fid)
     ts = [p["t"] for p in pops]
     enr = a.enrage_at(fid)
+    cut = min(x for x in (a.called_at(fid), enr, a.F[fid]["endTime"]) if x is not None)
     return {
         "pops": [round(a.rel(fid, t), 1) for t in ts],
         "soakers": [p["soakers"] for p in pops],
         "enrage": enr and round(a.rel(fid, enr), 1),
         "enrage_after": enr and ts and round((enr - max(t for t in ts if t < enr)) / 1000, 1),
-        "clipped": len(clipped),
+        "clipped": sum(c["t"] < cut for c in clipped),
         "missing": [len(p["missing"]) for p in pops],
         "extra_healers": [p["extra_healers"] for p in pops],
     }
