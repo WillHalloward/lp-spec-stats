@@ -124,7 +124,7 @@ def main() -> None:
     payload, raw = payloads(a)
     start = dt.datetime.fromtimestamp(a.meta["startTime"] / 1000)
     date = args.date or start.strftime("%Y-%m-%d")
-    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
+    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%d %B").lstrip("0")
     tok = tokens(a, payload, raw, date_long=date_long, night_title=args.night)
     page_html = render(payload, tok)
     page_html = with_pull_links(page_html, args.report, {n: f for f, n in a.pull_no.items()})

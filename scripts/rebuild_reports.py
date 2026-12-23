@@ -44,7 +44,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECIPES = ROOT / "report_builders" / "recipes.json"
 REPORTS = ROOT / "reports"
-PY = ROOT / ".venv" / "bin" / "python"
+PY = sys.executable
 
 
 def numbers(html: str) -> Counter:
@@ -160,6 +160,7 @@ def main() -> int:
     out_dir = args.out or Path(tempfile.mkdtemp(prefix="reports-"))
     out_dir.mkdir(parents=True, exist_ok=True)
     env = {**os.environ}
+    env.setdefault("PYTHONUTF8", "1")
     env.setdefault("WCL_CLIENT_ID", "cached-only")
     env.setdefault("WCL_CLIENT_SECRET", "cached-only")
 
@@ -171,8 +172,8 @@ def main() -> int:
             tally["skipped"] += 1
             continue
         target = out_dir / f"{slug}.html"
-        cmd = [str(PY), "-m", f"report_builders.{r['builder']}.build", *r.get("args", []), "--out", str(target)]
-        p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
+        cmd = [PY, "-m", f"report_builders.{r['builder']}.build", *r.get("args", []), "--out", str(target)]
+        p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
         if p.returncode != 0 or not target.exists():
             last = (p.stderr or p.stdout).strip().splitlines()[-1:] or ["no output"]
             print(f"FAILED   {slug}: {last[0][:160]}" + (f"  ({r['note']})" if r.get("note") else ""))

@@ -89,7 +89,7 @@ def main() -> None:
     d = payload(a)
     start = dt.datetime.fromtimestamp(a.meta["startTime"] / 1000)
     date = args.date or start.strftime("%Y-%m-%d")
-    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B")
+    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%d %B").lstrip("0")
     tok = tokens(a, d, date_long=date_long, night_title=args.night)
     tok["since"] = since(_with_severs(tok, d), args, date)
     page = render(d, tok)

@@ -79,7 +79,7 @@ def _mid(label: str) -> str:
 
 
 def long_date(d: str) -> str:
-    return dt.datetime.strptime(d, "%Y-%m-%d").strftime("%-d %B")
+    return dt.datetime.strptime(d, "%Y-%m-%d").strftime("%d %B").lstrip("0")
 
 
 def since_html(metrics: list[Metric], prev_date: str, verdict_head: str = "") -> str:
