@@ -28,6 +28,20 @@ def _amount(e: dict) -> float:
     return (e.get("amount") or 0) + (e.get("absorbed") or 0)
 
 
+def _count_blasts(hits: list[tuple[int, int]]) -> int:
+    """Raid-wide blasts in (time, player) hits: runs of hits under 150ms apart that
+    reached enough players, each counted as often as it hit the typical player."""
+    n, run = 0, []
+    for ts, who in [*sorted(hits), (float("inf"), None)]:
+        if run and ts - run[-1][0] > 150:
+            per = Counter(w for _, w in run)
+            if len(per) >= S.GHOST_BLAST_MIN_TARGETS:
+                n += round(statistics.median(per.values()))
+            run = []
+        run.append((ts, who))
+    return n
+
+
 class Analysis:
     def __init__(
         self, code: str, encounter_id: int | None = None, difficulty: int | None = None, cache_root=None
@@ -512,17 +526,19 @@ class Analysis:
                     if lust_at is None or abs(off) < abs(lust_at):
                         lust_at = round(off, 1)
 
-            # One raid-wide blast per ghost the raid body-blocked.
-            volley: Counter = Counter()
+            # One raid-wide blast per ghost the raid body-blocked. A blast's hits can
+            # straddle a tenth of a second, and two blasts can land together, so take
+            # the hits in runs and count how often each player was hit.
+            blast_hits = []
             blast_damage = 0.0
             for ev in self.stream("taken", fid):
                 if self.ability(ev) != S.INT_AURA:
                     continue
                 if not (s - 2000 <= ev["timestamp"] <= e2 + 2000):
                     continue
-                volley[round(ev["timestamp"] / 100)] += 1
+                blast_hits.append((ev["timestamp"], ev.get("targetID")))
                 blast_damage += _amount(ev)
-            blocked = sum(1 for _, n in volley.items() if n >= S.GHOST_BLAST_MIN_TARGETS)
+            blocked = _count_blasts(blast_hits)
             reclaims = [
                 e
                 for e in self.stream("enemy_heals", fid)
