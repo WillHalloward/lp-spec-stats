@@ -1,4 +1,5 @@
 import type { Event } from "../types";
+import { esc } from "../format";
 import { attendingSignups, stripRealm, RAIDS, raidForEncounter } from "../normalize";
 import { classIconUrl } from "../icons";
 import { THEME, DIFFICULTY_COLORS } from "../theme";
@@ -49,8 +50,8 @@ export function renderSeriesDetail(seriesLabel: string, allEvents: Event[]): HTM
   const category = seriesLabel.includes(" — ") ? seriesLabel.split(" — ", 2)[1] : "";
 
   root.innerHTML = `
-    <h3>${leader}</h3>
-    <div class="meta">${category} · ${seriesEvents.length} events</div>
+    <h3>${esc(leader)}</h3>
+    <div class="meta">${esc(category)} · ${seriesEvents.length} events</div>
     <div class="grid">
       <div class="stat primary"><div class="label">Events</div><div class="value">${seriesEvents.length}</div></div>
       <div class="stat"><div class="label">Total signups</div><div class="value">${totalSignups}</div></div>
@@ -73,12 +74,12 @@ export function renderSeriesDetail(seriesLabel: string, allEvents: Event[]): HTM
           ? `https://www.warcraftlogs.com/reports/${e.raidId.slice(4)}`
           : `https://raid-helper.xyz/event/${e.raidId}`;
         const linkTitle = isWcl ? "Open WCL report" : "Open in raid-helper";
-        return `<a class="raid-row" href="${href}" target="_blank" rel="noopener" title="${linkTitle}">
+        return `<a class="raid-row" href="${esc(href)}" target="_blank" rel="noopener" title="${linkTitle}">
           <span class="date">${date}</span>
           <span class="day">${day}</span>
-          <span class="diff" style="border-left:3px solid ${diffColor}">${e.difficulty}</span>
+          <span class="diff" style="border-left:3px solid ${diffColor}">${esc(e.difficulty)}</span>
           <span class="count">${n}</span>
-          <span class="title" title="${e.title}">${e.title.slice(0, 80)}</span>
+          <span class="title" title="${esc(e.title)}">${esc(e.title.slice(0, 80))}</span>
         </a>`;
       }).join("")}
     </div>
@@ -94,8 +95,8 @@ export function renderSeriesDetail(seriesLabel: string, allEvents: Event[]): HTM
         .map(([name, st]) => {
           const icon = classIconUrl(st.cls);
           return `<div class="regular">
-            ${icon ? `<img class="class-icon" src="${icon}" alt="${st.cls}" width="16" height="16">` : ""}
-            <span class="name">${name}</span>
+            ${icon ? `<img class="class-icon" src="${icon}" alt="${esc(st.cls)}" width="16" height="16">` : ""}
+            <span class="name">${esc(name)}</span>
             <span class="count">${st.count}</span>
           </div>`;
         }).join("")}
@@ -141,7 +142,7 @@ export function renderSeriesDetail(seriesLabel: string, allEvents: Event[]): HTM
         : "Other";
       if (r.raidId !== lastRaid) {
         if (lastRaid !== "__none__") parts.push(`</div>`);
-        parts.push(`<div class="firstkill-raid-group"><div class="firstkill-raid-head">${raidName}</div>`);
+        parts.push(`<div class="firstkill-raid-group"><div class="firstkill-raid-head">${esc(raidName)}</div>`);
         lastRaid = r.raidId;
       }
       const date = new Date(r.kill_ms).toISOString().slice(0, 10);
@@ -150,7 +151,7 @@ export function renderSeriesDetail(seriesLabel: string, allEvents: Event[]): HTM
       parts.push(`<div class="firstkill-row">
         <div class="fk-date"><a href="${href}" target="_blank" rel="noopener" title="Open in Warcraft Logs">${date}</a></div>
         <div class="fk-diff" style="--diff:${diffColor}">${r.difficulty}</div>
-        <div class="fk-name">${r.name}</div>
+        <div class="fk-name">${esc(r.name)}</div>
       </div>`);
     }
     if (lastRaid !== "__none__") parts.push(`</div>`);

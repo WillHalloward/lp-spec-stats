@@ -1,4 +1,5 @@
 import "./style.css";
+import { esc } from "./format";
 import { fetchEvents, fetchBosses, fetchReports } from "./api";
 import { ledeWeeklySignups, ledeRaidCount, ledeBusiestDay, ledeTopSeries, ledeTopCharacter, ledeTopPlayer, ledeTopClass, ledeRoles, ledeTopSpec } from "./ledes";
 import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids, stripRealm } from "./normalize";
@@ -145,7 +146,7 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
 
   const raidChips = RAIDS
     .filter(r => presentRaids.has(r.id))
-    .map(r => `<button class="chip raid" data-raid="${r.id}">${r.name}</button>`)
+    .map(r => `<button class="chip raid" data-raid="${esc(r.id)}">${esc(r.name)}</button>`)
     .join("");
 
   // Build raid-series controls: one dropdown per leader, with each suffix
@@ -177,17 +178,17 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
   const SERIES_SHOWN = 10;
   const seriesChips = seriesGroups.map((g, gi) => {
     const opts = g.suffixes.map(s => {
-      const safe = s.full.replace(/"/g, "&quot;");
+      const safe = esc(s.full);
       return `<label class="series-opt">
         <input type="checkbox" class="series-check" data-raid-series="${safe}">
-        <span class="series-opt-label">${s.label}</span>
+        <span class="series-opt-label">${esc(s.label)}</span>
         <span class="series-opt-count">${s.count}</span>
       </label>`;
     }).join("");
-    const safeLeader = g.leader.replace(/"/g, "&quot;");
+    const safeLeader = esc(g.leader);
     return `<details class="chip series-dd${gi >= SERIES_SHOWN ? " series-more" : ""}" data-leader="${safeLeader}">
       <summary>
-        <span class="series-dd-name">${g.leader}</span>
+        <span class="series-dd-name">${esc(g.leader)}</span>
         <span class="series-dd-badge" hidden>0</span>
         <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </summary>
@@ -351,7 +352,7 @@ function renderGlobalFilters(events: Event[], bosses: { encounterID: number }[])
     const raidById = new Map(RAIDS.map(r => [r.id, r.name]));
     const parts: string[] = [];
     const push = (cls: string, label: string) =>
-      parts.push(`<span class="gf-pill ${cls}">${label}</span>`);
+      parts.push(`<span class="gf-pill ${cls}">${esc(label)}</span>`);
     state.seasons.forEach(id => push("season", seasonById.get(id) ?? id));
     state.patches.forEach(id => push("patch", patchById.get(id) ?? id));
     state.raids.forEach(id => push("raid", raidById.get(id) ?? id));
@@ -545,7 +546,7 @@ async function main(): Promise<void> {
     fetchReports().then(setBossReports, err => console.warn("reports index unavailable", err));
     [payload, bossesPayload] = await Promise.all([fetchEvents(), fetchBosses()]);
   } catch (e) {
-    app.innerHTML = `<div class="loading">Failed to load: ${String(e)}</div>`;
+    app.innerHTML = `<div class="loading">Failed to load: ${esc(String(e))}</div>`;
     return;
   }
 
@@ -730,14 +731,14 @@ async function main(): Promise<void> {
         const icon = classIconUrl(r.cls);
         return `<button class="search-suggestion${i === activeSuggestion ? " active" : ""}" data-i="${i}">
           ${icon ? `<img class="class-icon" src="${icon}" width="14" height="14">` : `<span class="class-icon"></span>`}
-          <span class="name">${r.name}</span>
+          <span class="name">${esc(r.name)}</span>
           <span class="tag">character</span>
           <span class="count">${r.count}</span>
         </button>`;
       } else {
         return `<button class="search-suggestion${i === activeSuggestion ? " active" : ""}" data-i="${i}">
           <span class="class-icon"></span>
-          <span class="name">${r.primaryName} <span class="alts-suffix">+${r.altCount} alt${r.altCount === 1 ? "" : "s"}</span></span>
+          <span class="name">${esc(r.primaryName)} <span class="alts-suffix">+${r.altCount} alt${r.altCount === 1 ? "" : "s"}</span></span>
           <span class="tag player">player</span>
           <span class="count">${r.count}</span>
         </button>`;

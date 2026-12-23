@@ -6,6 +6,7 @@ file (infographic.html) with Plotly charts.
 """
 
 import glob
+from html import escape
 import json
 import os
 import re
@@ -789,7 +790,7 @@ def chart_series_breakdown(events):
             f"<tr>"
             f'<td><div class="leader-cell">'
             f'<span class="leader-dot" style="background:{category_color.get(category, THEME["gold"])}"></span>'
-            f'<span class="leader-name">{leader}</span>'
+            f'<span class="leader-name">{escape(leader)}</span>'
             f"</div></td>"
             f'<td><span class="chip">{category}</span></td>'
             f'<td class="num">{n_events}</td>'
