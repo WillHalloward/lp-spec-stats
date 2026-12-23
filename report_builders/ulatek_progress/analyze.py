@@ -87,7 +87,7 @@ def night(code: str, date: str, plan: dict, slug: str) -> dict:
     rows = []
     for p in pulls:
         rows.append({"pull": p["pull"], "reached": p["reached"], "pct": p["pct"], "lived": round(lived[p["pull"]], 1),
-                     "cause": cause(p), "kill": p["wipe"] is None and p["pct"] == 0})
+                     "cause": cause(p), "kill": p["kill"]})
     causes = Counter(r["cause"] for r in rows if r["cause"])
     best = min(pulls, key=lambda p: p["pct"])
 

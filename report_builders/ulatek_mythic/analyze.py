@@ -1134,6 +1134,7 @@ class Analysis(Heroic):
                 s2_clean = s2 is not None
             pulls.append({"pull": self.pull_no[fid], "fid": fid, "dur": round(self.dur(fid), 1), "s2_clean": s2_clean,
                           "pct": self.fight[fid].get("bossPercentage"), "wipe": self.wipe[fid],
+                          "kill": bool(self.fight[fid].get("kill")),
                           "wipe_kind": self.wipe_kind[fid],
                           "stage_two": s2, "side": self.side[fid],
                           "vipers1": sum(v["set"] == 1 for v in vs), "vipers2": sum(v["set"] == 2 for v in vs),
