@@ -7,6 +7,7 @@ import pytest
 import wcl_synthesis
 from report_builders.coiled_altar.analyze import _count_blasts
 from report_builders.sentinels.analyze import Analysis as Sentinels
+from report_builders.sszorak.analyze import Analysis as Sszorak
 from report_builders.ulatek.analyze import Analysis as Ulatek
 from report_builders.ulatek_mythic import spells as mythic
 from report_builders.ulatek_mythic.analyze import Analysis as UlatekMythic
@@ -53,6 +54,16 @@ def test_battle_rezzed_players_are_alive_again(cls):
     a = build(cls, {"deaths": deaths, "pcasts": rezzed}, n=10)
     assert "P5" in [d["player"] for d in a.solo_downs(7)]
     assert a.down_spans(7)["P1"] == [(11_000, 26_000)]
+
+
+def test_sszorak_knows_who_is_down_at_a_moment():
+    a = object.__new__(Sszorak)
+    a._memo, a.roles = {}, {"P1": "dps", "P2": "dps"}
+    a.name = lambda actor: f"P{actor}"
+    a._deaths = {7: [death(10, 1), death(20, 2), death(100, 1)]}
+    a._pcasts = {7: [cast(30, 1)]}
+    down = [sorted(a.down_at(7, 1000 + t * 1000)) for t in (5, 25, 50, 120)]
+    assert down == [[], ["P1", "P2"], ["P2"], ["P1", "P2"]]
 
 
 @pytest.mark.parametrize("cls", [Sentinels, Ulatek])
