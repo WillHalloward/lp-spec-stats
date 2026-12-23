@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 from itertools import product
 from functools import cached_property
 
+from report_builders.after_death import shows_alive
+
 from . import spells as S
 from .fetch import Fetcher
 
@@ -353,7 +355,7 @@ class Analysis:
     def _cast_times(self) -> dict[tuple[int, str], list[float]]:
         out = defaultdict(list)
         for e in self.ev("casts", "Casts", hostility="Friendlies"):
-            if e.get("fight") in self.F and self.is_player(e.get("sourceID")):
+            if e.get("fight") in self.F and self.is_player(e.get("sourceID")) and shows_alive(e):
                 out[(e["fight"], self.name(e["sourceID"]))].append(e["timestamp"])
         for v in out.values():
             v.sort()
