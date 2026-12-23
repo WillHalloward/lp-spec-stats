@@ -1,4 +1,5 @@
 import * as Plot from "@observablehq/plot";
+import { esc } from "../format";
 import type { Event, RawSignup } from "../types";
 import { attendingSignups, cleanSpec, isoWeek, stripRealm, RAIDS } from "../normalize";
 import { classIconUrl } from "../icons";
@@ -117,7 +118,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
   root.className = "char-detail";
 
   if (sigs.length === 0) {
-    root.innerHTML = `<h3>${nameList[0]}</h3><div class="meta">No signups found.</div>`;
+    root.innerHTML = `<h3>${esc(nameList[0])}</h3><div class="meta">No signups found.</div>`;
     return root;
   }
 
@@ -188,10 +189,10 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
     : "";
   root.innerHTML = `
     <h3 class="char-head">
-      ${iconUrl ? `<img class="class-icon big" src="${iconUrl}" alt="${mainClass}" width="32" height="32">` : ""}
-      <span>${displayName}${altsTag}</span>
+      ${iconUrl ? `<img class="class-icon big" src="${iconUrl}" alt="${esc(mainClass)}" width="32" height="32">` : ""}
+      <span>${esc(displayName)}${altsTag}</span>
     </h3>
-    <div class="meta">${mainClass} · ${myEvents} raids${isPlayerView ? " (player view)" : ""}</div>
+    <div class="meta">${esc(mainClass)} · ${myEvents} raids${isPlayerView ? " (player view)" : ""}</div>
     <div class="grid">
       <div class="stat primary"><div class="label">Raids attended</div><div class="value">${myEvents}</div></div>
       <div class="stat"><div class="label">Attendance</div><div class="value">${attendancePct.toFixed(0)}%</div></div>
@@ -293,7 +294,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
     const altsList = document.createElement("div");
     altsList.className = "pill-grid";
     altsList.innerHTML = sortedNames.map(([n, c]) =>
-      `<div class="pill"><span>${n}</span><span class="count">${c}</span></div>`,
+      `<div class="pill"><span>${esc(n)}</span><span class="count">${c}</span></div>`,
     ).join("");
     root.appendChild(altsList);
   }
@@ -343,7 +344,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
         return `<span class="firstkill-cell" style="--diff:${DIFFICULTY_COLORS[d] ?? THEME.gold}">${inner}</span>`;
       }).join("");
       return `<div class="firstkill-boss">
-        <div class="firstkill-name">${r.name}</div>
+        <div class="firstkill-name">${esc(r.name)}</div>
         <div class="firstkill-cells">${diffCells}</div>
       </div>`;
     }
@@ -359,7 +360,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
         .filter((r): r is Row => r !== undefined);
       if (bossesInRaid.length === 0) continue;
       html.push(`<div class="firstkill-raid">
-        <div class="firstkill-raid-header">${raid.name}</div>
+        <div class="firstkill-raid-header">${esc(raid.name)}</div>
         ${bossesInRaid.map(bossRowHtml).join("")}
       </div>`);
       for (const b of bossesInRaid) seen.add(b.encounterID);
@@ -379,10 +380,10 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
   // Spec + leader breakdowns
   const specsHtml = Array.from(specCounts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => {
     const [, spec] = k.split(" ", 2);
-    return `<div class="pill"><span>${spec}</span><span class="count">${n}</span></div>`;
+    return `<div class="pill"><span>${esc(spec)}</span><span class="count">${n}</span></div>`;
   }).join("");
   const leadersHtml = Array.from(leaderCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, n]) => `
-    <div class="pill"><span>${name}</span><span class="count">${n}</span></div>
+    <div class="pill"><span>${esc(name)}</span><span class="count">${n}</span></div>
   `).join("");
 
   const grid = document.createElement("div");

@@ -1,4 +1,5 @@
 import { fetchBossAttempts, type BossStat, type BossAttempt, type ReportRow } from "../api";
+import { esc } from "../format";
 import type { FilterState } from "../state";
 import type { Event } from "../types";
 import { DIFFICULTY_COLORS, THEME } from "../theme";
@@ -113,7 +114,7 @@ export function renderBossProgression(bosses: BossStat[], state?: FilterState, e
             const ri = raidIndexFor.get(r.encounterID);
             const raid = ri !== undefined ? RAIDS[ri] : null;
             const headerHtml = (ri !== lastRaidIdx)
-              ? `<tr class="boss-raid-row"><th colspan="${1 + cols.length}">${raid ? raid.name : "Other"}</th></tr>`
+              ? `<tr class="boss-raid-row"><th colspan="${1 + cols.length}">${raid ? esc(raid.name) : "Other"}</th></tr>`
               : "";
             lastRaidIdx = ri ?? null;
             const cells = cols.map(d => {
@@ -123,7 +124,7 @@ export function renderBossProgression(bosses: BossStat[], state?: FilterState, e
               const hasAttempts = stat.kills > 0 || stat.wipes > 0;
               const cellClass = killed ? "killed" : (stat.wipes > 0 ? "wiping" : "empty");
               const cellAttrs = hasAttempts
-                ? ` class="${cellClass} clickable" data-boss-cell="1" data-encounter="${stat.encounterID}" data-difficulty="${stat.difficulty}" data-boss-name="${stat.name.replace(/"/g, "&quot;")}"`
+                ? ` class="${cellClass} clickable" data-boss-cell="1" data-encounter="${stat.encounterID}" data-difficulty="${stat.difficulty}" data-boss-name="${esc(stat.name)}"`
                 : ` class="${cellClass}"`;
               const first = stat.first_kill_ms ? fmtDate(stat.first_kill_ms) : null;
               let metaHtml = `<div class="first dim">no kill</div>`;
@@ -152,7 +153,7 @@ export function renderBossProgression(bosses: BossStat[], state?: FilterState, e
               </td>`;
             }).join("");
             return `${headerHtml}<tr>
-              <td class="bname">${r.name}</td>
+              <td class="bname">${esc(r.name)}</td>
               ${cells}
             </tr>`;
           }).join("");
@@ -183,7 +184,6 @@ function reportLinks(bossName: string, difficulty: string): string {
   const rows = REPORTS.filter(r => r.boss === bossName && r.difficulty === difficulty)
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   if (!rows.length) return "";
-  const esc = (t: string) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   return `<div class="bcd-reports"><span class="bcd-reports-label">Reports</span>${rows.map(r =>
     `<a href="/reports/${encodeURIComponent(r.slug)}">${esc(r.date ?? "")} · ${esc((r.title.split(" — ").pop() ?? r.title))}</a>`).join("")}</div>`;
 }
@@ -198,8 +198,8 @@ export function renderBossCellDetail(
   wrap.className = "boss-cell-detail";
   wrap.innerHTML = `
     <div class="bcd-header">
-      <div class="bcd-title">${bossName}</div>
-      <div class="bcd-sub" style="--diff:${DIFFICULTY_COLORS[difficulty] ?? THEME.gold}">${difficulty}</div>
+      <div class="bcd-title">${esc(bossName)}</div>
+      <div class="bcd-sub" style="--diff:${DIFFICULTY_COLORS[difficulty] ?? THEME.gold}">${esc(difficulty)}</div>
     </div>
     ${reportLinks(bossName, difficulty)}
     <div class="bcd-body"><div class="loading">Loading attempts…</div></div>
@@ -221,7 +221,7 @@ export function renderBossCellDetail(
   fetchBossAttempts(encounterID, difficulty).then(attempts => {
     body.replaceChildren(renderAttemptList(attempts, seriesByRaidId));
   }).catch(err => {
-    body.innerHTML = `<div class="loading">Failed to load: ${String(err)}</div>`;
+    body.innerHTML = `<div class="loading">Failed to load: ${esc(String(err))}</div>`;
   });
 
   return wrap;
@@ -357,7 +357,7 @@ function renderAttemptList(attempts: BossAttempt[], seriesByRaidId: Map<string, 
       // NB: not data-series — the delegated click handler in main.ts opens the
       // series-detail modal for anything matching [data-series].
       .map(([label, n]) =>
-        `<button class="chip" data-bcd-series="${escapeHtml(label)}">${escapeHtml(label)} <span class="chip-tag">${n}</span></button>`)
+        `<button class="chip" data-bcd-series="${esc(label)}">${esc(label)} <span class="chip-tag">${n}</span></button>`)
       .join("");
     filter.addEventListener("click", e => {
       const btn = (e.target as HTMLElement).closest("[data-bcd-series]") as HTMLElement | null;
@@ -388,10 +388,6 @@ type AnnotatedAttempt = {
   improved: boolean;
   isOverallBest: boolean;
 };
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 function buildTable(
   rows: AnnotatedAttempt[],
@@ -429,7 +425,7 @@ function buildTable(
           : `<div class="pct dim">—</div>`;
       const leader = leaderForAttempt(a, seriesByRaidId);
       const seriesCell = leader
-        ? `<div class="series">${escapeHtml(leader)}</div>`
+        ? `<div class="series">${esc(leader)}</div>`
         : `<div class="series dim">—</div>`;
       const classes = [
         "bcd-row",
@@ -474,7 +470,7 @@ export function renderFirstKillTimeline(bosses: BossStat[], state?: FilterState,
       <div class="firstkill-row">
         <div class="fk-date">${fmtDate(b.first_kill_ms)}</div>
         <div class="fk-diff" style="--diff:${DIFFICULTY_COLORS[b.difficulty] ?? THEME.gold}">${b.difficulty}</div>
-        <div class="fk-name">${b.name}</div>
+        <div class="fk-name">${esc(b.name)}</div>
       </div>`;
   const newest = [...kills].reverse();
   const SHOW = 5;
