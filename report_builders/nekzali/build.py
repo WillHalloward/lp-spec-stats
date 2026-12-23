@@ -86,7 +86,7 @@ def main() -> None:
     built = a.build(matched_window=baseline.stage_two_length())
     start = dt.datetime.fromtimestamp(a.report["startTime"] / 1000)
     date = args.date or start.strftime("%Y-%m-%d")
-    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %B %Y")
+    date_long = dt.datetime.strptime(date, "%Y-%m-%d").strftime("%d %B %Y").lstrip("0")
     tok = tokens(a, built, date_long=date_long, night_title=args.night)
     html = render(payloads(built), tok)
     html = with_pull_links(html, args.report, {n: x["id"] for n, x in enumerate(a.pulls, 1)})

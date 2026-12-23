@@ -169,7 +169,7 @@ def night(code: str, date: str, plan: dict, slug: str) -> dict:
 
     return {
         "code": code, "date": date, "slug": slug,
-        "label": dt.datetime.strptime(date, "%Y-%m-%d").strftime("%-d %b"),
+        "label": dt.datetime.strptime(date, "%Y-%m-%d").strftime("%d %b").lstrip("0"),
         "pulls": n,
         "minutes": round(sum(p["dur"] for p in pulls) / 60),
         "best": {"pull": best["pull"], "pct": best["pct"], "reached": best["reached"]},
