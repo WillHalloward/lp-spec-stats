@@ -834,7 +834,7 @@ def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -
     v1 = [v for v in ver if v["coils"] == 1 and not v["carrier"]]
     hp = [h for h in heart if h["pre"] and h["post"]]
     bestamp = max(hp, key=lambda h: h["pre"] - h["post"]) if hp else None
-    p2 = [p for p in pulls if p["vipers2"] == 0 and any(c["pull"] == p["pull"] and c["set"] == 2 for c in car)]
+    p2 = [p for p in pulls if p["vipers2"] == 0 and any(c["pull"] == p["pull"] and c["set"] == 2 for c in d["carries"])]
     return {
         "report": a.code, "night_title": night_title, "date_long": date_long, "pulls": len(pulls),
         "zone": a.meta["zone"]["name"], "raiders": len(a.players),
