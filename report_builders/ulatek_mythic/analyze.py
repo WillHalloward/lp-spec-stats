@@ -548,13 +548,15 @@ class Analysis(Heroic):
             if p and p not in self.flex and sec <= S.STAGE_ONE_END and sec < self.cut(fid) and self.alive(fid, p, sec - 0.05):
                 hits.append({"pull": self.pull_no[fid], "player": p, "t": round(sec, 1),
                              "unmit": e.get("unmitigatedAmount", 0), "died": any(0 <= a - sec < 3 for a, _ in self.dead_spans.get((fid, p), []))})
-        rows = []
-        for fid, sec in casts:
-            if sec > S.STAGE_ONE_END or sec >= self.cut(fid):
-                continue
-            n = self.pull_no[fid]
-            hs = [h for h in hits if h["pull"] == n and 0 <= h["t"] - sec <= 1.0]
-            rows.append({"pull": n, "t": round(sec, 1), "missed": sorted(h["player"] for h in hs)})
+        rows = [{"pull": self.pull_no[fid], "sec": sec, "missed": []} for fid, sec in casts
+                if sec <= S.STAGE_ONE_END and sec < self.cut(fid)]
+        # each hit goes to the one burst it landed with. A hit's time is rounded
+        # to 0.1s, so it can read as just before its own cast.
+        for h in hits:
+            near = [r for r in rows if r["pull"] == h["pull"] and -0.1 <= h["t"] - r["sec"] <= 1.0]
+            if near:
+                min(near, key=lambda r: abs(h["t"] - r["sec"]))["missed"].append(h["player"])
+        rows = [{"pull": r["pull"], "t": round(r["sec"], 1), "missed": sorted(r["missed"])} for r in rows]
         return {"casts": rows, "hits": hits}
 
     @cached_property
