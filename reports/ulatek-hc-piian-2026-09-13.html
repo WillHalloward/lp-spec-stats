@@ -1365,7 +1365,7 @@ document.getElementById('tiles').innerHTML=tiles.map(([n,l])=>
     tr.innerHTML=`<td>${d.pull}</td><td>${d.dur}s</td><td>${d.boss_pct.toFixed(2)}%</td>
       <td>${d.wave_casts_p1}</td><td>${d.wave_casts_p2}</td>
       <td>${d.wave_hits_nontank_p1}</td><td>${d.wave_hits_nontank_p2}</td><td>${d.wave_hits_tank}</td>
-      <td>${(d.wave_hits_nontank/d.wave_casts).toFixed(2)}</td><td>${d.vipers}</td>
+      <td>${d.wave_casts?(d.wave_hits_nontank/d.wave_casts).toFixed(2):'–'}</td><td>${d.vipers}</td>
       <td>${d.burn_total?fmtM(d.burn_total):'\u2014'}</td>`;
     tp.appendChild(tr);});
 })();
