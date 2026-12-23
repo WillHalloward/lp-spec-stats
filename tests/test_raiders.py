@@ -10,7 +10,7 @@ import reports
 from tests import raider_pages
 
 RIGHT, WRONG = {"Authorization": "Bearer made-up-token"}, {"Authorization": "Bearer nope"}
-ROUTES = ["/api/admin/raiders", "/api/admin/raiders/page?name=Testadin", "/api/admin/raiders/page?name=Nobody", "/api/admin/raiders/page"]
+ROUTES = ["/api/admin/tabs", "/api/admin/raiders", "/api/admin/raiders/page?name=Testadin", "/api/admin/raiders/page?name=Nobody", "/api/admin/raiders/page"]
 
 
 @pytest.fixture
@@ -34,10 +34,10 @@ def test_no_login_and_wrong_login_learn_nothing(pages, client, url, monkeypatch)
 
 
 def test_right_login(pages, client):
-    for url, code in zip(ROUTES, (200, 200, 404, 404)):
+    for url, code in zip(ROUTES, (200, 200, 200, 404, 404)):
         r = client.get(url, headers=RIGHT)
         assert r.status_code == code and r.headers["cache-control"] == "no-store"
-    assert "Testadin" in client.get(ROUTES[0], headers=RIGHT).text
+    assert "Testadin" in client.get(ROUTES[1], headers=RIGHT).text
 
 
 def test_the_refusal_comes_before_any_lookup(pages, client, monkeypatch):
@@ -52,7 +52,7 @@ def test_nothing_public_mentions_the_pages(pages, client):
     for url in ("/reports", "/api/raiders", "/raiders", "/raiders.py", "/sitemap.xml"):
         r = client.get(url)
         assert "/raiders" not in r.text and "Testadin" not in r.text, url
-    assert "Testadin" not in client.get("/admin").text
+    assert "raider" not in client.get("/admin").text.lower()  # the tab's name comes after login
     public = [Path("serve.py"), Path("analyze.py"), Path("reports.py"), *Path("frontend/src").rglob("*.ts"), *Path("report_ux").glob("*.js")]
     assert not [p for p in public if re.search(r"admin/raiders|import raiders", p.read_text(encoding="utf-8"))]
 

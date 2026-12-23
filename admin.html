@@ -74,15 +74,15 @@
     .edit-panel .checkbox-row { flex-direction: row; align-items: center; gap: 8px; text-transform: none; }
     .edit-panel .actions { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
     .empty { padding: 32px; text-align: center; color: var(--text-muted); }
-    table.raiders { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 10px; }
-    table.raiders th, table.raiders td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border-soft);
+    table.extra { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 10px; }
+    table.extra th, table.extra td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border-soft);
       font-variant-numeric: tabular-nums; }
-    table.raiders th { color: var(--text-muted); font-weight: 500; vertical-align: bottom; }
-    table.raiders .l { text-align: left; }
-    table.raiders .good { color: var(--ok); }
-    table.raiders .bad { color: var(--danger); }
-    table.raiders .few { color: var(--text-muted); }
-    table.raiders .mid { display: inline-block; min-width: 44px; color: var(--text-muted); font-size: 11px; }
+    table.extra th { color: var(--text-muted); font-weight: 500; vertical-align: bottom; }
+    table.extra .l { text-align: left; }
+    table.extra .good { color: var(--ok); }
+    table.extra .bad { color: var(--danger); }
+    table.extra .few { color: var(--text-muted); }
+    table.extra .mid { display: inline-block; min-width: 44px; color: var(--text-muted); font-size: 11px; }
     #list h3 { margin: 28px 0 4px; font-weight: 600; }
     #list details { color: var(--text-muted); font-size: 13px; }
     .auth-prompt { max-width: 360px; margin: 80px auto; padding: 24px;
@@ -106,7 +106,7 @@
   const TOKEN_KEY = "lpss-admin-token";
   function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
   function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
-  function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+  function clearToken() { localStorage.removeItem(TOKEN_KEY); extraTabs = []; currentTab = "events"; }
 
   async function api(path, options = {}) {
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${getToken()}` };
@@ -332,13 +332,22 @@
     `;
   }
 
-  // ============ Raiders tab ============
-  // The server sends finished HTML, only with the right token. Nothing is kept here.
-  async function drawRaiders(list, name) {
-    list.innerHTML = await api(name ? `/raiders/page?name=${encodeURIComponent(name)}` : "/raiders", { html: true });
-    filterRaiders();
+  // ============ Tabs the server adds after login ============
+  // This page is public, so it doesn't say what they are. Their content comes as finished HTML.
+  let extraTabs = [];
+  async function loadExtraTabs() {
+    if (extraTabs.length || !getToken()) return;
+    try { extraTabs = (await api("/tabs")).tabs; } catch (e) { return; }
+    if (extraTabs.length && getToken()) main();
   }
-  function filterRaiders() {
+  async function drawExtra(list, name) {
+    const tab = currentTab;
+    const html = await api(name ? `/${tab}/page?name=${encodeURIComponent(name)}` : `/${tab}`, { html: true });
+    if (tab !== currentTab) return;
+    list.innerHTML = html;
+    filterExtra();
+  }
+  function filterExtra() {
     document.querySelectorAll("tr[data-name]").forEach(tr => { tr.hidden = !tr.dataset.name.includes(search.toLowerCase()); });
   }
 
@@ -355,7 +364,7 @@
       <div class="tabs">
         <button class="tab ${currentTab === "events" ? "active" : ""}" data-tab="events">Events</button>
         <button class="tab ${currentTab === "wcl" ? "active" : ""}" data-tab="wcl">WCL reports</button>
-        <button class="tab ${currentTab === "raiders" ? "active" : ""}" data-tab="raiders">Raiders</button>
+        ${extraTabs.map(t => `<button class="tab ${currentTab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`).join("")}
       </div>
       <div class="toolbar">
         <input type="text" id="search" placeholder="Search by title, leader, code, raid_id…" value="${search}">
@@ -382,12 +391,13 @@
     });
     document.getElementById("search").addEventListener("input", e => {
       search = e.target.value;
-      if (currentTab === "raiders" && document.querySelector("tr[data-name]")) filterRaiders();
+      if (document.querySelector("tr[data-name]")) filterExtra();
       else drawList();
     });
     document.getElementById("list").addEventListener("click", onListClick);
 
     drawList();
+    loadExtraTabs();
   }
 
   async function drawList() {
@@ -397,8 +407,8 @@
       if (currentTab === "events") {
         const rows = await loadEvents();
         list.innerHTML = renderEvents(rows);
-      } else if (currentTab === "raiders") {
-        await drawRaiders(list);
+      } else if (extraTabs.some(t => t.id === currentTab)) {
+        await drawExtra(list);
       } else {
         const rows = await loadReports();
         list.innerHTML = renderReports(rows);
@@ -409,11 +419,11 @@
   }
 
   function onListClick(e) {
-    const raider = e.target.closest("a[data-raider]");
-    if (raider) {
+    const link = e.target.closest("a[data-open]");
+    if (link) {
       e.preventDefault();
       const list = document.getElementById("list");
-      drawRaiders(list, raider.dataset.raider).catch(err => { list.textContent = err.message; });
+      drawExtra(list, link.dataset.open).catch(err => { list.textContent = err.message; });
       return;
     }
     const btn = e.target.closest("button[data-act]");

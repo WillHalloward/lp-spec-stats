@@ -188,10 +188,10 @@ def list_page() -> str:
             x["bosses"].add(s.boss)
             x["cls"], x["last"] = p.get("cls") or "", n["date"]
     rows = "".join(
-        f'<tr data-name="{escape(n.casefold())}"><td class="l"><a href="#" data-raider="{escape(n)}">{escape(n)}</a></td><td class="l">{escape(x["cls"])}</td>'
+        f'<tr data-name="{escape(n.casefold())}"><td class="l"><a href="#" data-open="{escape(n)}">{escape(n)}</a></td><td class="l">{escape(x["cls"])}</td>'
         f'<td>{len(x["nights"])}</td><td>{len(x["bosses"])}</td><td>{x["last"]}</td></tr>'
         for n, x in sorted(seen.items(), key=lambda kv: kv[0].casefold()))
-    return ('<table class="raiders"><thead><tr><th class="l">Raider</th><th class="l">Class</th><th>Nights in reports</th><th>Bosses</th><th>Last night</th>'
+    return ('<table class="extra"><thead><tr><th class="l">Raider</th><th class="l">Class</th><th>Nights in reports</th><th>Bosses</th><th>Last night</th>'
             f"</tr></thead><tbody>{rows}</tbody></table>")
 
 
@@ -202,7 +202,7 @@ def raider_page(name: str) -> str | None:
             mine[id(s)].append(n)
     if not mine:
         return None
-    parts = [f'<p><a href="#" data-raider="">← all raiders</a></p><h2>{escape(name)}</h2>'
+    parts = [f'<p><a href="#" data-open="">← all raiders</a></p><h2>{escape(name)}</h2>'
              '<p class="sub">Each number is the raider\'s; the small one beside it is the raid\'s median that night, tanks left out. '
              "Lower is better everywhere: green is under the median, red over it. Muted: too little time or too few pulls to say much.</p>"]
     for s in SOURCES:
@@ -213,7 +213,7 @@ def raider_page(name: str) -> str | None:
         rows = "".join(f'<tr><td class="l"><a href="/reports/{escape(n["slug"])}" target="_blank" rel="noopener">{n["date"]}</a></td><td class="l">{escape(n["team"])}</td>'
                        + "".join(_cell(m, k, n["players"], name) for k, m in s.measures.items()) + "</tr>" for n in ns)
         how = "".join(f"<li><b>{escape(m.label)}:</b> {escape(m.how)}</li>" for m in s.measures.values())
-        parts.append(f'<h3>{escape(s.boss)} {s.difficulty}</h3><table class="raiders"><thead><tr><th class="l">Night</th><th class="l">Team</th>{head}</tr></thead>'
+        parts.append(f'<h3>{escape(s.boss)} {s.difficulty}</h3><table class="extra"><thead><tr><th class="l">Night</th><th class="l">Team</th>{head}</tr></thead>'
                      f"<tbody>{rows}</tbody></table><details><summary>How it's counted</summary><ul>{how}</ul></details>")
     parts.append('<details><summary>What is missing</summary><ul><li>Only nights with a report page on this site.</li>'
                  "<li>Heroic reports and Nek'zali: they don't hold these numbers per raider in a form that compares.</li>"

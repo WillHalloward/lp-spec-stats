@@ -11,6 +11,7 @@ Endpoints (all under /api/admin):
   GET    /wcl-reports              List WCL reports with their current overrides
   POST   /wcl-reports/{code}       Upsert override for one report
   DELETE /wcl-reports/{code}       Remove override for one report
+  GET    /tabs                     Tabs admin.html shows only after login
   GET    /raiders                  The list of raiders, as HTML
   GET    /raiders/page?name=       One raider's page, as HTML
 """
@@ -155,6 +156,12 @@ ADMIN_HTML_PATH = Path(__file__).parent / "admin.html"
 # Nothing between here and the browser may keep a copy, and the public API
 # description doesn't list the routes.
 _PRIVATE = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
+
+
+@router.get("/tabs", include_in_schema=False, dependencies=[Depends(may_see_raiders)])
+def extra_tabs() -> JSONResponse:
+    """admin.html is served to anyone, so it doesn't name these tabs itself."""
+    return JSONResponse({"tabs": [{"id": "raiders", "label": "Raiders"}]}, headers=_PRIVATE)
 
 
 @router.get("/raiders", include_in_schema=False, dependencies=[Depends(may_see_raiders)])
