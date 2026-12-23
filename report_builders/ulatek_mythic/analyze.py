@@ -68,7 +68,9 @@ class Analysis(Heroic):
     @cached_property
     def dead_spans(self) -> dict[tuple[int, str], list[tuple[float, float]]]:
         """(fight, player) -> [(down, back)]. A battle rez shows up as the player
-        casting again; with no cast after going down they stay down."""
+        casting again; with no cast after going down they stay down. A priest in
+        Spirit of Redemption is down but still heals, so for them only a cast
+        after the Spirit ran out counts."""
         casts = defaultdict(list)
         for e in self.all("pcasts", "Casts"):
             p = self.player_of(e.get("sourceID"))
@@ -78,9 +80,13 @@ class Analysis(Heroic):
         for fid in self.ids:
             for d in self.downs(fid):
                 sec = self.rel(fid, d["t"])
+                gone = (sec if not d["spirit"] else self.dur(fid) if d["until"] is None else self.rel(fid, d["until"]))
                 c = sorted(casts.get((fid, d["player"]), []))
-                i = bisect_right(c, sec + 1.0)
-                out[(fid, d["player"])].append((sec, c[i] if i < len(c) else 1e9))
+                i = bisect_right(c, gone + 1.0)
+                L = out[(fid, d["player"])]
+                if L and L[-1][1] > sec:  # rezzed and down again without a cast between
+                    L[-1] = (L[-1][0], sec)
+                L.append((sec, c[i] if i < len(c) else 1e9))
         return out
 
     def alive(self, fid, p, sec) -> bool:

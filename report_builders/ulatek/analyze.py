@@ -259,11 +259,12 @@ class Analysis:
                 continue
             if e.get("type") == "applybuff":
                 spans.append([p, e["timestamp"], None])
-                out.append({"player": p, "t": e["timestamp"], "spirit": True})
+                out.append({"player": p, "t": e["timestamp"], "spirit": True, "until": None})
             elif e.get("type") == "removebuff":
                 for span in spans:
                     if span[0] == p and span[2] is None:
                         span[2] = e["timestamp"]
+                        next(d for d in out if d["player"] == p and d["t"] == span[1])["until"] = span[2]
         for d in self.deaths(fid):
             p = self.player_of(d.get("targetID"))
             if not p:
