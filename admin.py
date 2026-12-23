@@ -13,6 +13,7 @@ Endpoints (all under /api/admin):
   DELETE /wcl-reports/{code}       Remove override for one report
 """
 
+import hmac
 import os
 from pathlib import Path
 
@@ -32,7 +33,8 @@ def _require_token(authorization: str | None) -> None:
         raise HTTPException(status_code=503, detail="ADMIN_TOKEN not configured on server")
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer token")
-    if authorization.removeprefix("Bearer ").strip() != expected:
+    given = authorization.removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(given.encode(), expected.encode()):
         raise HTTPException(status_code=403, detail="Invalid token")
 
 
