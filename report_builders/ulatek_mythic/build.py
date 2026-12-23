@@ -36,7 +36,7 @@ def _rates(tok: dict, d: dict) -> dict:
         # per egg carried, per minute alive: never per pull, since a night that
         # gets further has longer pulls and would look worse
         "bad": 100 * tok["eggs_bad"] / tok["eggs"] if tok["eggs"] else None,
-        "vipers": 100 * tok["vipers"] / tok["eggs"] if tok["eggs"] else None,
+        "vipers": 100 * sum(v["before_wipe"] for v in d["vipers"]) / tok["eggs"] if tok["eggs"] else None,
         "slam": 100 * tok["slam2_floor"] / tok["slam2_n"] if tok["slam2_n"] else None,
         "waves": 10 * tok["waves"] / s1_min if s1_min else None,
     }

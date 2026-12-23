@@ -104,14 +104,17 @@ def night(code: str, date: str, plan: dict, slug: str) -> dict:
     pre = [x for x in d["extras"]["deaths"] if x["phase"] == "before"]
 
     # ---- stage one ----
-    car = d["carries"]
+    car = [c for c in d["carries"] if c["before_wipe"]]  # as on the night page
     fate = Counter(c["fate"] for c in car)
     ended = len(car) - fate["pull ended"]
     ver = [v for v in d["soaks"]["verdicts"] if v["before_wipe"]]
     v1 = [v for v in ver if v["coils"] == 1 and not v["carrier"]]
     s1_min = sum(d["minutes"].values())
     bub = d["bubbles"]
-    wr = d["wretches"]["rows"]
+    # Wretches whose story ended before the wipe: enraged, or killed first. One
+    # still up and calm when the pull was lost says nothing either way.
+    before = lambda w, t: t is not None and t < lived[w["pull"]]
+    wr = [w for w in d["wretches"]["rows"] if before(w, w["enraged"]) or (w["killed"] and before(w, w["last"]))]
     hp = [h for h in d["heart"]["pulls"] if h["pre"] and h["post"]]
     amp = [round(h["pre"] - h["post"], 1) for h in hp]
     s1_reach = [p for p in pulls if lived[p["pull"]] > 0]
@@ -184,12 +187,12 @@ def night(code: str, date: str, plan: dict, slug: str) -> dict:
         "rates": rates,
         "eggs": len(car), "eggs_ended": ended, "eggs_soaked": fate["soaked"],
         "fates": {k: fate[k] for k in ("wave", "collision", "pool", "died, egg hatched", "died", "hatched, cause not logged")},
-        "vipers": len(d["vipers"]),
+        "vipers": sum(v["before_wipe"] for v in d["vipers"]),
         "waves": len(d["waves"]), "s1_min": round(s1_min, 1),
         "slam2_floor": tok["slam2_floor"], "slam2_n": tok["slam2_n"], "slam2_med": tok["slam2_med"],
         "c1_n": len(v1), "c1_wrong": sum(v["verdict"] == "wrong" for v in v1),
         "bub_hits": len(bub["hits"]), "bub_casts": len(bub["casts"]),
-        "wretches": len(wr), "wretch_enraged": sum(1 for w in wr if w["enraged"] is not None),
+        "wretches": len(wr), "wretch_enraged": sum(1 for w in wr if before(w, w["enraged"])),
         "heart_n": len(d["heart"]["pulls"]), "amp_med": _med(amp), "amp_best": max(amp) if amp else None,
         "wrath_fails": len(d["extras"]["wrath_fails"]),
         "rawlings_enraged": sum(d["extras"]["rawlings_enraged"].values()),

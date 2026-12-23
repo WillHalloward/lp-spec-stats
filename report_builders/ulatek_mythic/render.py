@@ -225,7 +225,7 @@ def tables(a: Analysis, d: dict) -> dict:
                    "colclass": {3: "pulls", 4: "who"}}
 
     # ---------- eggs ----------
-    car = d["carries"]
+    car = [c for c in d["carries"] if c["before_wipe"]]
     fates = [f for f in S.FATES if any(c["fate"] == f for c in car)]
     per = defaultdict(Counter)
     for c in car:
@@ -259,24 +259,26 @@ def tables(a: Analysis, d: dict) -> dict:
     # second egg set: when they were picked up against the 113s wave
     rows = []
     pick2 = defaultdict(list)
+    lost_at = {p["pull"]: p["wipe"] for p in pulls}
+    picked = [c for c in d["carries"] if c["set"] == 2 and (lost_at[c["pull"]] is None or c["on"] < lost_at[c["pull"]])]
     for n in plist:
-        x = sorted(c["on"] for c in car if c["pull"] == n and c["set"] == 2)
+        x = sorted(c["on"] for c in picked if c["pull"] == n)
         if not x:
             continue
         p = next(q for q in pulls if q["pull"] == n)
         rows.append([n, len(x), sum(t < 105 for t in x), sum(105 <= t < 116 for t in x), sum(t >= 116 for t in x),
                      f"{x[-1]:.1f}s", p["vipers2"]])
-        for c in car:
-            if c["pull"] == n and c["set"] == 2:
+        for c in picked:
+            if c["pull"] == n:
                 pick2[c["player"]].append(c["on"])
     T["pick2"] = {"cols": ["Pull", "Eggs picked up", "before 105s", "105–116s (the wave lands 113s)", "after 116s",
                            "Last pickup", "Vipers from eggs 2"], "rows": rows}
     # raw numbers for the timeline above the table: every second-set pickup, and
     # whether that egg went on to hatch off its carrier
     T["pick2_times"] = [{"pull": n, "vipers": next(q for q in pulls if q["pull"] == n)["vipers2"],
-                         "eggs": [[round(c["on"], 1), int(c["fate"] in S.BAD_FATES)]
-                                  for c in sorted((c for c in car if c["pull"] == n and c["set"] == 2), key=lambda c: c["on"])]}
-                        for n in plist if any(c["pull"] == n and c["set"] == 2 for c in car)]
+                         "eggs": [[round(c["on"], 1), int(c["fate"] in S.BAD_FATES and c["before_wipe"])]
+                                  for c in sorted((c for c in picked if c["pull"] == n), key=lambda c: c["on"])]}
+                        for n in plist if any(c["pull"] == n for c in picked)]
     T["pick2_players"] = {"cols": ["Player", "Second-set eggs", "Median pickup", "Picked up 105–116s"],
                           "rows": [[_who(a, p), len(v), f"{_med(v):.1f}s", sum(105 <= t < 116 for t in v)]
                                    for p, v in sorted(pick2.items(), key=lambda kv: _med(kv[1]))]}
@@ -817,7 +819,7 @@ def _side_tokens(d: dict) -> dict:
 
 def tokens(a: Analysis, d: dict, T: dict, *, date_long: str, night_title: str) -> dict:
     pulls = d["pulls"]
-    car = d["carries"]
+    car = [c for c in d["carries"] if c["before_wipe"]]
     fate = Counter(c["fate"] for c in car)
     ended = len(car) - fate["pull ended"]
     best = min(pulls, key=lambda p: p["pct"])

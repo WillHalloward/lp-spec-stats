@@ -357,7 +357,8 @@ class Analysis(Heroic):
                 eset = eggs[floor]["set"]
             out.append({"pull": self.pull_no[fid], "fid": fid, "t": round(sec, 1), "set": eset, "tid": tid, "inst": inst,
                         "cause": "floor" if floor else "no carrier drop logged", "player": None, "xy": xy,
-                        "before_wipe": self.wipe[fid] is None or sec < self.wipe[fid], "_sec": sec})
+                        # the second Viper up is the wipe itself, so it counts as before it
+                        "before_wipe": self.wipe[fid] is None or sec <= self.wipe[fid], "_sec": sec})
         # The rest are matched one Viper per egg to a drop in the VIPER_LAG
         # seconds before it ("off" is rounded to 0.1s, hence the slack). The
         # Vipers move before anyone hits them, so only timing is used. As many
