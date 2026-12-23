@@ -1039,6 +1039,7 @@ class Analysis:
         per = defaultdict(
             lambda: {
                 "hits": 0,
+                "phase_hits": 0,  # outside the intermissions, like the time alive
                 "breath": 0,
                 "blood": 0,
                 "unknown": 0,
@@ -1077,6 +1078,7 @@ class Analysis:
                     v["dmg"] += sum(_amount(e) for e in g)
                     if ph:
                         per_phase[ph] += 1
+                        v["phase_hits"] += 1
                     if any(0 <= x - t <= 5000 for x, _ in spans.get(p, [])):
                         v["then_died"] += 1
                     count += 1

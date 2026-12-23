@@ -358,7 +358,7 @@ def payloads(a) -> tuple[dict, dict]:
                     "class": a.players[p]["subType"],
                     "team": team_label(p),
                     **{k: (round(x) if isinstance(x, float) else x) for k, x in v.items()},
-                    "rate": round(300 * v["hits"] / v["alive"], 2) if v["alive"] else 0,
+                    "rate": round(300 * v["phase_hits"] / v["alive"], 2) if v["alive"] else 0,
                 }
                 for p, v in lv["per"].items()
             ],
@@ -752,7 +752,7 @@ def tokens(a, P: dict, raw: dict, *, date_long: str, night_title: str) -> dict:
     lv_hits = sum(v["hits"] for v in lvp.values())
     lv_side = sum(v["breath"] + v["blood"] for v in lvp.values())
     lv_rate = sorted(
-        ((p, 300 * v["hits"] / v["alive"]) for p, v in lvp.items() if v["alive"] and a.role.get(p) != "tank"),
+        ((p, 300 * v["phase_hits"] / v["alive"]) for p, v in lvp.items() if v["alive"] and a.role.get(p) != "tank"),
         key=lambda x: -x[1],
     )
     lv_died = sorted(((p, v["then_died"]) for p, v in lvp.items() if v["then_died"]), key=lambda x: -x[1])
