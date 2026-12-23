@@ -128,9 +128,11 @@ def night_summary(a: Analysis) -> dict:
     """The few numbers one night is compared with the next on."""
     pulls = a.pull_rows()
     R = a.rouses
-    ends = [p["wipe"] if p["wipe"] is not None else p["dur"] for p in pulls]
+    wipes = [p for p in pulls if not p["kill"]]
+    ends = [p["wipe"] if p["wipe"] is not None else p["dur"] for p in wipes]
     return {
         "pulls": len(pulls),
+        "wipes": len(wipes),
         "burst_wipes": sum(1 for p in pulls if p["wipe_cause"] == "burst"),
         "bursts_per_rouse": round(sum(r["bursts"] for r in R) / len(R), 2) if R else 0,
         "submerge": sum(1 for p in pulls if reached_flood(p)),
@@ -1014,8 +1016,8 @@ def lead_points(a, pulls, raw, t, ended, prev, prev_date) -> str:
                 line += f" On the pulls that reached Submerge, {hi} ended a median {fmt(abs(gap), 0)} points higher than {lo}."
     if h >= 3:
         line += (
-            f" Median boss health at the wipe went from {fmt(med([p['pct'] for p in pulls[:h]]))}% in pulls 1&ndash;{h} "
-            f"to {fmt(med([p['pct'] for p in pulls[h:]]))}% in pulls {h + 1}&ndash;{n}."
+            f" Median boss health at the wipe went from {fmt(med([p['pct'] for p in pulls[:h] if p in wipes]))}% in pulls 1&ndash;{h} "
+            f"to {fmt(med([p['pct'] for p in pulls[h:] if p in wipes]))}% in pulls {h + 1}&ndash;{n}."
         )
     after = [p for p in wipes if p["pull"] > best["pull"]]
     if len(after) >= 4 and not kills:
@@ -1032,13 +1034,13 @@ def lead_points(a, pulls, raw, t, ended, prev, prev_date) -> str:
             "burst_wipes": t["ended_burst"],
             "bursts_per_rouse": t["bursts"] / t["rouses"] if t["rouses"] else 0,
             "submerge": sum(1 for p in pulls if reached_flood(p)),
-            "med_end": round(med([p["wipe"] if p["wipe"] is not None else p["dur"] for p in pulls])),
+            "med_end": round(med([p["wipe"] if p["wipe"] is not None else p["dur"] for p in wipes])),
             "tainted_wipes": ended.get("tainted", 0),
         }
         out.append(
             f"<b>Against {prev_date}.</b> Best pull {fmt(prev['best'])}% &rarr; {fmt(best['pct'])}%. "
-            f"Wipes started by a missed kick: {prev['burst_wipes']} of {prev['pulls']} &rarr; {cur['burst_wipes']} of {n}. "
-            f"Wipes started by a Tainted Burst: {prev['tainted_wipes']} of {prev['pulls']} &rarr; {cur['tainted_wipes']} of {n}. "
+            f"Wipes started by a missed kick: {prev['burst_wipes']} of {prev['wipes']} &rarr; {cur['burst_wipes']} of {len(wipes)}. "
+            f"Wipes started by a Tainted Burst: {prev['tainted_wipes']} of {prev['wipes']} &rarr; {cur['tainted_wipes']} of {len(wipes)}. "
             f"Visceral Bursts per Rouse: {fmt(prev['bursts_per_rouse'], 2)} &rarr; {fmt(cur['bursts_per_rouse'], 2)}. "
             f"Reached Submerge: {prev['submerge']} of {prev['pulls']} &rarr; {cur['submerge']} of {n}. "
             f"Median time to the wipe: {prev['med_end']}s &rarr; {cur['med_end']}s."

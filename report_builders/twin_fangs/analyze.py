@@ -368,7 +368,10 @@ class Analysis:
             for d in self.deaths[fid]:
                 casts = self._cast_times.get((fid, d["player"]), [])
                 i = bisect_right(casts, d["ts"] + 500)
-                out[(fid, d["player"])].append((d["ts"], casts[i] if i < len(casts) else float("inf")))
+                L = out[(fid, d["player"])]
+                if L and L[-1][1] > d["ts"]:  # rezzed and dead again without a cast between
+                    L[-1] = (L[-1][0], d["ts"])
+                L.append((d["ts"], casts[i] if i < len(casts) else float("inf")))
         return out
 
     def alive(self, fid, name, ts) -> bool:
