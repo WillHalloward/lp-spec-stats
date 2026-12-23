@@ -9,6 +9,8 @@ from __future__ import annotations
 import statistics
 from collections import Counter, defaultdict
 
+from report_builders.after_death import shows_alive
+
 from . import spells
 from .fetch import Fetcher
 
@@ -284,7 +286,7 @@ class Analysis:
         casts = defaultdict(list)
         for e in self.casts(fid):
             p = self.player_of(e.get("sourceID"))
-            if p and e.get("sourceID") == self.players[p]["id"]:  # not their pet
+            if p and e.get("sourceID") == self.players[p]["id"] and shows_alive(e):  # not their pet
                 casts[p].append(e["timestamp"])
         out = defaultdict(list)
         for d in self.downs(fid):

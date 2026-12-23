@@ -34,6 +34,8 @@ import math
 import statistics
 from collections import Counter, defaultdict
 
+from report_builders.after_death import shows_alive
+
 from . import spells as S
 from .fetch import Fetcher
 
@@ -333,7 +335,8 @@ class Analysis:
         if key not in self._memo:
             casts = defaultdict(list)
             for e in self._pcasts[fid]:
-                casts[self.name(e.get("sourceID"))].append(e["timestamp"])
+                if shows_alive(e):
+                    casts[self.name(e.get("sourceID"))].append(e["timestamp"])
             out = defaultdict(list)
             for d in sorted(self._deaths[fid], key=lambda x: x["timestamp"]):
                 n, t = self.name(d["targetID"]), d["timestamp"]

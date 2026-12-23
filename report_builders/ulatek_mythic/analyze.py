@@ -15,6 +15,7 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from functools import cached_property
 
+from report_builders.after_death import shows_alive
 from report_builders.ulatek.analyze import Analysis as Heroic
 
 from . import spells as S
@@ -74,7 +75,7 @@ class Analysis(Heroic):
         casts = defaultdict(list)
         for e in self.all("pcasts", "Casts"):
             p = self.player_of(e.get("sourceID"))
-            if p and e.get("sourceID") == self.players[p]["id"]:
+            if p and e.get("sourceID") == self.players[p]["id"] and shows_alive(e):
                 casts[(e["fight"], p)].append(self.t(e))
         out = defaultdict(list)
         for fid in self.ids:

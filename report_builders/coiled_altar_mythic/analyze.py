@@ -21,6 +21,7 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from functools import cached_property
 
+from report_builders.after_death import shows_alive
 from report_builders.coiled_altar.analyze import Analysis as _Base
 
 from . import spells as S
@@ -108,7 +109,7 @@ class Analysis(_Base):
         out = defaultdict(list)
         for fid in self.F:
             for e in self.stream("player_casts", fid):
-                if self.is_player(e.get("sourceID")):
+                if self.is_player(e.get("sourceID")) and shows_alive(e):
                     out[(fid, self.name(e["sourceID"]))].append(e["timestamp"])
         for v in out.values():
             v.sort()
