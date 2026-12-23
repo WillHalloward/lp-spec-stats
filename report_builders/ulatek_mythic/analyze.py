@@ -625,13 +625,15 @@ class Analysis(Heroic):
             if (p and e["type"] in ("applydebuff", "applydebuffstack") and self.t(e) <= S.STAGE_ONE_END
                     and self.t(e) < self.cut(e["fight"])):
                 burn[p] += 1
-        wrath = defaultdict(set)
-        for e in self.all("wrathfail", "DamageTaken", ability=S.MOTHERS_WRATH_FAIL):
-            wrath[(self.pull_no[e["fight"]], round(self.t(e)))].add(e.get("targetID"))
-        wrath_rows = []
-        for (n, sec), who in sorted(wrath.items()):
-            if not wrath_rows or wrath_rows[-1]["pull"] != n or sec - wrath_rows[-1]["t"] > 5:
-                wrath_rows.append({"pull": n, "t": sec, "hit": len(who)})
+        # one miss is every hit within 5s of its first (grouping by the rounded
+        # second would split a volley that straddles a half second)
+        wrath = []
+        for n, sec, who in sorted((self.pull_no[e["fight"]], self.t(e), e.get("targetID"))
+                                  for e in self.all("wrathfail", "DamageTaken", ability=S.MOTHERS_WRATH_FAIL)):
+            if not wrath or wrath[-1]["pull"] != n or sec - wrath[-1]["t"] > 5:
+                wrath.append({"pull": n, "t": sec, "who": set()})
+            wrath[-1]["who"].add(who)
+        wrath_rows = [{"pull": w["pull"], "t": round(w["t"]), "hit": len(w["who"])} for w in wrath]
         deaths = self.death_causes
         # Rawlings left alive long enough to enrage, per pull (stage one)
         raw = defaultdict(set)
