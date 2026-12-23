@@ -54,7 +54,7 @@ def since(tok: dict, args, date: str) -> str:
     pd = payload(pa)
     pt = _with_severs(tokens(pa, pd, date_long="", night_title=""), pd)
     c, p = _rates(tok), _rates(pt)
-    head = (f"The kill, on pull {tok['best_pull']}." if tok["outcome"] == "the kill"
+    head = (f"The kill, on pull {tok['kill_pull']}." if tok["outcome"] == "the kill"
             else f"Best pull <b>{tok['best_pct']}%</b>, into {tok['best_phase']}.")
     return since_html([
         # label, previous, this night, better, unit, digits, no-change floor, a big swing

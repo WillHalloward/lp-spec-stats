@@ -252,6 +252,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "raiders": len({n for fid in a.F for n in a.players[fid]}),
         "boss_minutes": round(duration / 60),
         "best_pull": best["pull"],
+        "kill_pull": kill["pull"] if kill else None,
         "best_phase": PHASE_LONG[got(best)],
         "best_pct": f"{best['pct']:.1f}",
         "best_meta": best_meta,
