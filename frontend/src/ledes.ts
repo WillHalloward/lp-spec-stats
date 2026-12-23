@@ -4,7 +4,7 @@
 // stays as the how-to-read line.
 import type { Event } from "./types";
 import { filteredSignups, eventMatches, type FilterState } from "./state";
-import { isoWeek } from "./normalize";
+import { cleanSpec, isoWeek } from "./normalize";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
@@ -47,7 +47,7 @@ export function ledeRaidCount(events: Event[], state: FilterState): string {
 export function ledeBusiestDay(events: Event[], state: FilterState): string {
   const byDay = new Map<number, number>();
   let n = 0;
-  for (const [e] of filteredSignups(events, state)) { bump(byDay, new Date(e.unixtime * 1000).getDay()); n++; }
+  for (const [e] of filteredSignups(events, state)) { bump(byDay, new Date(e.unixtime * 1000).getUTCDay()); n++; }
   const best = top(byDay);
   if (!best) return "";
   return `<b>${DAYS[best[0]]}</b> is the busiest night: ${pct(best[1], n)}% of attending signups.`;
@@ -94,7 +94,7 @@ export function ledeTopClass(events: Event[], state: FilterState): string {
 
 export function ledeTopSpec(events: Event[], state: FilterState): string {
   const by = new Map<string, number>();
-  for (const [, s] of filteredSignups(events, state)) if (s.spec) bump(by, `${s.spec} ${s.class}`);
+  for (const [, s] of filteredSignups(events, state)) if (s.spec) bump(by, `${cleanSpec(s.spec)} ${s.class}`);
   const best = top(by);
   if (!best) return "";
   return `<b>${esc(best[0])}</b> is the most played spec: ${best[1]} signups.`;

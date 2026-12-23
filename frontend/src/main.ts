@@ -1,7 +1,7 @@
 import "./style.css";
 import { fetchEvents, fetchBosses, fetchReports } from "./api";
 import { ledeWeeklySignups, ledeRaidCount, ledeBusiestDay, ledeTopSeries, ledeTopCharacter, ledeTopPlayer, ledeTopClass, ledeRoles, ledeTopSpec } from "./ledes";
-import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids } from "./normalize";
+import { normalizeEvents, attendingSignups, SEASONS, PATCHES, RAIDS, raidForEncounter, registerAutoRaids, stripRealm } from "./normalize";
 import { filterStore, filteredSignups, eventMatches, type FilterState } from "./state";
 import { setChartWidth, MAX_CHART_WIDTH } from "./charts/_plotStyle";
 import { CLASS_COLORS, ROLE_COLORS, DIFFICULTY_COLORS } from "./theme";
@@ -82,7 +82,7 @@ function renderSummary(all: Event[], state: FilterState): HTMLElement {
   for (const [, s] of filteredSignups(all, state)) {
     totalSignups++;
     players.add(s.userid);
-    chars.add(s.name);
+    chars.add(stripRealm(s.name));
   }
   const card = (icon: string, label: string, value: number | string, primary = false) =>
     `<div class="stat${primary ? " primary" : ""}">

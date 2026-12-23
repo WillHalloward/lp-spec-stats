@@ -1,6 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import type { Event } from "../types";
 import type { FilterState } from "../state";
+import { stripRealm } from "../normalize";
 import { filteredSignups } from "../state";
 import { CLASS_COLORS, THEME } from "../theme";
 import { classIconUrl } from "../icons";
@@ -15,7 +16,8 @@ export function renderClassConsistency(events: Event[], state: FilterState): SVG
   for (const [, s] of filteredSignups(events, state)) {
     if (!perChar.has(s.class)) perChar.set(s.class, new Map());
     const m = perChar.get(s.class)!;
-    m.set(s.name, (m.get(s.name) ?? 0) + 1);
+    const name = stripRealm(s.name);
+    m.set(name, (m.get(name) ?? 0) + 1);
   }
 
   type Row = { cls: string; mean: number; median: number; n: number; total: number; top: number };
@@ -25,7 +27,8 @@ export function renderClassConsistency(events: Event[], state: FilterState): SVG
     if (counts.length === 0) continue;
     const total = counts.reduce((a, b) => a + b, 0);
     const mean = total / counts.length;
-    const median = counts[Math.floor(counts.length / 2)];
+    const mid = counts.length >> 1;
+    const median = counts.length % 2 ? counts[mid] : (counts[mid - 1] + counts[mid]) / 2;
     rows.push({ cls, mean, median, n: counts.length, total, top: counts[counts.length - 1] });
   }
   rows.sort((a, b) => b.mean - a.mean);

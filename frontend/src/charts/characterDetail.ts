@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import type { Event, RawSignup } from "../types";
-import { attendingSignups, isoWeek, stripRealm, RAIDS } from "../normalize";
+import { attendingSignups, cleanSpec, isoWeek, stripRealm, RAIDS } from "../normalize";
 import { classIconUrl } from "../icons";
 import { CLASS_COLORS, DIFFICULTY_COLORS, THEME } from "../theme";
 import { plotStyle, weekAxis } from "./_plotStyle";
@@ -137,7 +137,7 @@ export function renderCharacterDetail(names: string | string[], allEvents: Event
   let ilvlSum = 0, ilvlN = 0;
   for (const { event, signup } of sigs) {
     classCounts.set(signup.class, (classCounts.get(signup.class) ?? 0) + 1);
-    const spec = (signup.spec || "").replace(/\d+$/, "");
+    const spec = cleanSpec(signup.spec || "");
     if (spec) specCounts.set(`${signup.class} ${spec}`, (specCounts.get(`${signup.class} ${spec}`) ?? 0) + 1);
     leaderCounts.set(event.leaderName, (leaderCounts.get(event.leaderName) ?? 0) + 1);
     const ilvl = (signup as { _ilvl_max?: number })._ilvl_max;
