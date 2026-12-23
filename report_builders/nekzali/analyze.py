@@ -119,7 +119,7 @@ class Analysis:
             key = (e["targetID"], e["abilityGameID"])
             if e["type"] == "applydebuff":
                 opened[key] = e["timestamp"]
-            elif key in opened:
+            elif e["type"] == "removedebuff" and key in opened:
                 spans[e["abilityGameID"]].append(e["timestamp"] - opened.pop(key))
         if not spans:
             return None
@@ -140,7 +140,7 @@ class Analysis:
                 active[tid].add(aid)
                 if aid == sustained:
                     open_dive[tid][2] = True
-            else:
+            elif e["type"] == "removedebuff":
                 active[tid].discard(aid)
                 if not active[tid] and tid in open_dive:
                     open_dive[tid][1] = t
@@ -173,7 +173,7 @@ class Analysis:
             t = _seconds_into(fight, e["timestamp"])
             if e["type"] == "applydebuff":
                 opened[tid] = t
-            elif tid in opened:
+            elif e["type"] == "removedebuff" and tid in opened:
                 out[tid].append([opened.pop(tid), t])
         for tid, t in opened.items():
             out[tid].append([t, end])
