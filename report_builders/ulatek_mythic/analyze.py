@@ -652,17 +652,18 @@ class Analysis(Heroic):
     @cached_property
     def death_causes(self) -> list[dict]:
         """Every death before the wipe (the deaths table and the map), and the
-        first deaths of every pull: when a pull's first death is the wipe's
-        first, it and any in the same moment (FIRST_TIE) count too, so no pull
-        that lost someone is missing from the table."""
+        first deaths of every pull: when a pull's first death comes with or after
+        the wipe (two Vipers up can be the wipe long before anyone dies), it and
+        any in the same moment (FIRST_TIE) count too, so no pull that lost
+        someone is missing from the table."""
         out = [x for x in self._classified_deaths if x["phase"] == "before"]
         had = {x["pull"] for x in out}
         first = {}
         for x in self._classified_deaths:
-            if x["phase"] == "wipe" and x["pull"] not in had:
+            if x["pull"] not in had:
                 first[x["pull"]] = min(first.get(x["pull"], x["t"]), x["t"])
         out += [dict(x, first=True) for x in self._classified_deaths
-                if x["pull"] in first and x["phase"] == "wipe" and x["t"] <= first[x["pull"]] + S.FIRST_TIE]
+                if x["pull"] in first and x["t"] <= first[x["pull"]] + S.FIRST_TIE]
         return sorted(out, key=lambda x: (x["pull"], x["t"]))
 
     @cached_property
@@ -678,8 +679,8 @@ class Analysis(Heroic):
 
     @cached_property
     def _classified_deaths(self) -> list[dict]:
-        """Every death before the wipe or in the wipe's opening run, sorted into
-        who killed them and, for melee, what went wrong: an add that hatched
+        """Every death: before the wipe, in the wipe's opening run, or after it,
+        with who killed them and, for melee, what went wrong: an add that hatched
         from a bad egg, a Wretch no tank had picked up, a tail swing on someone
         who wasn't the tank."""
         name = lambda i: self.actors.get(i, {}).get("name", "")
@@ -702,7 +703,7 @@ class Analysis(Heroic):
                 elif sec <= w + S.CASCADE_S:
                     phase = "wipe"
                 else:
-                    continue
+                    phase = "after"
                 ab = d.get("killingAbilityGameID")
                 by = self.ability.get(ab, "no killing blow" if not ab else str(ab))
                 k, ki = d.get("killerID"), d.get("killerInstance", 0)
