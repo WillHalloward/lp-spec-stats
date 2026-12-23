@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
 from collections import Counter
 from pathlib import Path
 
@@ -38,6 +39,15 @@ def payload(a: Analysis) -> dict:
 def _big(x: float) -> str:
     """1.2M / 126k, as the page's tables write them."""
     return f"{x / 1e6:.1f}M" if x >= 1e6 else f"{round(x / 1e3)}k" if x >= 1e3 else f"{round(x)}"
+
+
+def _med(xs):
+    """The true median: the middle two averaged on an even count, and written
+    whole when it is whole."""
+    if not xs:
+        return None
+    m = statistics.median(xs)
+    return int(m) if m == int(m) else round(m, 1)
 
 
 def _pct(a, b) -> str:
@@ -109,7 +119,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
     # the intermission; every token has a value even on a night that never got there
     ir = d["intermission"]["rows"]
     ic = [r for r in ir if not r["after_wipe"]]
-    med = lambda L: sorted(L)[len(L) // 2] if L else None
+    med = _med
     i_missed = sum(r["missed"] for r in ic)
     i_frag = sum(r["missed"] + r["blocked"] for r in ic)
     i_dps = med([r["dps"] for r in ic])
@@ -299,7 +309,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "g_misses_all": len(g_all_miss),
         "g_soak_deaths": len(g_soak_deaths),
         "g_min_soak": min((len(w["soakers"]) for w in gw if not w["missed"]), default=0),
-        "g_median_soak": sorted(len(w["soakers"]) for w in gw)[len(gw) // 2] if gw else 0,
+        "g_median_soak": _med([len(w["soakers"]) for w in gw]) or 0,
         "plan_absent": sum(r["absent"] for r in (d["guillotine"]["plan"] or [])),
         "plan_windows": sum(1 for w in gw if w["absent"] is not None),
         "plan3_absent": sum(r["absent"] for r in (d["guillotine"]["plan_grim"] or [])),
@@ -332,7 +342,7 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         # veil
         "veils_all": len(veil_all),
         "veils_broken_all": sum(1 for w in veil_all if w["broken"]),
-        "veil_median_all": (lambda T: f"{T[len(T) // 2]:.1f}" if T else "–")(sorted(w["secs"] for w in veil_all if w["broken"])),
+        "veil_median_all": (lambda T: f"{_med(T):.1f}" if T else "–")([w["secs"] for w in veil_all if w["broken"]]),
         "veils3": len(veil3),
         "veils3_broken": sum(1 for w in veil3 if w["broken"]),
         "veils3_resolved": sum(1 for w in veil3 if w["resolved"]),
@@ -342,14 +352,14 @@ def tokens(a: Analysis, d: dict, *, date_long: str, night_title: str) -> dict:
         "veils_broken": len(veil_broken),
         "veils_resolved": len(veil_res),
         "veil_shield": f"{shield / 1e6:.1f}M" if shield else "–",
-        "veil_median": f"{times[len(times) // 2]:.1f}" if times else "–",
+        "veil_median": f"{_med(times):.1f}" if times else "–",
         "veil_fastest": f"{times[0]:.1f}" if times else "–",
         "veil_slowest": f"{times[-1]:.1f}" if times else "–",
         "veil_closest": (f"pull {closest['pull']}: {_pct(closest['absorbed'], shield)} of it" if closest and shield else "–"),
         # adds
         "adds": len(adds),
         "adds_killed": len(killed),
-        "add_ttk": f"{sorted(x['ttk'] for x in killed)[len(killed) // 2]:.0f}" if killed else "–",
+        "add_ttk": f"{_med([x['ttk'] for x in killed]):.0f}" if killed else "–",
         **i_tok,
         **p3_tok,
         **w_tok,
