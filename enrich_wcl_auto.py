@@ -149,6 +149,8 @@ def _enrich_one(
         fights_payload = wcl.fetch_report_fights(client, code)
     except Exception as exc:
         print(f"    {code} fights: {exc}", flush=True)
+    if fights_payload and not fights_payload.get("fights"):
+        fights_payload = None  # an empty answer must not replace fights already stored
     time.sleep(REQUEST_DELAY)
 
     player_details = None
@@ -185,6 +187,16 @@ def _enrich_one(
             )
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE, %s, %s, %s, %s, %s)
             ON CONFLICT (code) DO UPDATE SET
+                -- A log first seen mid-raid keeps growing: its end, its roster and
+                -- sometimes its title and zone are only right on a later pass.
+                end_time_ms = COALESCE(EXCLUDED.end_time_ms, wcl_reports.end_time_ms),
+                title = COALESCE(EXCLUDED.title, wcl_reports.title),
+                zone_name = COALESCE(EXCLUDED.zone_name, wcl_reports.zone_name),
+                owner_name = COALESCE(EXCLUDED.owner_name, wcl_reports.owner_name),
+                roster = CASE WHEN EXCLUDED.roster = '[]'::jsonb
+                              THEN wcl_reports.roster ELSE EXCLUDED.roster END,
+                -- db.data_version() reads this to know the cached pages are stale.
+                fetched_at = NOW(),
                 fights = COALESCE(EXCLUDED.fights, wcl_reports.fights),
                 player_details = COALESCE(EXCLUDED.player_details, wcl_reports.player_details),
                 ilvl_summary = COALESCE(EXCLUDED.ilvl_summary, wcl_reports.ilvl_summary),
