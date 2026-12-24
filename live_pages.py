@@ -19,7 +19,7 @@ reports/ cannot be replaced with it.
 A sent page brings its own scripts, so nothing it says is trusted: it is always
 shown in a sandbox, as if it came from another site. It cannot read what this
 site keeps in the browser (the admin token), call the API or load anything
-from elsewhere.
+from elsewhere but the fonts that every report uses.
 """
 from __future__ import annotations
 
@@ -332,7 +332,8 @@ SHELL_POLICY = (f"default-src 'none'; script-src {_script_hash(SHELL)}; style-sr
                 "connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 PAGE_POLICY = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads "
                "allow-top-navigation-by-user-activation; default-src 'none'; "
-               "script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
+               "script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+               "font-src data: https://fonts.gstatic.com; img-src 'self' data: blob:; "
                "base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
 GONE = '<!doctype html><meta charset="utf-8"><title>Not here</title><p style="font-family:system-ui;padding:40px">{}</p>'
 
