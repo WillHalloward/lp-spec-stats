@@ -11,17 +11,21 @@ Endpoints (all under /api/admin):
   GET    /wcl-reports              List WCL reports with their current overrides
   POST   /wcl-reports/{code}       Upsert override for one report
   DELETE /wcl-reports/{code}       Remove override for one report
+  GET    /tabs                     Tabs admin.html shows only after login
+  GET    /raiders                  The list of raiders, as HTML
+  GET    /raiders/page?name=       One raider's page, as HTML
 """
 
 import hmac
 import os
 from pathlib import Path
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 import db
+import raiders
 
 
 router = APIRouter()
@@ -36,6 +40,12 @@ def _require_token(authorization: str | None) -> None:
     given = authorization.removeprefix("Bearer ").strip()
     if not hmac.compare_digest(given.encode(), expected.encode()):
         raise HTTPException(status_code=403, detail="Invalid token")
+
+
+def may_see_raiders(authorization: str | None = Header(None)) -> None:
+    """The one place that decides who may see the raider pages: for now, the admin.
+    It runs before anything is looked up, so a refusal never tells whether a name exists."""
+    _require_token(authorization)
 
 
 class EventOverrideBody(BaseModel):
@@ -141,6 +151,31 @@ def delete_wcl(code: str, authorization: str | None = Header(None)) -> JSONRespo
 
 
 ADMIN_HTML_PATH = Path(__file__).parent / "admin.html"
+
+
+# Nothing between here and the browser may keep a copy, and the public API
+# description doesn't list the routes.
+_PRIVATE = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
+
+
+@router.get("/tabs", include_in_schema=False, dependencies=[Depends(may_see_raiders)])
+def extra_tabs() -> JSONResponse:
+    """admin.html is served to anyone, so it doesn't name these tabs itself."""
+    return JSONResponse({"tabs": [{"id": "raiders", "label": "Raiders"}]}, headers=_PRIVATE)
+
+
+@router.get("/raiders", include_in_schema=False, dependencies=[Depends(may_see_raiders)])
+def list_raiders() -> HTMLResponse:
+    return HTMLResponse(raiders.list_page(), headers=_PRIVATE)
+
+
+@router.get("/raiders/page", include_in_schema=False, dependencies=[Depends(may_see_raiders)])
+def raider(name: str = "") -> HTMLResponse:
+    page = raiders.raider_page(name)
+    if page is None:
+        raise HTTPException(status_code=404, detail="No such raider", headers=_PRIVATE)
+    return HTMLResponse(page, headers=_PRIVATE)
+
 
 
 def admin_page() -> HTMLResponse:
