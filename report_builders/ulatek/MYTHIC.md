@@ -7,7 +7,7 @@ P1 wall is something heroic doesn't have: Hardened eggs carried around under
 Noxious Shell, which hatch Vipers.
 
 First log: `m8CMQpJnrWBZh3xV`, Piian's Mid-Pressure, The Venomous Abyss
-(zone 53), 8 Dec 2026. 38 Mythic pulls (fights 1–19, 22–40), no kill. Best:
+(zone 53), 9 Dec 2026. 38 Mythic pulls (fights 1–19, 22–40), no kill. Best:
 #40, 275s, boss 70.63% (`bossPercentage`). Called "strictly P1 prog", but six
 pulls (25, 26, 28, 31, 34, 40) crossed into Stage Two at ~166s, and #40 spent
 ~100s there.
@@ -158,14 +158,14 @@ died, and Vipers first hit 4–6s after the drop. The builder now matches both
 (`ulatek_mythic` `_hatches`). Floor eggs are few. Damage to an egg
 (includeResources) logs the egg's x/y: eggs land on **28 fixed spots**, 8 per
 set, at least 5.9 yd apart. Comparing eggs landed with Noxious Shell pickups in
-each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 8 Dec had 7, 4 of them before the wipe.
+each set: 502 of 504 picked up on 10 Dec, so 2 floor eggs; 9 Dec had 7, 4 of them before the wipe.
 - **A floor egg hatches on a timer, not from a wave or DoTs.** Its Viper is
   first hit **32–40s after the egg lands** (9 of 9, both nights), whenever
   the shell came off (12–31s before). The Vipers at 43–45s have no wave nearby.
   Players' DoTs (Moonfire, Flame Shock) are only what's still ticking on the egg.
   Allowing for first-hit lag, the hatch is ~32s after landing. Not checked
   against a tooltip.
-- Left after all of that: none on 10 Dec, and 6 on 8 Dec (all after the wipe
+- Left after all of that: none on 10 Dec, and 6 on 9 Dec (all after the wipe
   call), mostly at the 134–138s slams.
 - **The slam's raid-wide hit is not a soak.** Only Soul Constrictor is. A
   carrier killed by that hit outside the circle drops the egg and it hatches.
@@ -311,7 +311,7 @@ raid was still mostly alive):
     everyone stacked 1.6s before slam 1 lands, and the two first slams land
     close together. **Not proven**: the slam's own impact point isn't in the
     log.
-- **Second Coils, scored against the groups** (`plans/piian-2026-12-08.json`,
+- **Second Coils, scored against the groups** (`plans/piian-2026-12-09.json`,
   18 pulls where the raid was still standing at 137.9s). Slam 3 is always
   west and slam 4 always east. After a Submerge pull (she sits east) west is
   the far soak; otherwise west is the near one.
@@ -448,7 +448,7 @@ until 7 Dec, so it was fixed before this log.
 ## Nerf / hotfix timeline (Mythic-relevant)
 
 From Blizzard's own hotfix posts (news/24296142, 24307310, 24315749). ✔ = the
-8 Dec log agrees. Ula'tek's **Mythic health was never changed** (Heroic −15% on
+9 Dec log agrees. Ula'tek's **Mythic health was never changed** (Heroic −15% on
 6 Nov; LFR/N/H scaling).
 
 | Date | Change | Diff. |

@@ -1,8 +1,8 @@
 """Build the Ula'tek Mythic page for one Warcraft Logs report.
 
     python -m report_builders.ulatek_mythic.build --report m8CMQpJnrWBZh3xV \
-        --date 2026-12-08 --night "Piian's Mid-Pressure progression night" \
-        --plan report_builders/ulatek_mythic/plans/piian-2026-12-08.json --out /tmp/preview.html
+        --date 2026-12-09 --night "Piian's Mid-Pressure progression night" \
+        --plan report_builders/ulatek_mythic/plans/piian-2026-12-09.json --out /tmp/preview.html
 
 --publish writes it into reports/ and adds (or updates) its row in
 reports/index.json; without it the HTML goes to --out for a look first.

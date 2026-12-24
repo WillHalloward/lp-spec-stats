@@ -2,9 +2,9 @@
 
 ```bash
 export WCL_CLIENT_ID=... WCL_CLIENT_SECRET=...
-python -m report_builders.ulatek_mythic.build --report m8CMQpJnrWBZh3xV --date 2026-12-08 \
+python -m report_builders.ulatek_mythic.build --report m8CMQpJnrWBZh3xV --date 2026-12-09 \
     --night "Piian's Mid-Pressure progression night" --team "Piian's Mid-Pressure" \
-    --plan report_builders/ulatek_mythic/plans/piian-2026-12-08.json --out /tmp/preview.html
+    --plan report_builders/ulatek_mythic/plans/piian-2026-12-09.json --out /tmp/preview.html
 python -m report_builders.ulatek_mythic.build ... --publish
 ```
 

@@ -27,7 +27,7 @@ class Analysis(Heroic):
         self.plan = plan or {}
         self.group = {p: int(g) for g, ps in self.plan.get("groups", {}).items() for p in ps}
         self.flex = set(self.plan.get("flex", []))
-        # second Coils: "groups" (1/3 far, 2/4 near, the 8 Dec plan) or "carriers"
+        # second Coils: "groups" (1/3 far, 2/4 near, the 9 Dec plan) or "carriers"
         # (like the first Coils: carriers slam 3, everyone else slam 4)
         self.coils2_mode = "carriers" if self.plan.get("coils2") == "carriers" else "groups"
         npc = lambda n: {a["id"] for a in self.actors.values() if a["type"] != "Player" and a["name"] == n}

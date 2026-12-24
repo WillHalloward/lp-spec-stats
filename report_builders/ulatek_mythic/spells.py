@@ -1,6 +1,6 @@
 """Ids and constants the Mythic analysis keys off.
 
-Ability ids are the ones this encounter logs on Mythic (8 Dec 2026). Several
+Ability ids are the ones this encounter logs on Mythic (9 Dec 2026). Several
 names are shared by more than one id (four Caustic Waves, three Spectral
 Coils), so the id is the key here, not the name. See ../ulatek/MYTHIC.md.
 """
