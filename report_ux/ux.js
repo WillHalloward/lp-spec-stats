@@ -264,7 +264,8 @@
       <button type="button" class="ux-next" aria-label="Next mention">&darr;</button>`;
     const sel = bar.querySelector("select");
     countEl = bar.querySelector(".ux-count");
-    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    let saved = window.lpFindMe || null;  // a live page: live-page.js knows it
+    if (!saved) try { saved = localStorage.getItem(KEY); } catch (e) {}
     if (saved && names.includes(saved)) { sel.value = saved; me = saved; }
     sel.addEventListener("change", () => {
       me = sel.value || null;

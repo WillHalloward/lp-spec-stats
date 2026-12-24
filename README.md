@@ -110,6 +110,7 @@ cd frontend && npm run dev
 | `WCL_CLIENT_SECRET`          | yes      | Warcraft Logs OAuth secret. |
 | `WCL_GUILD_ID`               | no       | Defaults to the LP guild id. |
 | `ADMIN_TOKEN`                | yes (admin) | Bearer token for `/admin` and `/api/admin/*`. |
+| `LIVE_KEY`                   | no | At least 32 characters. Lets the raid leader's PC send report pages (`live_pages.py`); closed without it. |
 | `ARCHIVE_LEAD_TIME_SEC`      | no       | How far before event start to begin archiving (default 900). |
 | `ARCHIVE_REFRESH_WINDOW_SEC` | no       | How long after event start to keep refreshing (default 86400). |
 | `WCL_REFRESH_WINDOW_SEC`     | no       | How long to keep re-fetching live WCL reports (default 86400). |

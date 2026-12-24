@@ -28,6 +28,7 @@ import analyze
 import boss_progression
 import character_progression
 import db
+import live_pages
 import reports as reports_mod
 import wcl_synthesis
 
@@ -36,6 +37,8 @@ app = FastAPI()
 # The events payload is ~1.5 MB of JSON and compresses to about a tenth of that.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.include_router(admin.router, prefix="/api/admin")
+app.include_router(live_pages.api)
+app.include_router(live_pages.pages)
 
 
 @app.on_event("startup")
@@ -310,11 +313,14 @@ def report_ux_vendor(name: str) -> Response:
 
 
 @app.get("/reports/{slug}", response_class=HTMLResponse)
-def report(slug: str) -> HTMLResponse:
+def report(slug: str, request: Request) -> Response:
     """Serve a report page. Each one is a frozen, self-contained file; the only
-    addition is the related-reports strip under its nav bar."""
+    addition is the related-reports strip under its nav bar. A page that was
+    sent during the raid (live_pages.py) shows here once it is made public."""
     path = reports_mod.report_file(slug)
     if path is None:
+        if sent := live_pages.public_page(slug, request):
+            return sent
         return HTMLResponse(
             '<p style="font-family:system-ui;padding:40px">No such report. '
             '<a href="/reports">All reports</a></p>',
