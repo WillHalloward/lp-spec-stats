@@ -34,8 +34,13 @@ UX_DIR = Path(__file__).parent / "report_ux"
 INDEX_FILE = REPORTS_DIR / "index.json"
 
 
+def more_rows() -> list[dict]:
+    """Index rows of pages that are not files. live_pages.py puts its own function here."""
+    return []
+
+
 def load_index() -> list[dict]:
-    """Reports that have both an index row and a file on disk."""
+    """Reports that have both an index row and a file on disk, and the public live pages."""
     if not INDEX_FILE.exists():
         return []
     try:
@@ -43,7 +48,9 @@ def load_index() -> list[dict]:
     except json.JSONDecodeError as exc:
         print(f"reports/index.json is not valid JSON: {exc}", flush=True)
         return []
-    return [r for r in rows if report_file(r.get("slug", "")) is not None]
+    rows = [r for r in rows if report_file(r.get("slug", "")) is not None]
+    have = {r["slug"] for r in rows}
+    return rows + [r for r in more_rows() if r["slug"] not in have]
 
 
 def report_file(slug: str) -> Path | None:
@@ -392,7 +399,7 @@ def related_nav(slug: str) -> str:
     return _RELATED_CSS + '<nav class="report-related" aria-label="Related reports">' + "".join(parts) + "</nav>\n"
 
 
-def _with_ux(html: str) -> str:
+def with_ux(html: str) -> str:
     """Append report_ux/ux.css and ux.js just before </body> (or at the end)."""
     try:
         css = (UX_DIR / "ux.css").read_text(encoding="utf-8")
@@ -429,9 +436,14 @@ def _with_meta(slug: str, html: str) -> str:
 
 
 def report_page(slug: str, path: Path) -> str:
+    """What a visitor gets for a report file. The file itself is untouched."""
+    return dressed(slug, path.read_text(encoding="utf-8"))
+
+
+def dressed(slug: str, html: str) -> str:
     """A report's HTML with the related-reports strip slotted in under its nav
-    bar (or at the top of the body if it has none). The file itself is untouched."""
-    html = _with_ux(_with_meta(slug, path.read_text(encoding="utf-8")))
+    bar (or at the top of the body if it has none)."""
+    html = with_ux(_with_meta(slug, html))
     strip = related_nav(slug)
     if not strip:
         return html

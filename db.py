@@ -74,6 +74,26 @@ CREATE TABLE IF NOT EXISTS wcl_report_overrides (
     notes            TEXT,
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Report pages sent to the site while a raid goes on (live_pages.py).
+CREATE TABLE IF NOT EXISTS live_pages (
+    slug          TEXT PRIMARY KEY,
+    version       BIGINT NOT NULL,             -- the newest one, which is the one shown
+    link          BYTEA UNIQUE,                -- sha256 of the secret in the private link
+    public        BOOLEAN NOT NULL DEFAULT FALSE,
+    final         BOOLEAN NOT NULL DEFAULT FALSE,
+    info          JSONB NOT NULL,              -- the page's row in the index of reports
+    corrected_at  TIMESTAMPTZ,                 -- changed after it was final and public
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS live_versions (
+    slug     TEXT NOT NULL REFERENCES live_pages(slug) ON DELETE CASCADE,
+    version  BIGINT NOT NULL,
+    final    BOOLEAN NOT NULL,
+    page     BYTEA NOT NULL,                   -- the HTML, gzipped
+    sent_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (slug, version)
+);
 """
 
 

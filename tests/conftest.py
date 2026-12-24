@@ -6,7 +6,8 @@ import os
 
 import pytest
 
-for var in ("DATABASE_URL", "WCL_CLIENT_ID", "WCL_CLIENT_SECRET", "RAID_HELPER_ACCESS_TOKEN", "ADMIN_TOKEN"):
+for var in ("DATABASE_URL", "WCL_CLIENT_ID", "WCL_CLIENT_SECRET", "RAID_HELPER_ACCESS_TOKEN", "ADMIN_TOKEN",
+            "LIVE_KEY"):
     os.environ.pop(var, None)
 
 
@@ -28,7 +29,7 @@ def conn(pg_url, monkeypatch):
     monkeypatch.setattr(wcl_synthesis, "_zone_cache", None)
     c = db.connect()
     db.ensure_schema(c)
-    c.execute("TRUNCATE events, wcl_reports, event_overrides, wcl_report_overrides CASCADE")
+    c.execute("TRUNCATE events, wcl_reports, event_overrides, wcl_report_overrides, live_pages CASCADE")
     c.commit()
     yield c
     c.close()
@@ -41,4 +42,7 @@ def client(conn):
     import serve
 
     serve._cache.clear()
+    serve.live_pages._forget()
+    serve.live_pages._drawn.clear()
+    serve.live_pages._wrong.clear()
     return TestClient(serve.app)
