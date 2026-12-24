@@ -50,6 +50,7 @@ async function renew(version) {
   const old = box.querySelector('iframe'), next = document.createElement('iframe');
   const before = old && await ask(old, {ask: 'place'}, 'place');
   next.className = 'next';
+  next.name = before ? before.me : '';  // "Find me": the page can't remember it, being in a sandbox
   next.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
   next.allow = 'clipboard-write *';
   next.onload = async () => {

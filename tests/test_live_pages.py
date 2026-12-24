@@ -1,8 +1,12 @@
 """Pages sent to the site during a raid: who may send, who may see, and what is kept."""
 
+import contextlib
 import gzip
 import json
 import re
+import sys
+import threading
+import time
 
 import pytest
 
@@ -91,6 +95,7 @@ def test_a_page_cannot_reach_the_rest_of_the_site(site):
 
 def test_the_newest_wins_and_the_older_ones_stay(site, monkeypatch):
     monkeypatch.setattr(live_pages, "KEPT", 3)
+    monkeypatch.setattr(live_pages, "KEPT_FINAL", 2)
     path_of = lambda: site.get(path + "/page").text
     site.put(URL, content=body(10, "ten"))
     path = link(site)
@@ -104,6 +109,9 @@ def test_the_newest_wins_and_the_older_ones_stay(site, monkeypatch):
     newest = site.get(URL).json()["version"]
     site.put(URL, content=body(newest + 1, "after", final=True))
     assert "after" in path_of() and "NOT FINAL" not in path_of()
+    assert len(site.get(URL).json()["versions"]) == 2  # fewer once it is final
+    for n in range(2, 5):
+        site.put(URL, content=body(newest + n))
     assert len(site.get(URL).json()["versions"]) == 3
 
 
@@ -140,3 +148,78 @@ def test_the_reports_still_work_without_a_database(monkeypatch):
     assert reports.load_index() and reports.load_index()
     assert len(asked) == 1  # only the first visitor waits for it
     live_pages._forget()
+
+
+def test_an_unknown_report_is_still_just_unknown_without_a_database(client, monkeypatch):
+    asked = []
+
+    def away():
+        asked.append(1)
+        raise live_pages.psycopg.OperationalError("away")
+    monkeypatch.setattr(live_pages.db, "session", away)
+    live_pages._forget()
+    monkeypatch.setattr(live_pages, "_away_until", 0.0)
+    assert [client.get("/reports/no-such-page").status_code for _ in range(3)] == [404] * 3
+    assert len(asked) == 1  # only the first visitor waits for it
+
+
+def test_what_was_read_before_a_change_is_not_remembered_after_it(site, monkeypatch):
+    monkeypatch.setattr(live_pages, "FRESH_S", 60)
+    site.put(URL, content=body(1))
+    path = link(site)
+    real = live_pages.db.session
+
+    @contextlib.contextmanager
+    def slow():
+        with real() as conn:
+            yield conn
+        live_pages._forget()  # somebody cancelled the link while this was reading
+    monkeypatch.setattr(live_pages.db, "session", slow)
+    assert site.get(path).status_code == 200
+    assert not live_pages._states
+
+
+def test_readers_and_changes_at_the_same_moment(monkeypatch):
+    """The caches are emptied while others read them. Made-up database, many threads, switching as often as it can."""
+    page = gzip.compress(b"<!doctype html><html><head></head><body>x</body></html>")
+    row = {"slug": "n", "version": 1, "final": False, "public": True, "corrected_at": None, "info": INFO}
+
+    class Conn:
+        def execute(self, q, args=()):
+            self.q = q
+            return self
+
+        def fetchone(self):
+            return {"page": page} if "live_versions" in self.q else dict(row)
+
+        def fetchall(self):
+            return [{"slug": "n", "info": INFO}]
+
+    monkeypatch.setenv("DATABASE_URL", "made up")
+    monkeypatch.setattr(live_pages.db, "session", lambda: contextlib.nullcontext(Conn()))
+    monkeypatch.setattr(live_pages, "FRESH_S", 0.0005)
+    wrong, until, often = [], time.monotonic() + 2, sys.getswitchinterval()
+
+    def read():
+        while time.monotonic() < until and not wrong:
+            try:
+                assert live_pages._find("slug", "n")["slug"] == "n" and live_pages.public_rows()[0]["slug"] == "n"
+                assert live_pages._draw(dict(row), True)
+            except Exception as exc:
+                wrong.append(repr(exc))
+
+    def change():
+        while time.monotonic() < until:
+            row["version"] += 1
+            live_pages._forget()
+            time.sleep(0.0002)
+    sys.setswitchinterval(1e-6)
+    try:
+        threads = [threading.Thread(target=f) for f in [read] * 12 + [change]]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+    finally:
+        sys.setswitchinterval(often)
+        live_pages._forget()
+        live_pages._drawn.clear()
+    assert not wrong

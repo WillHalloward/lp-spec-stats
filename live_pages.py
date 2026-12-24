@@ -31,12 +31,14 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
 import zlib
 from collections import OrderedDict
 from datetime import date
 from pathlib import Path
 
+import psycopg
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, Response
@@ -46,7 +48,7 @@ import reports
 
 MAX_SENT = 1 << 20  # bytes as sent, compressed; a night is about 60 KB
 MAX_PAGE = 4 << 20  # bytes unpacked; a night is about 300 KB
-KEPT = 200  # versions of one page
+KEPT, KEPT_FINAL = 200, 20  # versions of one page, while the raid goes on and once it is final
 MAX_PAGES = 500
 KEY_LENGTH = 32
 TRIES, TRIES_S = 10, 15 * 60  # wrong keys from one address before it has to wait
@@ -177,7 +179,7 @@ def _store(conn, slug: str, version: int, final: bool, page: bytes, info: dict) 
     conn.execute(
         """DELETE FROM live_versions WHERE slug = %s AND version NOT IN
              (SELECT version FROM live_versions WHERE slug = %s ORDER BY version DESC LIMIT %s)""",
-        (slug, slug, KEPT))
+        (slug, slug, KEPT_FINAL if final else KEPT))
     return True
 
 
@@ -293,12 +295,19 @@ async def restore(slug: str, request: Request) -> JSONResponse:
 _states: OrderedDict[tuple, tuple[float, dict | None]] = OrderedDict()  # what is shown -> (asked at, its row)
 _drawn: OrderedDict[tuple, bytes] = OrderedDict()  # (slug, version, ...) -> the page as it goes out, gzipped
 _rows: tuple[float, list[dict]] | None = None  # (good until, the public pages)
+_changes = 0  # goes up with every change; what was read before one must not be remembered after it
+_away_until = 0.0  # don't ask the database for a public page before this
+AWAY_S = 10
+_lock = threading.Lock()  # around all of the above. Never held while the database is asked
+_drawing = threading.Lock()  # many are waiting for a new version: one draws it, the others get the same bytes
 
 
 def _forget() -> None:
-    global _rows
-    _states.clear()
-    _rows = None
+    global _rows, _changes, _away_until
+    with _lock:
+        _states.clear()
+        _rows, _away_until = None, 0.0
+        _changes += 1
 
 
 def _digest(secret: str) -> bytes:
@@ -307,16 +316,20 @@ def _digest(secret: str) -> bytes:
 
 def _find(by: str, value) -> dict | None:
     """A page's row by its link or by its slug. Asked at most once in FRESH_S, however many are watching."""
-    now, entry = time.monotonic(), _states.get((by, value))
+    now = time.monotonic()
+    with _lock:
+        entry, changes = _states.get((by, value)), _changes
     if entry and now - entry[0] < FRESH_S:
         return entry[1]
     where = {"link": "link = %s", "slug": "slug = %s AND public"}[by]
     with db.session() as conn:
         row = conn.execute(f"SELECT * FROM live_pages WHERE {where}", (value,)).fetchone()
-    _states[by, value] = (now, row)
-    _states.move_to_end((by, value))
-    while len(_states) > 1000:
-        _states.popitem(last=False)
+    with _lock:
+        if changes == _changes:
+            _states[by, value] = (now, row)
+            _states.move_to_end((by, value))
+            while len(_states) > 1000:
+                _states.popitem(last=False)
     return row
 
 
@@ -345,8 +358,19 @@ def _draw(row: dict, private: bool) -> bytes:
     """The stored page with what the site adds: the note on top, report_ux and, for the link, the bridge."""
     others = () if private else tuple(r["slug"] for r in public_rows())  # its "related reports" strip names them
     key = (row["slug"], row["version"], private, row["corrected_at"], others)
-    if key in _drawn:
-        return _drawn[key]
+    with _drawing:
+        with _lock:
+            page = _drawn.get(key)
+        if page is None:
+            page = _dress(row, private)
+            with _lock:
+                _drawn[key] = page
+                while len(_drawn) > 8:
+                    _drawn.popitem(last=False)
+    return page
+
+
+def _dress(row: dict, private: bool) -> bytes:
     with db.session() as conn:
         stored = conn.execute("SELECT page FROM live_versions WHERE slug = %s AND version = %s",
                               (row["slug"], row["version"])).fetchone()
@@ -365,10 +389,7 @@ def _draw(row: dict, private: bool) -> bytes:
         html = reports.with_ux(html[:end] + f"<script>{BRIDGE}</script>\n" + html[end:])
     else:
         html = reports.dressed(row["slug"], html)
-    _drawn[key] = gzip.compress(html.encode(), 5)
-    while len(_drawn) > 8:
-        _drawn.popitem(last=False)
-    return _drawn[key]
+    return gzip.compress(html.encode(), 5)
 
 
 def _send(request: Request, gzipped: bytes, headers: dict) -> Response:
@@ -408,11 +429,17 @@ def linked_page(secret: str, request: Request) -> Response:
 
 
 def public_page(slug: str, request: Request) -> Response | None:
-    """A sent page that was made public, for /reports/<slug>."""
-    if not os.environ.get("DATABASE_URL"):
+    """A sent page that was made public, for /reports/<slug>. None if there is none, or the database is away."""
+    global _away_until
+    if not os.environ.get("DATABASE_URL") or time.monotonic() < _away_until:
         return None
-    row = _find("slug", slug)
-    return row and _send(request, _draw(row, private=False), {"Cache-Control": "no-cache"})
+    try:
+        row = _find("slug", slug)
+        return row and _send(request, _draw(row, private=False), {"Cache-Control": "no-cache"})
+    except (psycopg.Error, OSError) as exc:
+        print(f"Public live page could not be read: {type(exc).__name__}", flush=True)
+        _away_until = time.monotonic() + AWAY_S  # don't let every visitor wait for it
+        return None
 
 
 def public_rows() -> list[dict]:
@@ -421,16 +448,21 @@ def public_rows() -> list[dict]:
     good_for = FRESH_S
     if not os.environ.get("DATABASE_URL"):
         return []
-    if _rows and time.monotonic() < _rows[0]:
-        return _rows[1]
+    with _lock:
+        known, changes = _rows, _changes
+    if known and time.monotonic() < known[0]:
+        return known[1]
     try:
         with db.session() as conn:
             found = conn.execute("SELECT slug, info FROM live_pages WHERE public").fetchall()
     except Exception as exc:
         print(f"Public live pages could not be listed: {type(exc).__name__}", flush=True)
         found, good_for = [], 60  # don't let every visitor wait for a database that is away
-    _rows = (time.monotonic() + good_for, [{"slug": r["slug"], **r["info"]} for r in found])
-    return _rows[1]
+    rows = [{"slug": r["slug"], **r["info"]} for r in found]
+    with _lock:
+        if changes == _changes:
+            _rows = (time.monotonic() + good_for, rows)
+    return rows
 
 
 reports.more_rows = public_rows
