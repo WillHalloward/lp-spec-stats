@@ -113,3 +113,20 @@ def test_second_upload_of_a_linked_raid_is_not_a_gap_fill(conn, client):
     add_report(conn, "A", START * 1000, pulls(3), raid_id="1")
     add_report(conn, "B", START * 1000 + 600_000, pulls(3), title="Piian heroic")
     assert client.get("/api/events").json()["wcl_gap_fill_count"] == 0
+
+
+def test_a_zero_byte_is_a_bad_request_everywhere(conn, client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "right")
+    add_event(conn)
+    add_report(conn, "madeup", START * 1000, pulls(60), raid_id="1")
+    for url in ("/api/character-progression?names=Ann%00", "/api/character-progression?names=Ann,%00",
+                "/api/boss-attempts?encounterID=3492&difficulty=%00", "/api/events?%00=1", "/reports/%00", "/reports/a%00b",
+                "/live/%00", "/live/%00/status", "/live/%00/page", "/api/live/%00", "/reports/_ux/%00", "/%00", "/assets/%00.js"):
+        r = client.get(url)
+        assert (r.status_code, r.text) == (400, "Bad request"), url
+    auth = {"Authorization": "Bearer right"}
+    for url in ("/api/admin/events/%00", "/api/admin/wcl-reports/%00"):
+        assert client.post(url, json={}, headers=auth).status_code == client.delete(url, headers=auth).status_code == 400
+    for url, body in (("events/1", {"notes": "\0"}), ("events/1", {"wcl_codes": ["a", "\0"]}), ("wcl-reports/a", {"forced_raid_id": "\0"})):
+        assert client.post(f"/api/admin/{url}", json=body, headers=auth).status_code == 422
+    assert client.get("/api/character-progression?names=%2500,Åsa").json() == {"kills": []}  # an odd name is still a name

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 import db
 import raiders
@@ -48,7 +48,16 @@ def may_see_raiders(authorization: str | None = Header(None)) -> None:
     _require_token(authorization)
 
 
-class EventOverrideBody(BaseModel):
+class _Body(BaseModel):
+    @field_validator("*")
+    @classmethod
+    def no_zero_bytes(cls, value):
+        if any("\0" in v for v in (value if isinstance(value, list) else [value]) if isinstance(v, str)):
+            raise ValueError("Text can't hold a zero byte")
+        return value
+
+
+class EventOverrideBody(_Body):
     difficulty: str | None = None
     series_suffix: str | None = None
     excluded: bool = False
@@ -56,7 +65,7 @@ class EventOverrideBody(BaseModel):
     notes: str | None = None
 
 
-class WclOverrideBody(BaseModel):
+class WclOverrideBody(_Body):
     excluded: bool = False
     forced_raid_id: str | None = None
     notes: str | None = None

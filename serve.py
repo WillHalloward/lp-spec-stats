@@ -16,6 +16,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import unquote_to_bytes
 
 import psycopg
 from fastapi import FastAPI, Request
@@ -34,6 +35,23 @@ import wcl_synthesis
 
 
 app = FastAPI()
+
+
+class _NoZeroBytes:
+    """Answers 400 to an address with a zero byte in it: Postgres and the file system
+    take none, so no name, id or path that has one can exist."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and ("\0" in scope["path"] or b"\0" in unquote_to_bytes(scope["query_string"])):
+            await PlainTextResponse("Bad request", status_code=400)(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
+app.add_middleware(_NoZeroBytes)
 # The events payload is ~1.5 MB of JSON and compresses to about a tenth of that.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.include_router(admin.router, prefix="/api/admin")
