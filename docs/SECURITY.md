@@ -10,6 +10,8 @@ a line here wrong, change the line in the same commit.
   harm here than an hour of downtime.
 - **People who didn't ask to be on the site.** A raw combat log names everyone who was
   near the player, not only the raid.
+- **User ids** from raid-helper. They stay in the database; public replies number the
+  people instead (`_number_people` in `serve.py`).
 - **The raider pages** (`raiders.py`), which gather one person's mistakes over time.
 - **Pages from a raid that isn't over**, until the raid leader makes them public.
 - **The keys:** `DATABASE_URL`, `ADMIN_TOKEN`, `LIVE_KEY`, and the raid-helper, Warcraft

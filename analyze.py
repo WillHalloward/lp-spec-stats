@@ -156,7 +156,7 @@ def build_leader_name_map(events: list[dict]) -> dict[str, str]:
     out = {}
     for lid, c in counter.items():
         best = c.most_common(1)[0][0]
-        out[lid] = normalize_leader_name(best) or best or lid
+        out[lid] = normalize_leader_name(best) or best or "?"
     return out
 
 

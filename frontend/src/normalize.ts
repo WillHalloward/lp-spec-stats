@@ -257,7 +257,7 @@ function buildLeaderNameMap(events: RawEvent[]): Map<string, string> {
     for (const [name, n] of counter) {
       if (n > bestN) { best = name; bestN = n; }
     }
-    out.set(lid, normalizeLeaderName(best) || best || lid);
+    out.set(lid, normalizeLeaderName(best) || best || "?");
   }
   return out;
 }

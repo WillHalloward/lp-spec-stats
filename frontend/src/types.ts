@@ -2,6 +2,7 @@
 export interface RawEvent {
   raidid: string | number;
   unixtime: number;
+  /** A number for this person, only good within one reply; the same person has the same one in `userid`. */
   leaderid: string;
   leadername: string;
   title?: string;
@@ -19,6 +20,7 @@ export interface RawEvent {
 }
 
 export interface RawSignup {
+  /** Which signups are the same person's: a number, not an id. See `leaderid`. */
   userid: string;
   name: string;
   class: string;

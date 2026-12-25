@@ -4,6 +4,7 @@ import json
 
 import db
 import reports
+import wcl_synthesis
 
 START = 1_790_000_000
 
@@ -169,3 +170,29 @@ def test_admin_login_forgets_the_oldest_addresses(client, monkeypatch):
     monkeypatch.setattr(admin, "_wrong", admin.OrderedDict((str(i), {b"x": 0.0}) for i in range(10_000)))
     client.get("/api/admin/events", headers={"Authorization": "Bearer wrong", "X-Real-IP": "10.0.0.1"})
     assert len(admin._wrong) == 10_000 and "10.0.0.1" in admin._wrong and "0" not in admin._wrong
+
+
+def test_user_ids_stay_in_the_database(conn, client):
+    """Made-up ids in every place an id can be. No public reply may hold one, and the same person stays one person."""
+    ann, bo, lead, guid = "900000000000000001", "900000000000000002", "900000000000000003", 8123456780
+    signup = lambda who, name: {"userid": who, "name": name, "class": "Mage", "role": "Ranged", "status": "primary"}
+    add_event(conn, "1", leaderid=lead, signups=[signup(ann, "Ann"), signup(bo, "Bo"), {"name": "Noid", "class": "Mage"}])
+    add_event(conn, "2", leaderid=ann, leadername="", unixtime=START + 86_400, signups=[signup(ann, "Annalt"), signup(int(bo), "Bo")])
+    roster = [{"id": i, "guid": guid + i, "name": f"P{i}", "subType": "Mage"} for i in range(10)]
+    # 60 pulls is one linked raid; the other report has no event and becomes one.
+    add_report(conn, "linked", START * 1000, pulls(60), roster=roster, raid_id="1")
+    add_report(conn, "orphan", (START + 7 * 86_400) * 1000, pulls(60), roster=roster, title="Piian heroic")
+    conn.commit()
+
+    first, second, orphan = client.get("/api/events").json()["events"]
+    assert orphan["_wcl_code"] == "orphan" and len({s["userid"] for s in orphan["signups"]}) == 10
+    ids = [s.get("userid") for s in first["signups"]]
+    assert ids == [s for s in ids if s is None or s.isdigit()] and ids[2] is None and ids[0] != ids[1]
+    assert [s["userid"] for s in second["signups"]] == ids[:2] and second["leaderid"] == ids[0]
+
+    known = [ann, bo, lead, str(guid)[:9], *(lid for _, _, lid in wcl_synthesis.LEADER_PATTERNS)]
+    for url in ("/api/events", "/api/bosses", "/api/event-kills", "/api/boss-attempts?encounterID=3492&difficulty=Heroic",
+                "/api/character-progression?names=P1", "/api/reports", "/reports", "/legacy", "/admin", "/health", "/openapi.json"):
+        r = client.get(url)
+        assert r.status_code == 200 and not [i for i in known if i in r.text], url
+    assert conn.execute("SELECT data->'signups'->0->>'userid' AS id FROM events WHERE raid_id = '1'").fetchone()["id"] == ann

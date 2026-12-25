@@ -154,6 +154,17 @@ def _slim_signup(s: dict) -> dict:
     return out
 
 
+def _number_people(events: list[dict]) -> None:
+    """Replace every user id with a number: 1 for the first person in the list, 2 for the next.
+    The dashboard only needs to see which signups are the same person's; the ids stay in the
+    database. The numbers mean nothing outside this one reply."""
+    numbers: dict[str, str] = {}
+    for ev in events:
+        for holder, field in [(ev, "leaderid"), *((s, "userid") for s in ev["signups"])]:
+            if holder.get(field) is not None:
+                holder[field] = numbers.setdefault(str(holder[field]), str(len(numbers) + 1))
+
+
 def _slim_event(ev: dict) -> dict:
     """Project a synthesized gap-fill event. Stored events are projected in SQL
     instead (db.load_slim_events) so the full payloads never reach Python."""
@@ -235,6 +246,7 @@ def _build_events(conn: psycopg.Connection) -> dict:
     # synthesized in Python and still need trimming.
     merged = events + [_slim_event(e) for e in gap_fills]
     merged.sort(key=lambda e: e.get("unixtime", 0))
+    _number_people(merged)
 
     return {
         "events": merged,

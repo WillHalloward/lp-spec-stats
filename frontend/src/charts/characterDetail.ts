@@ -7,7 +7,7 @@ import { CLASS_COLORS, DIFFICULTY_COLORS, THEME } from "../theme";
 import { plotStyle, weekAxis } from "./_plotStyle";
 import { fetchCharacterProgression } from "../api";
 
-/** Given a character name, find all characters that share the same Discord userid. */
+/** Given a character name, find all characters that belong to the same person. */
 export function findAltsByCharacter(charName: string, allEvents: Event[]): string[] {
   const target = stripRealm(charName).toLowerCase();
   let uid: string | null = null;
