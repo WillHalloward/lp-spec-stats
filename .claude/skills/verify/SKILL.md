@@ -14,11 +14,11 @@ steps below make their own database and throw it away.
 
 ```bash
 git fetch origin && git status -s && git log --oneline origin/master..HEAD && git diff --stat origin/master...HEAD
-uv run --frozen python -X utf8 -m pytest -q
+uv run --frozen --with 'playwright==1.57.0' python -X utf8 -m pytest -q
 ```
 
 `git status` must list nothing: step 4 only sees commits. If `origin/master` has
-moved on, merge it first. `uv run` makes this checkout's own `.venv` the first time.
+moved on, merge it first. No test may be skipped: those of the admin page need Chrome. `uv run` makes this checkout's own `.venv` the first time.
 
 ## 2. Build the frontend
 
@@ -115,6 +115,8 @@ ANSWERS = [  # path, status, text that must be in the answer
     ("/live/not-a-link", 404, "doesn't work"),
     ("/api/character-progression", 200, '{"kills":[]}'),
     ("/api/character-progression?names=%3Cscript%3E,,%27%22", 200, '"kills": []'),
+    ("/api/character-progression?names=%00", 400, ""),
+    ("/reports/%00", 400, ""),
     ("/api/boss-attempts", 422, ""),
     ("/api/boss-attempts?encounterID=x&difficulty=Mythic", 422, ""),
     ("/api/boss-attempts?encounterID=1&difficulty=nonsense", 200, '"attempts": []'),
@@ -171,8 +173,8 @@ try:
                 look(browser, slug, f"/reports/{slug}", "Low Pressure", width)
             look(browser, "live", link, "Not final", width, in_frame)
             look(browser, "admin-no-login", "/admin", "Enter the admin token", width)
+            look(browser, "admin", "/admin", "Heroic run", width, log_in)
             look(browser, "raider", "/admin", "all raiders", width, open_raider)
-        look(browser, "admin", "/admin", "Heroic run", 1920, log_in)  # its event list isn't made for a phone
         browser.close()
 
         ask(night + "/link", 200, method="DELETE", key=LIVE)
