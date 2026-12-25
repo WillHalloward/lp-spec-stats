@@ -96,6 +96,20 @@
     .toast.ok { border-color: rgba(16,185,129,0.5); }
     .toast.err { border-color: rgba(239,68,68,0.5); color: var(--danger); }
     a { color: var(--gold); }
+    /* A phone: date and Edit on the first line, the whole title under them, then the rest with its label. */
+    @media (max-width: 760px) {
+      .wrap { padding: 20px 12px 60px; }
+      .toolbar input[type="text"] { min-width: 0; }
+      .row.head { display: none; }
+      .row.events, .row.wcl { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+      .row > * { min-width: 0; overflow-wrap: anywhere; }
+      .row > :first-child { order: -3; flex: 1; }
+      .row > :nth-last-child(1 of :not(.edit-panel)) { order: -2; }
+      .row > .title-cell { order: -1; flex: 0 0 100%; white-space: normal; overflow: visible; }
+      .row > [data-label]::before { content: attr(data-label) " "; color: var(--text-muted); font-size: 11px; }
+      .edit-panel { flex: 0 0 100%; grid-template-columns: minmax(0, 1fr); }
+      .edit-panel input, .edit-panel select { min-width: 0; }
+    }
   </style>
 </head>
 <body>
@@ -215,9 +229,9 @@
       <div class="${classes.join(" ")}" data-event="${esc(r.raid_id)}">
         <div class="mono">${fmtDate(r.unixtime)}</div>
         <div class="title-cell" title="${esc(r.title || "")}">${esc(r.title || "(no title)")}</div>
-        <div>${esc(r.leader_name || "?")}</div>
-        <div>${diff}</div>
-        <div>${excl}</div>
+        <div data-label="Leader">${esc(r.leader_name || "?")}</div>
+        <div data-label="Difficulty">${diff}</div>
+        <div data-label="Excluded">${excl}</div>
         <div style="text-align:right">
           <button class="btn" data-act="edit" data-event="${esc(r.raid_id)}">Edit</button>
         </div>
@@ -304,9 +318,9 @@
         <div class="mono">${fmtDateMs(r.start_time_ms)}</div>
         <div class="mono"><a href="https://www.warcraftlogs.com/reports/${esc(r.code)}" target="_blank" rel="noopener">${esc(r.code)}</a></div>
         <div class="title-cell" title="${esc(r.title || "")}">${esc(r.title || "(no title)")}</div>
-        <div>${esc(r.owner_name || "?")}</div>
-        <div>${linked}</div>
-        <div>${excl}</div>
+        <div data-label="Owner">${esc(r.owner_name || "?")}</div>
+        <div data-label="Linked raid_id">${linked}</div>
+        <div data-label="Excluded">${excl}</div>
         <div style="text-align:right">
           <button class="btn" data-act="edit-report" data-report="${esc(r.code)}">Edit</button>
         </div>
