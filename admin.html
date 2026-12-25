@@ -116,6 +116,11 @@
       renderAuth();
       throw new Error("Auth failed");
     }
+    if (res.status === 429) {
+      const wait = (await res.json()).detail;
+      renderAuth(wait);
+      throw new Error(wait);
+    }
     if (!res.ok) {
       const text = await res.text();
       throw new Error(`API ${res.status}: ${text}`);
@@ -134,11 +139,11 @@
     setTimeout(() => el.remove(), 2500);
   }
 
-  function renderAuth() {
+  function renderAuth(message = "Enter the admin token to continue.") {
     document.getElementById("app").innerHTML = `
       <div class="auth-prompt">
         <h2>lp-spec-stats admin</h2>
-        <p class="sub">Enter the admin token to continue.</p>
+        <p class="sub">${esc(message)}</p>
         <input type="password" id="token-input" placeholder="ADMIN_TOKEN" autofocus>
         <button class="btn primary" id="auth-btn" style="width:100%">Sign in</button>
       </div>

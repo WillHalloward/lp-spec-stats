@@ -22,7 +22,7 @@ a line here wrong, change the line in the same commit.
 | Anyone | The dashboard, `/reports`, `/legacy`, `/health`, the read-only `/api/*` routes, and this repo with its whole history. `/admin` itself is only an empty login page. |
 | Someone with a private live link | That one page and its newer versions, read only. |
 | The raid leader's PC, with `LIVE_KEY` | `/api/live/*`: store, show, hide and restore live pages. Not the admin routes, and not a report that is a file in `reports/`. |
-| An admin, with `ADMIN_TOKEN` | `/api/admin/*`: the overrides and the raider pages. Every one of these routes checks the token before it looks anything up. |
+| An admin, with `ADMIN_TOKEN` | `/api/admin/*`: the overrides and the raider pages. Every one of these routes checks the token before it looks anything up, and an address with too many wrong ones has to wait a few minutes. |
 | Someone who can push to `master` | Everything: the code runs with all the keys. |
 
 Without `ADMIN_TOKEN` or `LIVE_KEY` on the server, the routes that need it are closed.

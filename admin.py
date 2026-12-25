@@ -16,36 +16,62 @@ Endpoints (all under /api/admin):
   GET    /raiders/page?name=       One raider's page, as HTML
 """
 
+import hashlib
 import hmac
 import os
+import threading
+import time
+from collections import OrderedDict
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, field_validator
 
 import db
 import raiders
+from live_pages import visitor
 
 
 router = APIRouter()
 
 
-def _require_token(authorization: str | None) -> None:
+TRIES, TRIES_S = 10, 5 * 60  # different wrong tokens from one address before it has to wait, at most this long
+_wrong: OrderedDict[str, dict[bytes, float]] = OrderedDict()  # address -> hash of a wrong token -> when
+_lock = threading.Lock()
+
+
+def _require_token(request: Request) -> None:
     expected = os.environ.get("ADMIN_TOKEN")
     if not expected:
         raise HTTPException(status_code=503, detail="ADMIN_TOKEN not configured on server")
+    authorization = request.headers.get("authorization")
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer token")
-    given = authorization.removeprefix("Bearer ").strip()
-    if not hmac.compare_digest(given.encode(), expected.encode()):
-        raise HTTPException(status_code=403, detail="Invalid token")
+    given = authorization.removeprefix("Bearer ").strip().encode()
+    who, now = visitor(request), time.monotonic()
+    with _lock:
+        wrong = {token: at for token, at in _wrong.get(who, {}).items() if now - at < TRIES_S}
+        if len(wrong) >= TRIES:
+            # Tries made while waiting don't count, so the wait never gets longer.
+            wait = int(TRIES_S - (now - min(wrong.values()))) + 1
+            raise HTTPException(status_code=429, detail=f"Too many wrong tokens. Try again in {wait} seconds",
+                                headers={"Retry-After": str(wait)})
+        if hmac.compare_digest(given, expected.encode()):
+            _wrong.pop(who, None)
+            return
+        # The same wrong token again is one try: the page sends it with every request.
+        _wrong[who] = {hashlib.sha256(given).digest(): now, **wrong}
+        _wrong.move_to_end(who)
+        while len(_wrong) > 10_000:
+            _wrong.popitem(last=False)
+    raise HTTPException(status_code=403, detail="Invalid token")
 
 
-def may_see_raiders(authorization: str | None = Header(None)) -> None:
+def may_see_raiders(request: Request) -> None:
     """The one place that decides who may see the raider pages: for now, the admin.
     It runs before anything is looked up, so a refusal never tells whether a name exists."""
-    _require_token(authorization)
+    _require_token(request)
 
 
 class _Body(BaseModel):
@@ -72,8 +98,8 @@ class WclOverrideBody(_Body):
 
 
 @router.get("/events")
-def list_events(authorization: str | None = Header(None)) -> JSONResponse:
-    _require_token(authorization)
+def list_events(request: Request) -> JSONResponse:
+    _require_token(request)
     with db.session() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -92,9 +118,9 @@ def list_events(authorization: str | None = Header(None)) -> JSONResponse:
 
 @router.post("/events/{raid_id}")
 def upsert_event(
-    raid_id: str, body: EventOverrideBody, authorization: str | None = Header(None)
+    raid_id: str, body: EventOverrideBody, request: Request
 ) -> JSONResponse:
-    _require_token(authorization)
+    _require_token(request)
     with db.session() as conn:
         db.upsert_event_override(
             conn,
@@ -109,16 +135,16 @@ def upsert_event(
 
 
 @router.delete("/events/{raid_id}")
-def delete_event(raid_id: str, authorization: str | None = Header(None)) -> JSONResponse:
-    _require_token(authorization)
+def delete_event(raid_id: str, request: Request) -> JSONResponse:
+    _require_token(request)
     with db.session() as conn:
         db.delete_event_override(conn, raid_id)
     return JSONResponse({"ok": True})
 
 
 @router.get("/wcl-reports")
-def list_wcl_reports(authorization: str | None = Header(None)) -> JSONResponse:
-    _require_token(authorization)
+def list_wcl_reports(request: Request) -> JSONResponse:
+    _require_token(request)
     with db.session() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -138,8 +164,8 @@ def list_wcl_reports(authorization: str | None = Header(None)) -> JSONResponse:
 
 
 @router.post("/wcl-reports/{code}")
-def upsert_wcl(code: str, body: WclOverrideBody, authorization: str | None = Header(None)) -> JSONResponse:
-    _require_token(authorization)
+def upsert_wcl(code: str, body: WclOverrideBody, request: Request) -> JSONResponse:
+    _require_token(request)
     with db.session() as conn:
         db.upsert_wcl_override(
             conn,
@@ -152,8 +178,8 @@ def upsert_wcl(code: str, body: WclOverrideBody, authorization: str | None = Hea
 
 
 @router.delete("/wcl-reports/{code}")
-def delete_wcl(code: str, authorization: str | None = Header(None)) -> JSONResponse:
-    _require_token(authorization)
+def delete_wcl(code: str, request: Request) -> JSONResponse:
+    _require_token(request)
     with db.session() as conn:
         db.delete_wcl_override(conn, code)
     return JSONResponse({"ok": True})

@@ -65,7 +65,8 @@ BRIDGE = (Path(__file__).parent / "report_ux" / "live-page.js").read_text(encodi
 _wrong: OrderedDict[str, list[float]] = OrderedDict()
 
 
-def _who(request: Request) -> str:
+def visitor(request: Request) -> str:
+    """The visitor's own address. Railway's proxy writes it in X-Real-IP, over anything the visitor sent there."""
     return request.headers.get("x-real-ip") or (request.client.host if request.client else "?")
 
 
@@ -74,7 +75,7 @@ def _allow(request: Request) -> None:
     key = os.environ.get("LIVE_KEY", "")
     if len(key) < KEY_LENGTH:
         raise HTTPException(503, "LIVE_KEY is not set on the server, or is too short")
-    who, now = _who(request), time.monotonic()
+    who, now = visitor(request), time.monotonic()
     wrong = [t for t in _wrong.get(who, []) if now - t < TRIES_S]
     if len(wrong) >= TRIES:
         raise HTTPException(429, "Too many wrong keys. Wait a quarter of an hour")

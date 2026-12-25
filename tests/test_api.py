@@ -130,3 +130,42 @@ def test_a_zero_byte_is_a_bad_request_everywhere(conn, client, monkeypatch):
     for url, body in (("events/1", {"notes": "\0"}), ("events/1", {"wcl_codes": ["a", "\0"]}), ("wcl-reports/a", {"forced_raid_id": "\0"})):
         assert client.post(f"/api/admin/{url}", json=body, headers=auth).status_code == 422
     assert client.get("/api/character-progression?names=%2500,Åsa").json() == {"kills": []}  # an odd name is still a name
+
+
+def test_admin_login_waits_after_too_many_wrong_tokens(client, monkeypatch):
+    import admin
+
+    monkeypatch.setenv("ADMIN_TOKEN", "right")
+    now = [1000.0]
+    monkeypatch.setattr(admin.time, "monotonic", lambda: now[0])
+
+    def login(token, address="10.0.0.1"):
+        return client.get("/api/admin/events", headers={"Authorization": f"Bearer {token}", "X-Real-IP": address}).status_code
+
+    assert {login("old") for _ in range(50)} == {403}  # one token, however often the page sends it, is one try
+    for i in range(admin.TRIES - 2):
+        assert login(f"wrong {i}") == 403
+    assert login("right") == 200  # and the count starts again
+    for i in range(admin.TRIES):
+        now[0] += 1
+        assert login(f"wrong {i}") == 403
+    assert login("right") == login("another") == 429
+    assert login("right", "10.0.0.2") == 200  # only that address waits
+    r = client.get("/api/admin/raiders", headers={"Authorization": "Bearer right", "X-Real-IP": "10.0.0.1"})
+    assert r.status_code == 429 and int(r.headers["retry-after"]) <= admin.TRIES_S
+
+    # Tries made while it waits don't make the wait longer.
+    for _ in range(admin.TRIES_S - admin.TRIES):
+        now[0] += 1
+        assert login("one more") == 429
+    now[0] += 1
+    assert login("right") == 200
+
+
+def test_admin_login_forgets_the_oldest_addresses(client, monkeypatch):
+    import admin
+
+    monkeypatch.setenv("ADMIN_TOKEN", "right")
+    monkeypatch.setattr(admin, "_wrong", admin.OrderedDict((str(i), {b"x": 0.0}) for i in range(10_000)))
+    client.get("/api/admin/events", headers={"Authorization": "Bearer wrong", "X-Real-IP": "10.0.0.1"})
+    assert len(admin._wrong) == 10_000 and "10.0.0.1" in admin._wrong and "0" not in admin._wrong
