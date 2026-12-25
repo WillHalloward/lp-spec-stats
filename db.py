@@ -91,9 +91,11 @@ CREATE TABLE IF NOT EXISTS live_versions (
     version  BIGINT NOT NULL,
     final    BOOLEAN NOT NULL,
     page     BYTEA NOT NULL,                   -- the HTML, gzipped
+    info     JSONB,                            -- the page's index row for this version
     sent_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (slug, version)
 );
+ALTER TABLE live_versions ADD COLUMN IF NOT EXISTS info JSONB;
 """
 
 

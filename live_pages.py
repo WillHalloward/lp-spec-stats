@@ -9,6 +9,7 @@ it. One call makes it public at /reports/<slug>, another takes it back.
   DELETE /api/live/<slug>/link       no link at all
   POST   /api/live/<slug>/public     {"public": true | false}
   GET    /api/live/<slug>            its state and the versions kept
+  DELETE /api/live/<slug>            remove the page and all its kept versions
   POST   /api/live/<slug>/restore    {"version": n}: an earlier version, as the newest
   GET    /live/<secret>              the page for who has the link, renewing itself
 
@@ -51,7 +52,6 @@ MAX_PAGE = 4 << 20  # bytes unpacked; a night is about 300 KB
 KEPT, KEPT_FINAL = 200, 20  # versions of one page, while the raid goes on and once it is final
 MAX_PAGES = 500
 KEY_LENGTH = 32
-TRIES, TRIES_S = 10, 15 * 60  # wrong keys from one address before it has to wait
 FRESH_S = 1.0  # how long the state of a page is served from memory
 
 api = APIRouter(prefix="/api/live")
@@ -61,8 +61,6 @@ BRIDGE = (Path(__file__).parent / "report_ux" / "live-page.js").read_text(encodi
 
 
 # ---- the key ----
-
-_wrong: OrderedDict[str, list[float]] = OrderedDict()
 
 
 def visitor(request: Request) -> str:
@@ -75,18 +73,9 @@ def _allow(request: Request) -> None:
     key = os.environ.get("LIVE_KEY", "")
     if len(key) < KEY_LENGTH:
         raise HTTPException(503, "LIVE_KEY is not set on the server, or is too short")
-    who, now = visitor(request), time.monotonic()
-    wrong = [t for t in _wrong.get(who, []) if now - t < TRIES_S]
-    if len(wrong) >= TRIES:
-        raise HTTPException(429, "Too many wrong keys. Wait a quarter of an hour")
     given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
     if not hmac.compare_digest(given.encode(), key.encode()):
-        _wrong[who] = [*wrong, now]
-        _wrong.move_to_end(who)
-        while len(_wrong) > 10_000:
-            _wrong.popitem(last=False)
         raise HTTPException(401, "Wrong key")
-    _wrong.pop(who, None)
 
 
 async def _read(request: Request, limit: int) -> bytes:
@@ -175,8 +164,8 @@ def _store(conn, slug: str, version: int, final: bool, page: bytes, info: dict) 
         (slug, version, final, json.dumps(info)))
     if not cur.rowcount:
         return False
-    conn.execute("INSERT INTO live_versions (slug, version, final, page) VALUES (%s, %s, %s, %s)",
-                 (slug, version, final, page))
+    conn.execute("INSERT INTO live_versions (slug, version, final, page, info) VALUES (%s, %s, %s, %s, %s)",
+                 (slug, version, final, page, json.dumps(info)))
     conn.execute(
         """DELETE FROM live_versions WHERE slug = %s AND version NOT IN
              (SELECT version FROM live_versions WHERE slug = %s ORDER BY version DESC LIMIT %s)""",
@@ -226,6 +215,21 @@ def get(slug: str, request: Request) -> JSONResponse:
         kept = conn.execute("SELECT version, final, sent_at, LENGTH(page) AS bytes FROM live_versions"
                             " WHERE slug = %s ORDER BY version DESC", (slug,)).fetchall()
     return JSONResponse({**state, "versions": [{**v, "sent_at": v["sent_at"].isoformat()} for v in kept]})
+
+
+@api.delete("/{slug}")
+def delete(slug: str, request: Request) -> JSONResponse:
+    _allow(request)
+    _slug(slug)
+    with db.session() as conn:
+        _row(conn, slug)
+        conn.execute("DELETE FROM live_pages WHERE slug = %s", (slug,))
+        conn.commit()
+    _forget()
+    with _lock:
+        for k in [k for k in _drawn if k[0] == slug]:
+            _drawn.pop(k, None)
+    return JSONResponse({"deleted": slug})
 
 
 @api.post("/{slug}/link")
@@ -283,7 +287,8 @@ async def restore(slug: str, request: Request) -> JSONResponse:
                                (slug, wanted)).fetchone() if type(wanted) is int else None
             if not old:
                 raise HTTPException(404, "That version is not kept")
-            _store(conn, slug, max(row["version"] + 1, int(time.time() * 1000)), old["final"], old["page"], row["info"])
+            info = old["info"] if old.get("info") is not None else row["info"]
+            _store(conn, slug, max(row["version"] + 1, int(time.time() * 1000)), old["final"], old["page"], info)
             conn.commit()
             state = _state(conn, slug)
         _forget()
@@ -375,6 +380,9 @@ def _dress(row: dict, private: bool) -> bytes:
     with db.session() as conn:
         stored = conn.execute("SELECT page FROM live_versions WHERE slug = %s AND version = %s",
                               (row["slug"], row["version"])).fetchone()
+    if stored is None:
+        _forget()
+        raise HTTPException(404, "That version is no longer kept")
     html = gzip.decompress(stored["page"]).decode()
     note = ""
     if not row["final"]:

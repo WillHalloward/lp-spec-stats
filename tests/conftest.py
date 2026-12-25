@@ -44,6 +44,5 @@ def client(conn):
     serve._cache.clear()
     serve.live_pages._forget()
     serve.live_pages._drawn.clear()
-    serve.live_pages._wrong.clear()
     serve.admin._wrong.clear()
     return TestClient(serve.app)

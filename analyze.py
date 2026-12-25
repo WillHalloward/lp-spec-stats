@@ -849,8 +849,11 @@ ICON_AWARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 
 def render_html_string(events: list[Event]) -> str:
-    first_event = datetime.fromtimestamp(events[0].unixtime, timezone.utc).strftime("%b %d, %Y")
-    last_event = datetime.fromtimestamp(events[-1].unixtime, timezone.utc).strftime("%b %d, %Y")
+    if events:
+        first_event = datetime.fromtimestamp(events[0].unixtime, timezone.utc).strftime("%b %d, %Y")
+        last_event = datetime.fromtimestamp(events[-1].unixtime, timezone.utc).strftime("%b %d, %Y")
+    else:
+        first_event = last_event = "—"
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     total_signups = sum(1 for _ in attending_signups(events))
     unique_players = len(

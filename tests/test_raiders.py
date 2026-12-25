@@ -82,3 +82,15 @@ def test_the_published_pages_can_be_read():
     raiders._kept = None
     assert {s.boss for s, _ in raiders.nights()} == {s.boss for s in raiders.SOURCES}
     assert all(set(s.measures) <= set(p) for s, n in raiders.nights() for p in n["players"].values())
+
+
+def test_public_live_rows_without_disk_file_do_not_crash_raiders(pages, client, monkeypatch):
+    """A public live page in Postgres matches a Source slug pattern but has no file in reports/."""
+    monkeypatch.setattr(
+        reports,
+        "more_rows",
+        lambda: [{"slug": "sszorak-mythic-live-2026-12-20", "title": "Live Sszorak", "date": "2026-12-20"}],
+    )
+    raiders._kept = None
+    r = client.get("/api/admin/raiders", headers=RIGHT)
+    assert r.status_code == 200 and "Testadin" in r.text

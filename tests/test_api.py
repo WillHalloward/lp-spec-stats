@@ -172,6 +172,11 @@ def test_admin_login_forgets_the_oldest_addresses(client, monkeypatch):
     assert len(admin._wrong) == 10_000 and "10.0.0.1" in admin._wrong and "0" not in admin._wrong
 
 
+def test_legacy_handles_empty_database(conn, client):
+    r = client.get("/legacy")
+    assert r.status_code == 200 and "Low Pressure" in r.text
+
+
 def test_user_ids_stay_in_the_database(conn, client):
     """Made-up ids in every place an id can be. No public reply may hold one, and the same person stays one person."""
     ann, bo, lead, guid = "900000000000000001", "900000000000000002", "900000000000000003", 8123456780

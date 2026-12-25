@@ -36,9 +36,9 @@ def link(site):
     return site.post(URL + "/link").json()["path"]
 
 
-def test_only_the_right_key_and_not_too_many_tries(client, monkeypatch):
-    calls = [("PUT", URL), ("GET", URL), ("POST", URL + "/link"), ("DELETE", URL + "/link"), ("POST", URL + "/public"),
-             ("POST", URL + "/restore")]
+def test_only_the_right_key(client, monkeypatch):
+    calls = [("PUT", URL), ("GET", URL), ("DELETE", URL), ("POST", URL + "/link"), ("DELETE", URL + "/link"),
+             ("POST", URL + "/public"), ("POST", URL + "/restore")]
     for key in (None, "short"):  # nothing set, or too weak: closed
         monkeypatch.setenv("LIVE_KEY", key) if key else None
         assert {client.request(*c, headers={"Authorization": f"Bearer {key or ''}"}).status_code for c in calls} == {503}
@@ -46,10 +46,10 @@ def test_only_the_right_key_and_not_too_many_tries(client, monkeypatch):
     monkeypatch.setenv("ADMIN_TOKEN", "a" * 40)
     assert {client.request(*c, headers={"Authorization": "Bearer " + "a" * 40}).status_code for c in calls} == {401}
     assert client.get("/api/admin/events", headers=AUTH).status_code == 403  # nor is this one the admin's
-    for _ in range(live_pages.TRIES - len(calls)):
-        client.get(URL, headers={"Authorization": "Bearer \u00e5".encode("latin-1")})
-    assert client.get(URL, headers=AUTH).status_code == 429
-    assert client.get(URL, headers={**AUTH, "X-Real-IP": "10.0.0.9"}).status_code == 404  # only that address waits
+    # Repeated wrong keys never lock out the real 256-bit LIVE_KEY on raid night.
+    for _ in range(15):
+        assert client.get(URL, headers={"Authorization": "Bearer \u00e5".encode("latin-1")}).status_code == 401
+    assert client.get(URL, headers=AUTH).status_code == 404
 
 
 def test_private_until_told_otherwise(site):
@@ -104,7 +104,7 @@ def test_the_newest_wins_and_the_older_ones_stay(site, monkeypatch):
     assert site.put(URL, content=body(30, "again")).json()["stored"] is False
     assert "thirty" in path_of() and site.get(path + "/status").json()["pulls"] == 5
     assert site.post(URL + "/restore", json={"version": 10}).status_code == 200
-    assert "ten" in path_of()
+    assert "ten" in path_of() and site.get(path + "/status").json()["pulls"] == 3
     assert site.post(URL + "/restore", json={"version": 11}).status_code == 404
     newest = site.get(URL).json()["version"]
     site.put(URL, content=body(newest + 1, "after", final=True))
@@ -113,6 +113,28 @@ def test_the_newest_wins_and_the_older_ones_stay(site, monkeypatch):
     for n in range(2, 5):
         site.put(URL, content=body(newest + n))
     assert len(site.get(URL).json()["versions"]) == 3
+
+
+def test_delete_live_page_and_missing_version_guard(site, conn):
+    site.put(URL, content=body(1, "gone-soon"))
+    path = link(site)
+    site.post(URL + "/public", json={"public": True})
+    assert site.get("/reports/test-night").status_code == 200
+
+    # If the version row is pruned out from under live_pages, serving returns 404 instead of 500.
+    live_pages._drawn.clear()
+    conn.execute("DELETE FROM live_versions WHERE slug = %s", ("test-night",))
+    conn.commit()
+    assert site.get(path + "/page").status_code == 404
+    assert site.get("/reports/test-night").status_code == 404
+
+    # DELETE /api/live/{slug} removes the page cleanly and rejects static slugs or missing pages.
+    assert site.delete(URL).json() == {"deleted": "test-night"}
+    assert site.get(URL).status_code == 404
+    assert site.get(path).status_code == 404
+    assert site.get("/reports/test-night").status_code == 404
+    assert site.delete(URL).status_code == 404
+    assert site.delete(f"/api/live/{reports.load_index()[0]['slug']}").status_code == 409
 
 
 def test_a_change_to_a_finished_public_page_says_so(site):

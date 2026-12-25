@@ -125,7 +125,12 @@ _kept: tuple[object, list] | None = None
 def nights() -> list[tuple[Source, dict]]:
     """Every (boss, night), oldest first. Read once, and again when a page changes."""
     global _kept
-    found = [(s, r, reports.report_file(r["slug"])) for s in SOURCES for r in reports.load_index() if re.fullmatch(s.slugs, r["slug"])]
+    found = [
+        (s, r, p)
+        for s in SOURCES
+        for r in reports.load_index()
+        if re.fullmatch(s.slugs, r["slug"]) and (p := reports.report_file(r["slug"])) is not None
+    ]
     key = tuple((r["slug"], p.stat().st_mtime_ns) for _, r, p in found)
     with _lock:
         if _kept and _kept[0] == key:

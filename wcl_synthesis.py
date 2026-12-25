@@ -68,7 +68,7 @@ CLASS_MAP: dict[str, str] = {
 # Season cutoff lives in normalize.ts on the frontend; we apply it here too for the SQL filter.
 # (Was 1742083200 for over a year — that's 2025-03-16, not 2026; the zone
 # allowlist masked the error. Keep the value and the date comment in sync!)
-SEASON_START_TS = 1773619200  # 2026-03-16 UTC
+SEASON_START_TS = 1787011200  # 2026-08-18 UTC (Midnight S2)
 
 # Zones we always treat as LP raid content, even when the attempt-volume
 # heuristic below wouldn't (re)discover them (e.g. thin early-season data).

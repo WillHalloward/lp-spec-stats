@@ -29,7 +29,7 @@ GUILD_ID = int(os.environ.get("WCL_GUILD_ID", "819778"))
 # Same list as enrich_wcl_leaders.py — the raid leaders whose personal feeds
 # pick up logs that aren't tagged with the guild.
 LEADER_CHARACTERS: list[tuple[str, str, str]] = [
-    ("Piian", "silvermoon", "EU"),
+    ("Piiaan", "silvermoon", "EU"),
     ("Ragz", "arathor", "EU"),
     ("Gryphandrus", "arathor", "EU"),
     ("Mêlódý", "frostwolf", "EU"),

@@ -48,20 +48,45 @@ function ask(frame, message, answer) {
 async function renew(version) {
   loading = true;
   const old = box.querySelector('iframe'), next = document.createElement('iframe');
-  const before = old && await ask(old, {ask: 'place'}, 'place');
-  next.className = 'next';
-  next.name = before ? before.me : '';  // "Find me": the page can't remember it, being in a sandbox
-  next.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
-  next.allow = 'clipboard-write *';
-  next.onload = async () => {
-    const now = old && await ask(old, {ask: 'place'}, 'place');   // they may have scrolled on
-    if (now) await ask(next, {place: now}, 'placed');
-    next.className = '';
-    [...box.children].forEach(el => { if (el !== next) el.remove(); });  // moving an iframe would load it again
-    shown = version; loading = false;
+  let done = false;
+  const fail = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    next.onload = next.onerror = null;
+    next.remove();
+    loading = false;
   };
-  next.src = at + '/page?' + version + (before ? before.hash : '');  // the open tab is in the address
-  box.append(next);
+  const timer = setTimeout(fail, 15000);
+  try {
+    const before = old && await ask(old, {ask: 'place'}, 'place');
+    if (done) return;
+    next.className = 'next';
+    next.name = before ? before.me : '';  // "Find me": the page can't remember it, being in a sandbox
+    next.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
+    next.allow = 'clipboard-write *';
+    next.onerror = fail;
+    next.onload = async () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try {
+        const now = old && await ask(old, {ask: 'place'}, 'place');   // they may have scrolled on
+        if (now) await ask(next, {place: now}, 'placed');
+        next.className = '';
+        [...box.children].forEach(el => { if (el !== next) el.remove(); });  // moving an iframe would load it again
+        shown = version;
+      } catch {
+        next.remove();
+      } finally {
+        loading = false;
+      }
+    };
+    next.src = at + '/page?' + version + (before ? before.hash : '');  // the open tab is in the address
+    box.append(next);
+  } catch {
+    fail();
+  }
 }
 async function look() {
   let wait = 2000;
