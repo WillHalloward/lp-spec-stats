@@ -114,8 +114,9 @@ Frontend (`frontend/src/`):
   groups for encounters no manual `RAIDS` entry claims. A new raid therefore
   needs **zero config**; add a `RAIDS` entry only to curate (split a shared
   zone like VS / DR / MQD, control boss order, or rename).
-- **No tests.** There's no test runner wired up. Verify changes by running
-  `archive.py` against a scratch DB or by hitting the API locally.
+- **Tests.** `uv run --frozen --with 'playwright==1.57.0' python -m pytest -q`; the
+  database tests start their own throwaway Postgres. Before a push, follow
+  `.claude/skills/verify/SKILL.md`.
 
 ## Design rule: no horizontal scroll
 
